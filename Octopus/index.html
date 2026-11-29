@@ -381,7 +381,24 @@
     const ANIM_FRAME_MS = 95;
     const ENEMY_STEP_MS = 165;
     const FRIGHTENED_STEP_MS = 235;
+    const MOBILE_ENEMY_STEP_MS = 230;
+    const MOBILE_FRIGHTENED_STEP_MS = 310;
     const BANISH_DURATION_MS = 420;
+
+    function isMobileDevice() {
+      const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
+      const coarsePointer = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+      const smallViewport = window.innerWidth <= 768 || (window.innerWidth > window.innerHeight && window.innerHeight <= 540);
+      return Boolean((hasTouch || coarsePointer) && smallViewport);
+    }
+
+    function getEnemyStepInterval() {
+      const mobile = isMobileDevice();
+      if (isFrightened()) {
+        return mobile ? MOBILE_FRIGHTENED_STEP_MS : FRIGHTENED_STEP_MS;
+      }
+      return mobile ? MOBILE_ENEMY_STEP_MS : ENEMY_STEP_MS;
+    }
 
     function playerWins() {
       window.parent.postMessage(
@@ -705,7 +722,7 @@
     function scheduleEnemyLoop() {
       if (enemyTimer) clearInterval(enemyTimer);
       if (!gameStarted || gameOver) return;
-      const interval = isFrightened() ? FRIGHTENED_STEP_MS : ENEMY_STEP_MS;
+      const interval = getEnemyStepInterval();
       enemyTimer = setInterval(stepEnemies, interval);
     }
 
@@ -773,7 +790,7 @@
           showBanner({
             isWin: true,
             title: "¡LOGRADO!",
-            message: "¡Voldy, con ayuda de nuestro espíritu que vence a las tinieblas, derrotó a todos los pulpos antes de que fuese demasiado tarde!",
+            message: "¡¡Voldy, con ayuda de nuestro espíritu que vence a las tinieblas, derrotó a todos los pulpos antes de que fuese demasiado tarde!",
             buttonText: "Jugar de nuevo"
           });
         }
@@ -1206,6 +1223,9 @@
     function handleViewportChange() {
       if (!currentMapData) return;
       updateResponsiveTileSize(gridRows, gridCols);
+      if (gameStarted && !gameOver) {
+        scheduleEnemyLoop();
+      }
     }
 
     window.addEventListener("resize", handleViewportChange);
