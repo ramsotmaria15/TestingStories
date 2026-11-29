@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Baila con Voldy</title>
+  <style>
+    :root {
+      --card-bg: #ffffff;
+      --ink-dark: #2a2f38;
+      --accent-blue: #0077cc;
+      --accent-blue-hover: #0062aa;
+      --accent-blue-deep: #005fa3;
+      --card-border: #9ad6f5;
+      --card-glow: rgba(72, 185, 255, 0.32);
+      --pill-bg: #e6f5ff;
+      --pill-active-bg: #d4efff;
+      --fail-red: #dc0000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0c0f17;
+      color: #f3f4f8;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: max(8px, 1.2vh) max(10px, env(safe-area-inset-left, 1.4vw)) max(8px, 1.2vh) max(10px, env(safe-area-inset-right, 1.4vw));
+      gap: clamp(8px, 1.2vw, 18px);
+    }
+
+    /* Slimmer Vertical Left Information Banner with Extra-Large Character Sprite */
+    .hud-banner {
+      width: clamp(168px, 19.5vw, 244px);
+      height: 100%;
+      background: var(--card-bg);
+      color: var(--ink-dark);
+      border: 3px solid var(--card-border);
+      border-radius: 22px;
+      box-shadow:
+        0 0 22px rgba(72, 185, 255, 0.26),
+        0 10px 24px rgba(0, 0, 0, 0.48);
+      padding: clamp(8px, 1.2vh, 16px) clamp(8px, 1vw, 15px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-top {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    /* Extra-Large Character Dancing inside the Slimmer Vertical Banner */
+    .character-banner {
+      width: 100%;
+      aspect-ratio: 1 / 0.96;
+      max-height: clamp(110px, 28vh, 268px);
+      background-color: #369e8d;
+      background-image: url('/backgrounds/background-character.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: clamp(14px, 2vh, 18px);
+      font-weight: 700;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+      flex-shrink: 1;
+      transition: transform 0.12s ease-out;
+    }
+
+    .character-banner.dance-bump {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .character-banner.dance-bump-alt {
+      transform: scale(1.06) rotate(2deg);
+    }
+
+    /* No tilt during HOLD or victory */
+    .character-banner.no-tilt,
+    .character-banner.no-tilt.dance-bump,
+    .character-banner.no-tilt.dance-bump-alt {
+      transform: scale(1) rotate(0deg);
+    }
+
+    .character-banner img,
+    .character-banner canvas {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Reference Lines Overlay over Character (Active in Test Mode) */
+    .reference-lines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      z-index: 4;
+    }
+
+    .reference-lines.visible {
+      display: block;
+    }
+
+    .ref-v-center {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: rgba(255, 0, 85, 0.85);
+      transform: translateX(-50%);
+    }
+
+    .ref-h-center {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(255, 0, 85, 0.85);
+      transform: translateY(-50%);
+    }
+
+    .ref-v-quarter-left {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 25%;
+      border-left: 1px dashed rgba(0, 255, 255, 0.65);
+    }
+
+    .ref-v-quarter-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 75%;
+      border-left: 1px dashed rgba(0, 255, 255, 0.65);
+    }
+
+    .ref-h-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 15%;
+      border-top: 1px dashed rgba(255, 246, 0, 0.75);
+    }
+
+    .ref-h-ground {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8%;
+      border-top: 2px solid rgba(20, 255, 0, 0.9);
+    }
+
+    .hud-title-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1px;
+    }
+
+    .hud-label {
+      color: var(--accent-blue);
+      font-size: clamp(9px, 1.3vh, 11px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hud-status {
+      color: var(--ink-dark);
+      font-size: clamp(13px, 2vh, 19px);
+      font-weight: 900;
+      line-height: 1.15;
+    }
+
+    .hud-status.boost-active {
+      color: var(--accent-blue);
+    }
+
+    .hud-stats {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.7vh, 8px);
+    }
+
+    .hud-stat-pill {
+      width: 100%;
+      background: var(--pill-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      padding: clamp(3px, 0.55vh, 7px) 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 1.08;
+      transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .hud-stat-pill.boost-active {
+      background: var(--pill-active-bg);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 12px rgba(0, 119, 204, 0.25);
+    }
+
+    .hud-stat-label {
+      color: var(--accent-blue);
+      font-size: clamp(9px, 1.4vh, 12px);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .hud-stat-value {
+      font-size: clamp(14px, 2.2vh, 21px);
+      font-weight: 900;
+      color: var(--accent-blue);
+      white-space: nowrap;
+    }
+
+    .hud-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hud-btn {
+      width: 100%;
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      padding: clamp(5px, 0.8vh, 9px) 10px;
+      font-family: inherit;
+      font-size: clamp(11px, 1.6vh, 14px);
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    .hud-btn.test-active {
+      background: #059669;
+    }
+
+    /* Right Workspace Column (Test Controls + Playfield) */
+    .stage-column {
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: stretch;
+      gap: 0.8vh;
+    }
+
+    /* Test Mode Controls */
+    .test-controls {
+      width: 100%;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      padding: 0.55vh 1vw;
+      border-radius: 14px;
+      font-size: clamp(12px, 1.5vh, 14px);
+      color: #92400e;
+      flex-shrink: 0;
+    }
+
+    .test-controls.visible {
+      display: flex;
+    }
+
+    .test-controls button {
+      background: #111827;
+      color: #ffffff;
+      border: none;
+      padding: 4px 10px;
+      font-size: clamp(12px, 1.4vh, 14px);
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .test-controls button.toggle-on {
+      background: #0284c7;
+    }
+
+    .case-selector {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #fde68a;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .case-selector select {
+      padding: 2px 6px;
+      border: 1px solid #d97706;
+      border-radius: 6px;
+      font-weight: 700;
+      color: #111827;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .fps-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fde68a;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .fps-control input[type="range"] {
+      width: 75px;
+      cursor: pointer;
+    }
+
+    .fps-control input[type="number"] {
+      width: 48px;
+      padding: 2px 4px;
+      border: 1px solid #d97706;
+      border-radius: 6px;
+      font-weight: 700;
+      text-align: center;
+      color: #111827;
+      user-select: text;
+    }
+
+    /* Main Playfield with background.png */
+    .playfield {
+      width: 100%;
+      flex: 1;
+      min-height: 180px;
+      background-color: #0b24c8;
+      background-image: url('backgrounds/background.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      touch-action: none;
+    }
+
+    /* Superposed Fog Overlay over background.png */
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .fog-overlay {
+      z-index: 1;
+    }
+
+    .bg-overlay.active {
+      opacity: 1;
+    }
+
+    /* Judgment text popup */
+    .judgment {
+      position: absolute;
+      top: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(18px, 3.2vh, 30px);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    .judgment.show {
+      opacity: 1;
+    }
+
+    /* HOLD Challenge Banner styled with light-blue/white card aesthetic */
+    .hold-banner {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card-bg);
+      border: 3.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 10px 20px;
+      color: var(--ink-dark);
+      text-align: center;
+      z-index: 7;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: min(260px, 78%);
+      box-shadow:
+        0 0 24px var(--card-glow),
+        0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hold-banner.visible {
+      display: flex;
+    }
+
+    .hold-title {
+      font-size: clamp(18px, 3.6vh, 32px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: var(--accent-blue);
+    }
+
+    .hold-sub {
+      font-size: clamp(12px, 1.8vh, 16px);
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .hold-bar-track {
+      width: 100%;
+      height: 11px;
+      background: var(--pill-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hold-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--accent-blue);
+      transition: width 0.05s linear;
+    }
+
+    /* Bottom Receptors Row: [Triangle] [Left] [Bottom] [Up] [Right] */
+    .receptors-row {
+      position: absolute;
+      bottom: 4%;
+      left: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      place-items: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .receptor {
+      width: clamp(64px, min(14.5vw, 19vh), 148px);
+      height: clamp(64px, min(14.5vw, 19vh), 148px);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.95);
+      font-size: clamp(12px, 1.8vh, 16px);
+      position: relative;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
+      transition: transform 0.08s ease-out, filter 0.08s ease-out, box-shadow 0.08s ease-out;
+    }
+
+    .receptor.arrow-btn {
+      background-color: transparent;
+    }
+
+    .receptor.arrow-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .receptor.arrow-btn.fallback {
+      background-color: #ff0d00;
+    }
+
+    .receptor.arrow-btn.pressed {
+      transform: scale(0.88);
+      filter: brightness(1.35) drop-shadow(0 0 14px #ffffff);
+    }
+
+    /* Triangle Button (Lane 0) */
+    .receptor.triangle-btn {
+      background-color: transparent;
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .receptor.triangle-btn.fallback {
+      background-color: #7dd3fc;
+      color: #111827;
+    }
+
+    .receptor.triangle-btn.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .receptor.triangle-btn.pressed {
+      transform: scale(0.88);
+      filter: brightness(1.3);
+    }
+
+    .receptor.triangle-btn .btn-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .center-white-triangle {
+      position: absolute;
+      width: 46%;
+      height: 46%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -56%);
+      pointer-events: none;
+      filter:
+        drop-shadow(0 0 5px #ffffff)
+        drop-shadow(0 0 12px #ffffff)
+        drop-shadow(0 0 20px rgba(255, 255, 255, 0.95));
+    }
+
+    /* Falling Notes (Smaller than the button size) */
+    .note {
+      position: absolute;
+      width: clamp(36px, min(7.6vw, 9.5vh), 72px);
+      height: clamp(42px, min(9vw, 11.2vh), 84px);
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .note.triangle-note {
+      width: clamp(40px, min(8.4vw, 10.5vh), 78px);
+      height: clamp(40px, min(8.4vw, 10.5vh), 78px);
+    }
+
+    .note svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Start Screen Modal Window (4-part flow matching Pac-Man card style) */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: radial-gradient(circle at 50% 35%, rgba(44, 62, 86, 0.78), rgba(14, 19, 28, 0.94));
+      backdrop-filter: blur(4px);
+      overflow-y: auto;
+    }
+
+    .start-screen.hidden {
+      display: none;
+    }
+
+    .intro-card {
+      width: min(440px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      color: var(--ink-dark);
+      border: 4px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.55);
+      padding: clamp(16px, 3.5vw, 32px) clamp(16px, 4vw, 30px) 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(10px, 2vh, 16px);
+    }
+
+    .intro-visual-img {
+      width: clamp(82px, 22vh, 156px);
+      height: clamp(82px, 22vh, 156px);
+      object-fit: contain;
+      border-radius: 10px;
+      align-self: center;
+    }
+
+    /* Second-part falling arrow over button stage (matches in-game proportions) */
+    .intro-arrow-stage {
+      position: relative;
+      width: clamp(92px, 24vh, 156px);
+      height: clamp(118px, 34vh, 214px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      align-self: center;
+    }
+
+    .intro-arrow-receptor {
+      width: clamp(74px, 20vh, 134px);
+      height: clamp(74px, 20vh, 134px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: intro-receptor-hit 1.6s ease-in-out infinite;
+    }
+
+    .intro-arrow-receptor img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .intro-falling-arrow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: clamp(38px, 10vh, 68px);
+      height: clamp(44px, 12vh, 80px);
+      transform: translate(-50%, calc(-100% - 8px));
+      animation: intro-arrow-drop 1.6s linear infinite;
+      z-index: 2;
+    }
+
+    .intro-falling-arrow svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform: rotate(90deg);
+    }
+
+    @keyframes intro-arrow-drop {
+      0% {
+        transform: translate(-50%, calc(-100% - 8px));
+        opacity: 1;
+      }
+      74% {
+        transform: translate(-50%, clamp(42px, 13vh, 90px));
+        opacity: 1;
+      }
+      78%, 100% {
+        transform: translate(-50%, clamp(42px, 13vh, 90px));
+        opacity: 0;
+      }
+    }
+
+    @keyframes intro-receptor-hit {
+      0%, 68%, 100% {
+        transform: scale(1);
+        filter: none;
+      }
+      75% {
+        transform: scale(0.89);
+        filter: brightness(1.32) drop-shadow(0 0 12px rgba(0, 119, 204, 0.55));
+      }
+    }
+
+    /* Matches in-game .receptor.triangle-btn + .center-white-triangle scale */
+    .intro-triangle-button {
+      position: relative;
+      width: clamp(82px, 22vh, 156px);
+      height: clamp(82px, 22vh, 156px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      align-self: center;
+    }
+
+    .intro-triangle-button .btn-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .intro-triangle-button .center-white-triangle {
+      width: 46%;
+      height: 46%;
+    }
+
+    .intro-visual-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(16px, 3.8vw, 21px);
+      font-weight: 900;
+      color: var(--accent-blue);
+    }
+
+    .intro-title {
+      color: var(--accent-blue);
+      font-size: clamp(20px, 4.8vh, 34px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .intro-text {
+      color: var(--ink-dark);
+      font-size: clamp(13px, 3.1vh, 18px);
+      line-height: 1.42;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+    }
+
+    .intro-controls {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 58px;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease, opacity 150ms ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .nav-btn:disabled {
+      background: #b7d7ee;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .start-cta-btn {
+      min-height: 46px;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent-blue-deep);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(15px, 3.4vh, 19px);
+      font-weight: 700;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+
+    .start-cta-btn:hover {
+      background: #004a80;
+      transform: translateY(-1px);
+    }
+
+    .start-cta-btn:active {
+      transform: translateY(1px);
+    }
+
+    .step-indicator {
+      color: #7c8490;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* Fail & Success End-of-Round Modal Window */
+    .status-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: rgba(12, 18, 28, 0.72);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .result-card {
+      width: min(460px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      color: var(--ink-dark);
+      border: 4px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow:
+        0 0 28px rgba(72, 185, 255, 0.3),
+        0 20px 45px rgba(0, 0, 0, 0.55);
+      padding: clamp(16px, 3.5vw, 32px) clamp(16px, 4vw, 30px);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(10px, 2vh, 16px);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .result-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fail-red);
+      font-size: clamp(20px, 4.5vh, 32px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .result-icon.win {
+      color: var(--accent-blue);
+    }
+
+    .result-title {
+      color: var(--accent-blue);
+      font-size: clamp(19px, 4.4vh, 31px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .result-message {
+      color: var(--ink-dark);
+      font-size: clamp(13px, 3vh, 18px);
+      line-height: 1.4;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+    }
+
+    .result-stats {
+      width: 100%;
+      background: var(--pill-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      text-align: center;
+    }
+
+    .result-stats span strong {
+      display: block;
+      color: var(--accent-blue);
+      font-size: clamp(15px, 3.4vh, 18px);
+      font-weight: 900;
+    }
+
+    .result-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .continue-btn,
+    .restart-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(14px, 3.2vh, 19px);
+      font-weight: 700;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+
+    .continue-btn {
+      background: var(--accent-blue-deep);
+    }
+
+    .continue-btn:hover {
+      background: #004a80;
+      transform: translateY(-1px);
+    }
+
+    .restart-btn {
+      background: var(--accent-blue);
+    }
+
+    .restart-btn:hover {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .continue-btn:active,
+    .restart-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Compact Mobile Landscape Tweaks */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hud-banner {
+        width: clamp(152px, 21vw, 195px);
+        border-radius: 16px;
+        padding: 6px 8px;
+        gap: 4px;
+      }
+
+      .character-banner {
+        max-height: 24vh;
+        border-width: 2px;
+        border-radius: 12px;
+      }
+
+      .hud-stat-pill {
+        padding: 2px 7px;
+        border-radius: 10px;
+      }
+
+      .hud-btn {
+        padding: 4px 8px;
+        border-radius: 10px;
+      }
+
+      .playfield {
+        border-radius: 14px;
+      }
+
+      .receptors-row {
+        bottom: 3%;
+      }
+
+      .receptor {
+        width: clamp(54px, 16vh, 86px);
+        height: clamp(54px, 16vh, 86px);
+      }
+
+      .note {
+        width: clamp(32px, 8.8vh, 46px);
+        height: clamp(38px, 10.4vh, 54px);
+      }
+
+      .note.triangle-note {
+        width: clamp(34px, 9.6vh, 50px);
+        height: clamp(34px, 9.6vh, 50px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 4-Part Start Modal Window -->
+  <section id="start-screen" class="start-screen" aria-label="Start Game Window">
+    <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <img id="intro-visual-img" class="intro-visual-img" src="/backgrounds/background-character.jpg" alt="Dance character" />
+
+      <div id="intro-arrow-stage" class="intro-arrow-stage" style="display: none;" aria-hidden="true">
+        <div class="intro-falling-arrow">
+          <svg viewBox="0 0 80 96">
+            <polygon points="26,6 54,6 54,52 72,52 40,90 8,52 26,52" fill="#1d4ed8" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="intro-arrow-receptor">
+          <img src="/icons/left-arrow-button.png" alt="" />
+        </div>
+      </div>
+
+      <div id="intro-triangle-button" class="intro-triangle-button" style="display: none;" aria-hidden="true">
+        <img class="btn-img" src="/icons/triangle-button.png" alt="" />
+        <svg class="center-white-triangle" viewBox="0 0 100 100">
+          <polygon points="50,12 92,86 8,86" fill="#ffffff" />
+        </svg>
+      </div>
+
+      <div id="intro-visual-badge" class="intro-visual-badge" style="display: none;"></div>
+
+      <h1 id="intro-title" class="intro-title">¡Hola, soy tu amigo, Fénix!</h1>
+      <p id="intro-text" class="intro-text"></p>
+
+      <div class="intro-controls">
+        <button id="prev-slide-btn" class="nav-btn" type="button" aria-label="Previous">←</button>
+        <button id="next-slide-btn" class="nav-btn" type="button" aria-label="Next">→</button>
+        <button id="start-game-btn" class="start-cta-btn" type="button" style="display: none;">¡Comenzar a bailar!</button>
+      </div>
+
+      <span id="step-indicator" class="step-indicator">1 / 4</span>
+    </div>
+  </section>
+
+  <!-- Slimmer Vertical Left Information Banner with Extra-Large Character Sprite -->
+  <aside class="hud-banner" aria-label="Game Information Banner">
+    <div class="hud-top">
+      <div class="character-banner" id="characterBanner">
+        <img
+          id="idleSpriteImg"
+          src="sprites/idle.png"
+          alt="Character idle"
+          onerror="this.style.display='none'; document.getElementById('fallbackText').style.display='block';"
+        />
+        <canvas id="spriteCanvas" style="display: none;"></canvas>
+        <div id="fallbackText" style="display: none;">Dance</div>
+
+        <!-- Alignment & Reference Grid Lines over Character (Active in Test Mode) -->
+        <div class="reference-lines" id="referenceLines">
+          <div class="ref-v-center"></div>
+          <div class="ref-h-center"></div>
+          <div class="ref-v-quarter-left"></div>
+          <div class="ref-v-quarter-right"></div>
+          <div class="ref-h-top"></div>
+          <div class="ref-h-ground"></div>
+        </div>
+      </div>
+
+      <div class="hud-title-group">
+        <span class="hud-label">Voldy</span>
+        <span id="hud-phase-text" class="hud-status">¡A bailar!</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div id="score-pill" class="hud-stat-pill">
+        <span class="hud-stat-label">Puntaje</span>
+        <span id="score" class="hud-stat-value">0</span>
+      </div>
+      <div id="combo-pill" class="hud-stat-pill">
+        <span class="hud-stat-label">Combo</span>
+        <span id="combo" class="hud-stat-value">0</span>
+      </div>
+      <div id="timer-pill" class="hud-stat-pill">
+        <span class="hud-stat-label">Tiempo</span>
+        <span id="timer" class="hud-stat-value">134.0s</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="restartBtn" class="hud-btn" type="button">Comenzar de nuevo</button>
+      <button id="testModeBtn" class="hud-btn" type="button">Test Mode: OFF</button>
+    </div>
+  </aside>
+
+  <!-- Right Stage Column -->
+  <div class="stage-column">
+    <!-- Sprite Test Controls (Visible only when SPRITE_TEST_MODE = true) -->
+    <div class="test-controls" id="testControls">
+      <strong>Sprite Test:</strong>
+      <div class="case-selector">
+        <label for="spriteCaseSelect">Case:</label>
+        <select id="spriteCaseSelect">
+          <option value="up" selected>up</option>
+          <option value="down">down</option>
+          <option value="left">left</option>
+          <option value="right">right</option>
+        </select>
+      </div>
+      <button id="testIdleBtn" type="button">Idle</button>
+      <button id="testPlayCaseBtn" type="button">Play Up</button>
+      <button id="prevFrameBtn" type="button" title="Step Backward ([,])">◀ Prev</button>
+      <button id="nextFrameBtn" type="button" title="Step Forward ([.])">Next ▶</button>
+      <button id="refLinesBtn" class="toggle-on" type="button">Lines: ON</button>
+      <div class="fps-control">
+        <label for="fpsSlider">FPS:</label>
+        <input type="range" id="fpsSlider" min="1" max="30" value="10" />
+        <input type="number" id="fpsInput" min="1" max="60" value="10" />
+      </div>
+      <span id="testStatus">State: idle | Frame: 0</span>
+    </div>
+
+    <!-- Main Screen with background.png + Superposed Fog Animation -->
+    <div class="playfield" id="playfield">
+      <img id="fogOverlay" class="bg-overlay fog-overlay" src="fog/00.png" alt="" aria-hidden="true" />
+      <div class="judgment" id="judgment">¡PERFECTO!</div>
+
+      <!-- HOLD Challenge UI -->
+      <div class="hold-banner" id="holdBanner">
+        <div class="hold-title">PRESIONA</div>
+        <div class="hold-sub" id="holdSubText">Presiona por 4.0s</div>
+        <div class="hold-bar-track">
+          <div class="hold-bar-fill" id="holdBarFill"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Receptors: [Triangle] [Left] [Bottom] [Up] [Right] -->
+      <div class="receptors-row">
+        <div class="receptor triangle-btn" id="receptor-0" role="button" tabindex="0" aria-label="Triangle Button">
+          <img
+            class="btn-img"
+            src="/icons/triangle-button.png"
+            alt="Triangle Button"
+            onerror="this.style.display='none'; this.parentElement.classList.add('fallback');"
+          />
+          <svg class="center-white-triangle" viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="50,12 92,86 8,86" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div class="receptor arrow-btn" id="receptor-1" role="button" tabindex="0" aria-label="Left Button">
+          <img
+            src="/icons/left-arrow-button.png"
+            alt="Left Button"
+            onerror="this.style.display='none'; this.parentElement.classList.add('fallback'); this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display: none; flex-direction: column; align-items: center;">
+            <span>←</span><small>[A]</small>
+          </div>
+        </div>
+
+        <div class="receptor arrow-btn" id="receptor-2" role="button" tabindex="0" aria-label="Bottom Button">
+          <img
+            src="/icons/down-arrow-button.png"
+            alt="Bottom Button"
+            onerror="this.style.display='none'; this.parentElement.classList.add('fallback'); this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display: none; flex-direction: column; align-items: center;">
+            <span>↓</span><small>[S]</small>
+          </div>
+        </div>
+
+        <div class="receptor arrow-btn" id="receptor-3" role="button" tabindex="0" aria-label="Up Button">
+          <img
+            src="/icons/up-arrow-button.png"
+            alt="Up Button"
+            onerror="this.style.display='none'; this.parentElement.classList.add('fallback'); this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display: none; flex-direction: column; align-items: center;">
+            <span>↑</span><small>[W]</small>
+          </div>
+        </div>
+
+        <div class="receptor arrow-btn" id="receptor-4" role="button" tabindex="0" aria-label="Right Button">
+          <img
+            src="/icons/right-arrow-button.png"
+            alt="Right Button"
+            onerror="this.style.display='none'; this.parentElement.classList.add('fallback'); this.nextElementSibling.style.display='flex';"
+          />
+          <div style="display: none; flex-direction: column; align-items: center;">
+            <span>→</span><small>[D]</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fail / Success Modal Window -->
+  <div id="status-banner" class="status-banner" role="dialog" aria-modal="true" aria-labelledby="banner-title">
+    <div class="result-card">
+      <div class="result-header">
+        <span id="banner-icon" class="result-icon" aria-hidden="true">✖</span>
+        <h2 id="banner-title" class="result-title">Fallaste</h2>
+      </div>
+      <p id="banner-message" class="result-message">
+        PRESIONA LA BARRA ESPACIADORA CON EL TRIÁNGULO PARA REPELER EL MAL
+      </p>
+      <div class="result-stats">
+        <span><strong id="final-score">0</strong>Puntaje final</span>
+        <span><strong id="final-combo">0</strong>Mejor combo</span>
+      </div>
+      <div class="result-actions">
+        <button id="continue-reading-btn" class="continue-btn" type="button" style="display: none;">Continuar leyendo</button>
+        <button id="result-action-btn" class="restart-btn" type="button">Bailar otra vez</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MODE CONFIGURATION: true = Sprite Test Mode, false = Normal Game Mode
+    // =========================================================================
+    let SPRITE_TEST_MODE = false;
+
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    // --- 4-Part Start Screen Slides ---
+    const START_SLIDES = [
+      {
+        img: "/icons/phoenix.png",
+        imgAlt: "Rhythm Dance Hero character",
+        showArrowStage: false,
+        showTriangleButton: false,
+        badge: "",
+        title: "¡Hola, soy Fénix!",
+        text: "Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que se resiste al mal!"
+      },
+      {
+        img: "/icons/left-arrow-button.png",
+        imgAlt: "Directional arrow controls",
+        showArrowStage: true,
+        showTriangleButton: false,
+        badge: "",
+        title: "Baila con las flechas",
+        text: "En cuanto las flechas alcancen los botones inferiores, toca el botón correspondiente o usa A S W D / ← ↓ ↑ → para una coincidencia perfecta."
+      },
+      {
+        img: "",
+        imgAlt: "Triangle hold button",
+        showArrowStage: false,
+        showTriangleButton: true,
+        badge: "",
+        title: "¡Repele el mal!",
+        text: "¿Niebla? ¿Cambio en la música? En cuanto veas el triángulo, mantén presionado el botón o la <strong>barra espaciadora</strong> por 4 segundos para protegerte de cualquier maleficio."
+      },
+      {
+        img: "/icons/phoenix.png",
+        imgAlt: "Dance stage",
+        showArrowStage: false,
+        showTriangleButton: false,
+        badge: "",
+        title: "¿Listo para bailar?",
+        text: "Si te proteges con el triángulo y bailas toda la canción ¡lograremos nuestra misión y estaremos más cerca de Pandemonium para ayudarlo a recuperar su luz!"
+      }
+    ];
+
+    // --- Browser Key Lock ---
+    const LOCKED_KEYS = new Set([
+      'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      ' ', 'PageUp', 'PageDown', 'Home', 'End'
+    ]);
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (LOCKED_KEYS.has(e.key)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // --- Game Configuration (2:14 = 134s track; Fog at 1:33 = 93s; Triangle Hold at 1:51 = 111s for 4s) ---
+    const SONG_DURATION = 134; // 2:14 total track length
+    const SLOW_TRAVEL_TIME = 2.4;
+    const NORMAL_TRAVEL_TIME = 1.45;
+    const BOOST_TRAVEL_TIME = 1.02;
+    const BOOST_DURATION = 19.0;
+    const SLOW_SPAWN_INTERVAL = 1150;
+    const NORMAL_SPAWN_INTERVAL = 520;
+    const BOOST_SPAWN_INTERVAL = 380;
+    const FOG_TRIGGER_TIME = 93.0; // 1:33 in the soundtrack
+    const HOLD_TRIGGER_TIME = 111.0; // 1:51 in the soundtrack
+    const HOLD_REQUIRED_SECONDS = 4.0;
+    const HOLD_WINDOW_SECONDS = 7.0;
+    const DEFAULT_GAME_FPS = 10;
+
+    // Fog Overlay Configuration (00.png .. 07.png at 12 FPS)
+    const OVERLAY_FRAME_COUNT = 8;
+    const OVERLAY_FPS = 12;
+    const OVERLAY_FRAME_DURATION_MS = 1000 / OVERLAY_FPS;
+
+    // Arrow columns order: Left(1), Bottom/Down(2), Up(3), Right(4)
+    const INTRO_ARROW_SEQUENCE = [1, 2, 3, 4];
+
+    let currentSpriteFps = DEFAULT_GAME_FPS;
+    let showRefLines = true;
+
+    const LANES = [
+      { id: 0, keys: [' ', 'Enter'], rotation: 0, isSpecial: true, dir: 'triangle' },
+      { id: 1, keys: ['ArrowLeft', 'a', 'A'], rotation: 90, isSpecial: false, dir: 'left' },
+      { id: 2, keys: ['ArrowDown', 's', 'S'], rotation: 0, isSpecial: false, dir: 'down' },
+      { id: 3, keys: ['ArrowUp', 'w', 'W'], rotation: 180, isSpecial: false, dir: 'up' },
+      { id: 4, keys: ['ArrowRight', 'd', 'D'], rotation: -90, isSpecial: false, dir: 'right' }
+    ];
+
+    // --- DOM Elements ---
+    const startScreenEl = document.getElementById('start-screen');
+    const introVisualImgEl = document.getElementById('intro-visual-img');
+    const introArrowStageEl = document.getElementById('intro-arrow-stage');
+    const introTriangleButtonEl = document.getElementById('intro-triangle-button');
+    const introVisualBadgeEl = document.getElementById('intro-visual-badge');
+    const introTitleEl = document.getElementById('intro-title');
+    const introTextEl = document.getElementById('intro-text');
+    const prevSlideBtn = document.getElementById('prev-slide-btn');
+    const nextSlideBtn = document.getElementById('next-slide-btn');
+    const startGameBtn = document.getElementById('start-game-btn');
+    const stepIndicatorEl = document.getElementById('step-indicator');
+
+    let currentSlideIndex = 0;
+
+    const hudPhaseTextEl = document.getElementById('hud-phase-text');
+    const scorePillEl = document.getElementById('score-pill');
+    const comboPillEl = document.getElementById('combo-pill');
+    const timerPillEl = document.getElementById('timer-pill');
+
+    const playfield = document.getElementById('playfield');
+    const fogOverlayEl = document.getElementById('fogOverlay');
+    const characterBanner = document.getElementById('characterBanner');
+    const idleSpriteImg = document.getElementById('idleSpriteImg');
+    const spriteCanvas = document.getElementById('spriteCanvas');
+    const spriteCtx = spriteCanvas.getContext('2d');
+    const fallbackText = document.getElementById('fallbackText');
+    const referenceLines = document.getElementById('referenceLines');
+
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const timerEl = document.getElementById('timer');
+    const judgmentEl = document.getElementById('judgment');
+    const holdBanner = document.getElementById('holdBanner');
+    const holdSubText = document.getElementById('holdSubText');
+    const holdBarFill = document.getElementById('holdBarFill');
+
+    const statusBannerEl = document.getElementById('status-banner');
+    const bannerIconEl = document.getElementById('banner-icon');
+    const bannerTitleEl = document.getElementById('banner-title');
+    const bannerMessageEl = document.getElementById('banner-message');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalComboEl = document.getElementById('final-combo');
+    const continueReadingBtn = document.getElementById('continue-reading-btn');
+    const resultActionBtn = document.getElementById('result-action-btn');
+
+    const restartBtn = document.getElementById('restartBtn');
+    const triangleReceptor = document.getElementById('receptor-0');
+
+    const testModeBtn = document.getElementById('testModeBtn');
+    const testControls = document.getElementById('testControls');
+    const spriteCaseSelect = document.getElementById('spriteCaseSelect');
+    const testIdleBtn = document.getElementById('testIdleBtn');
+    const testPlayCaseBtn = document.getElementById('testPlayCaseBtn');
+    const prevFrameBtn = document.getElementById('prevFrameBtn');
+    const nextFrameBtn = document.getElementById('nextFrameBtn');
+    const refLinesBtn = document.getElementById('refLinesBtn');
+    const fpsSlider = document.getElementById('fpsSlider');
+    const fpsInput = document.getElementById('fpsInput');
+    const testStatus = document.getElementById('testStatus');
+
+    // --- 4-Part Start Window Renderer ---
+    function renderStartSlide(index) {
+      const total = START_SLIDES.length;
+      currentSlideIndex = Math.max(0, Math.min(index, total - 1));
+      const slide = START_SLIDES[currentSlideIndex];
+      const isLast = currentSlideIndex === total - 1;
+
+      if (slide.showArrowStage) {
+        introVisualImgEl.style.display = 'none';
+        introArrowStageEl.style.display = 'flex';
+        introTriangleButtonEl.style.display = 'none';
+      } else if (slide.showTriangleButton) {
+        introVisualImgEl.style.display = 'none';
+        introArrowStageEl.style.display = 'none';
+        introTriangleButtonEl.style.display = 'flex';
+      } else {
+        introArrowStageEl.style.display = 'none';
+        introTriangleButtonEl.style.display = 'none';
+        if (slide.img) {
+          introVisualImgEl.style.display = 'block';
+          introVisualImgEl.src = slide.img;
+          introVisualImgEl.alt = slide.imgAlt || slide.title;
+        } else {
+          introVisualImgEl.style.display = 'none';
+        }
+      }
+
+      if (slide.badge) {
+        introVisualBadgeEl.style.display = 'flex';
+        introVisualBadgeEl.textContent = slide.badge;
+      } else {
+        introVisualBadgeEl.style.display = 'none';
+      }
+
+      introTitleEl.textContent = slide.title;
+      introTextEl.innerHTML = slide.text;
+
+      prevSlideBtn.disabled = currentSlideIndex === 0;
+      nextSlideBtn.style.display = isLast ? 'none' : 'inline-flex';
+      startGameBtn.style.display = isLast ? 'inline-flex' : 'none';
+      stepIndicatorEl.textContent = `${currentSlideIndex + 1} / ${total}`;
+    }
+
+    // --- Fog Frame Preloader & Animator ---
+    function preloadFolderFrames(folderName) {
+      const list = [];
+      for (let i = 0; i < OVERLAY_FRAME_COUNT; i++) {
+        const img = new Image();
+        img.src = `${folderName}/${String(i).padStart(2, '0')}.png`;
+        list.push(img);
+      }
+      return list;
+    }
+
+    const fogFrames = preloadFolderFrames('fog');
+
+    let fogActive = false;
+    let fogFrameIndex = 0;
+    let fogElapsedMs = 0;
+
+    function startFogAnimation() {
+      if (fogActive) return;
+      fogActive = true;
+      fogFrameIndex = 0;
+      fogElapsedMs = 0;
+      fogOverlayEl.src = fogFrames[0].src;
+      fogOverlayEl.classList.add('active');
+    }
+
+    function stopFogAnimation() {
+      fogActive = false;
+      fogFrameIndex = 0;
+      fogElapsedMs = 0;
+      fogOverlayEl.classList.remove('active');
+    }
+
+    function updateBackgroundOverlays(dtMs) {
+      if (!isRunning || SPRITE_TEST_MODE) return;
+
+      if (fogActive) {
+        fogElapsedMs += dtMs;
+        if (fogElapsedMs >= OVERLAY_FRAME_DURATION_MS) {
+          fogElapsedMs %= OVERLAY_FRAME_DURATION_MS;
+          fogFrameIndex = (fogFrameIndex + 1) % OVERLAY_FRAME_COUNT;
+          fogOverlayEl.src = fogFrames[fogFrameIndex].src;
+        }
+      }
+    }
+
+    // --- Sprite Sheet Loader & Animator ---
+    const spriteSheets = {
+      up: { image: new Image(), frames: [], loaded: false },
+      down: { image: new Image(), frames: [], loaded: false },
+      left: { image: new Image(), frames: [], loaded: false },
+      right: { image: new Image(), frames: [], loaded: false }
+    };
+
+    let activeSpriteAnim = null;
+    let selectedTestCase = 'up';
+
+    function parseFramesFromJson(data, imgWidth, imgHeight) {
+      let rawList = [];
+      if (Array.isArray(data)) {
+        rawList = data;
+      } else if (Array.isArray(data.frames)) {
+        rawList = data.frames;
+      } else if (data.frames && typeof data.frames === 'object') {
+        rawList = Object.keys(data.frames).sort().map(key => data.frames[key]);
+      }
+
+      const parsed = rawList.slice(0, 4).map(item => {
+        const f = item.frame || item;
+        return {
+          x: f.x ?? 0,
+          y: f.y ?? 0,
+          w: f.w ?? f.width ?? Math.floor(imgWidth / 4),
+          h: f.h ?? f.height ?? imgHeight
+        };
+      });
+
+      if (parsed.length === 0 && imgWidth > 0) {
+        const fw = Math.floor(imgWidth / 4);
+        for (let i = 0; i < 4; i++) {
+          parsed.push({ x: i * fw, y: 0, w: fw, h: imgHeight });
+        }
+      }
+      return parsed;
+    }
+
+    async function loadSpriteCase(caseName) {
+      const sheet = spriteSheets[caseName];
+      if (!sheet) return;
+      try {
+        const imgPromise = new Promise((resolve, reject) => {
+          sheet.image.onload = resolve;
+          sheet.image.onerror = reject;
+          sheet.image.src = `sprites/${caseName}-sprite.png`;
+        });
+
+        const jsonPromise = fetch(`sprites/${caseName}-sprite.json`).then(res => {
+          if (!res.ok) throw new Error('JSON not found');
+          return res.json();
+        });
+
+        const [, jsonData] = await Promise.all([imgPromise, jsonPromise]);
+        sheet.frames = parseFramesFromJson(jsonData, sheet.image.naturalWidth, sheet.image.naturalHeight);
+        sheet.loaded = sheet.frames.length > 0;
+        if (SPRITE_TEST_MODE && selectedTestCase === caseName && !activeSpriteAnim) {
+          testStatus.textContent = sheet.loaded
+            ? `Case: ${caseName} (${sheet.frames.length} frames) | State: idle`
+            : `Failed to parse ${caseName}-sprite.json`;
+        }
+      } catch (err) {
+        console.warn(`Could not load sprites/${caseName}-sprite.png or sprites/${caseName}-sprite.json:`, err);
+        if (SPRITE_TEST_MODE && selectedTestCase === caseName && !activeSpriteAnim) {
+          testStatus.textContent = `Error loading sprites/${caseName}-sprite.png or .json`;
+        }
+      }
+    }
+
+    function updateCaseButtonLabel() {
+      const label = selectedTestCase.charAt(0).toUpperCase() + selectedTestCase.slice(1);
+      testPlayCaseBtn.textContent = `Play ${label}`;
+    }
+
+    function showIdleCharacter() {
+      activeSpriteAnim = null;
+      spriteCanvas.style.display = 'none';
+      if (idleSpriteImg.complete && idleSpriteImg.naturalWidth > 0) {
+        idleSpriteImg.style.display = 'block';
+        fallbackText.style.display = 'none';
+      } else {
+        idleSpriteImg.style.display = 'none';
+        fallbackText.style.display = 'block';
+      }
+      if (SPRITE_TEST_MODE) {
+        testStatus.textContent = `Case: ${selectedTestCase} | State: idle | FPS: ${currentSpriteFps}`;
+      }
+    }
+
+    function playSpriteAnimation(name) {
+      const sheet = spriteSheets[name];
+
+      if (!sheet || !sheet.loaded) {
+        triggerFallbackBump();
+        if (SPRITE_TEST_MODE) {
+          testStatus.textContent = `Case: ${name} (spritesheet not loaded, using fallback)`;
+        }
+        return;
+      }
+
+      activeSpriteAnim = {
+        name,
+        frameIndex: 0,
+        elapsed: 0,
+        paused: false
+      };
+
+      idleSpriteImg.style.display = 'none';
+      fallbackText.style.display = 'none';
+      spriteCanvas.style.display = 'block';
+      renderSpriteFrame(sheet, 0);
+    }
+
+    function stepSpriteFrame(delta) {
+      const sheetName = activeSpriteAnim ? activeSpriteAnim.name : selectedTestCase;
+      const sheet = spriteSheets[sheetName];
+
+      if (!sheet || !sheet.loaded || sheet.frames.length === 0) {
+        testStatus.textContent = `Cannot step: ${sheetName} spritesheet not loaded`;
+        return;
+      }
+
+      const total = sheet.frames.length;
+      let nextIndex;
+
+      if (!activeSpriteAnim || activeSpriteAnim.name !== sheetName) {
+        nextIndex = delta > 0 ? 0 : total - 1;
+      } else {
+        nextIndex = (activeSpriteAnim.frameIndex + delta + total) % total;
+      }
+
+      activeSpriteAnim = {
+        name: sheetName,
+        frameIndex: nextIndex,
+        elapsed: 0,
+        paused: true
+      };
+
+      idleSpriteImg.style.display = 'none';
+      fallbackText.style.display = 'none';
+      spriteCanvas.style.display = 'block';
+      renderSpriteFrame(sheet, nextIndex);
+    }
+
+    function renderSpriteFrame(sheet, index) {
+      const frame = sheet.frames[index];
+      if (!frame) return;
+      spriteCanvas.width = frame.w;
+      spriteCanvas.height = frame.h;
+      spriteCtx.clearRect(0, 0, frame.w, frame.h);
+      spriteCtx.drawImage(
+        sheet.image,
+        frame.x, frame.y, frame.w, frame.h,
+        0, 0, frame.w, frame.h
+      );
+      if (SPRITE_TEST_MODE) {
+        const modeLabel = activeSpriteAnim?.paused ? 'PAUSED' : 'PLAY';
+        testStatus.textContent = `Case: ${activeSpriteAnim?.name || selectedTestCase} [${modeLabel}] | Frame: ${index + 1}/${sheet.frames.length} | FPS: ${currentSpriteFps}`;
+      }
+    }
+
+    function updateSpriteAnimation(dtMs) {
+      if (!activeSpriteAnim || activeSpriteAnim.paused) return;
+      const sheet = spriteSheets[activeSpriteAnim.name];
+      if (!sheet || !sheet.loaded) return;
+
+      const frameDurationMs = 1000 / Math.max(1, currentSpriteFps);
+      activeSpriteAnim.elapsed += dtMs;
+
+      if (activeSpriteAnim.elapsed >= frameDurationMs) {
+        activeSpriteAnim.elapsed %= frameDurationMs;
+        activeSpriteAnim.frameIndex++;
+
+        if (activeSpriteAnim.frameIndex >= sheet.frames.length) {
+          showIdleCharacter();
+        } else {
+          renderSpriteFrame(sheet, activeSpriteAnim.frameIndex);
+        }
+      }
+    }
+
+    let testLastTime = 0;
+    function testModeLoop(timestamp) {
+      if (!SPRITE_TEST_MODE) return;
+      const dtMs = timestamp - testLastTime;
+      testLastTime = timestamp;
+      updateSpriteAnimation(dtMs);
+      requestAnimationFrame(testModeLoop);
+    }
+
+    function updateReferenceLinesVisibility() {
+      const visible = SPRITE_TEST_MODE && showRefLines;
+      referenceLines.classList.toggle('visible', visible);
+      refLinesBtn.textContent = `Lines: ${showRefLines ? 'ON' : 'OFF'}`;
+      refLinesBtn.classList.toggle('toggle-on', showRefLines);
+    }
+
+    function setTestMode(enabled) {
+      SPRITE_TEST_MODE = enabled;
+      testModeBtn.textContent = `Test Mode: ${enabled ? 'ON' : 'OFF'}`;
+      testModeBtn.classList.toggle('test-active', enabled);
+      testControls.classList.toggle('visible', enabled);
+      updateReferenceLinesVisibility();
+
+      if (enabled) {
+        isRunning = false;
+        holdActive = false;
+        stopSoundtrack();
+        stopFogAnimation();
+        holdBanner.classList.remove('visible');
+        statusBannerEl.classList.remove('visible');
+        characterBanner.classList.remove('no-tilt', 'dance-bump', 'dance-bump-alt');
+        notes.forEach(n => n.el.remove());
+        notes = [];
+        startScreenEl.classList.add('hidden');
+        hudPhaseTextEl.textContent = 'Sprite Test Mode';
+        currentSpriteFps = Number(fpsInput.value) || DEFAULT_GAME_FPS;
+        updateCaseButtonLabel();
+        showIdleCharacter();
+        testLastTime = performance.now();
+        requestAnimationFrame(testModeLoop);
+      } else {
+        currentSpriteFps = DEFAULT_GAME_FPS;
+        showIdleCharacter();
+        hudPhaseTextEl.textContent = '¡A bailar!';
+        renderStartSlide(0);
+        startScreenEl.classList.remove('hidden');
+      }
+    }
+
+    function updateFpsValue(newFps) {
+      const clamped = Math.max(1, Math.min(60, Math.round(Number(newFps) || 1)));
+      currentSpriteFps = clamped;
+      fpsSlider.value = Math.min(30, clamped);
+      fpsInput.value = clamped;
+      if (SPRITE_TEST_MODE) {
+        const frameText = activeSpriteAnim
+          ? `Case: ${activeSpriteAnim.name} [${activeSpriteAnim.paused ? 'PAUSED' : 'PLAY'}] | Frame: ${activeSpriteAnim.frameIndex + 1}/${spriteSheets[activeSpriteAnim.name]?.frames.length || 4}`
+          : `Case: ${selectedTestCase} | State: idle`;
+        testStatus.textContent = `${frameText} | FPS: ${currentSpriteFps}`;
+      }
+    }
+
+    // --- State Variables ---
+    let isRunning = false;
+    let score = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let elapsedPlayTime = 0;
+    let timeRemaining = SONG_DURATION;
+    let lastTimestamp = 0;
+    let spawnAccumulator = 0;
+    let notes = [];
+    let danceToggle = false;
+    let judgmentTimeout = null;
+    let audioCtx = null;
+
+    // Soundtrack Audio Element (music/pandemonium.mp3)
+    const soundtrackAudio = new Audio('music/pandemonium.mp3');
+    soundtrackAudio.preload = 'auto';
+    soundtrackAudio.loop = false;
+
+    // Intro one-of-each slow phase state
+    let introIndex = 0;
+    let introCompleted = false;
+
+    // 1:33 Fog & 1:51 (111s) Single HOLD Triangle (4s) state
+    let fogStarted = false;
+    let holdSpawned = false;
+    let holdActive = false;
+    let holdCompleted = false;
+    let holdElapsed = 0;
+    let holdWindowElapsed = 0;
+    let isHoldingTriangleKey = false;
+    let activeTrianglePointerId = null;
+    let boostTimeRemaining = 0;
+
+    // --- Web Audio API Synthesizer & Soundtrack Controls ---
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function startSoundtrack() {
+      try {
+        soundtrackAudio.currentTime = 0;
+        const playPromise = soundtrackAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((err) => {
+            console.warn('Could not start music/pandemonium.mp3:', err);
+          });
+        }
+      } catch (err) {
+        console.warn('Error playing soundtrack:', err);
+      }
+    }
+
+    function stopSoundtrack() {
+      try {
+        soundtrackAudio.pause();
+        soundtrackAudio.currentTime = 0;
+      } catch (err) {
+        console.warn('Error stopping soundtrack:', err);
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = 'triangle', volume = 0.15) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function getCurrentTravelTime() {
+      if (boostTimeRemaining > 0) {
+        return BOOST_TRAVEL_TIME;
+      }
+      if (!introCompleted) {
+        return SLOW_TRAVEL_TIME;
+      }
+      return NORMAL_TRAVEL_TIME;
+    }
+
+    function getCurrentSpawnInterval() {
+      if (boostTimeRemaining > 0) {
+        return BOOST_SPAWN_INTERVAL;
+      }
+      if (!introCompleted) {
+        return SLOW_SPAWN_INTERVAL;
+      }
+      return NORMAL_SPAWN_INTERVAL;
+    }
+
+    // --- Arrow Shape SVG (White border + Dark Blue fill, pointing down at 0deg) ---
+    function createArrowSVG(rotationDeg) {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 80 96');
+      svg.style.transform = `rotate(${rotationDeg}deg)`;
+
+      const poly = document.createElementNS(svgNS, 'polygon');
+      poly.setAttribute('points', '26,6 54,6 54,52 72,52 40,90 8,52 26,52');
+      poly.setAttribute('fill', '#1d4ed8');
+      poly.setAttribute('stroke', '#ffffff');
+      poly.setAttribute('stroke-width', '4.5');
+      poly.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(poly);
+      return svg;
+    }
+
+    // --- Single Light Blue Triangle SVG (Only for the 1:51 HOLD note) ---
+    function createFallingTriangleSVG() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 80 80');
+
+      const poly = document.createElementNS(svgNS, 'polygon');
+      poly.setAttribute('points', '40,8 74,70 6,70');
+      poly.setAttribute('fill', '#7dd3fc');
+      poly.setAttribute('stroke', '#ffffff');
+      poly.setAttribute('stroke-width', '4');
+      poly.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(poly);
+      return svg;
+    }
+
+    function createFallingNoteElement(lane) {
+      if (lane.isSpecial) {
+        return createFallingTriangleSVG();
+      }
+      return createArrowSVG(lane.rotation);
+    }
+
+    function getTargetMetrics(laneIndex) {
+      const receptor = document.getElementById(`receptor-${laneIndex}`);
+      const fieldRect = playfield.getBoundingClientRect();
+      const recRect = receptor.getBoundingClientRect();
+      return {
+        x: recRect.left - fieldRect.left + recRect.width / 2,
+        y: recRect.top - fieldRect.top + recRect.height / 2,
+        hitWindow: Math.max(52, recRect.height * 0.85)
+      };
+    }
+
+    function spawnNote(laneIndex) {
+      const lane = LANES[laneIndex];
+      const { x } = getTargetMetrics(laneIndex);
+
+      const noteEl = document.createElement('div');
+      noteEl.className = lane.isSpecial ? 'note triangle-note' : 'note';
+      noteEl.style.left = `${x}px`;
+      noteEl.style.top = `-90px`;
+      noteEl.appendChild(createFallingNoteElement(lane));
+      playfield.appendChild(noteEl);
+
+      notes.push({
+        lane: laneIndex,
+        progress: 0,
+        el: noteEl,
+        hit: false,
+        isSpecial: lane.isSpecial,
+        reachedTarget: false
+      });
+
+      playTone(lane.isSpecial ? 523.25 : 140, 0.08, 'sine', 0.08);
+    }
+
+    function triggerFallbackBump() {
+      if (holdActive || !isRunning) return;
+      danceToggle = !danceToggle;
+      characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+      void characterBanner.offsetWidth;
+      characterBanner.classList.add(danceToggle ? 'dance-bump' : 'dance-bump-alt');
+    }
+
+    function triggerCharacterPose(dir) {
+      if (holdActive || !isRunning) return;
+      if (spriteSheets[dir]) {
+        playSpriteAnimation(dir);
+      } else {
+        showIdleCharacter();
+        triggerFallbackBump();
+      }
+    }
+
+    function showJudgment(text, color = '#ffffff') {
+      judgmentEl.textContent = text;
+      judgmentEl.style.color = color;
+      judgmentEl.classList.add('show');
+      clearTimeout(judgmentTimeout);
+      judgmentTimeout = setTimeout(() => {
+        judgmentEl.classList.remove('show');
+      }, 550);
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+      timerEl.textContent = `${timeRemaining.toFixed(1)}s`;
+
+      const isBoosted = boostTimeRemaining > 0;
+      hudPhaseTextEl.classList.toggle('boost-active', isBoosted);
+      scorePillEl.classList.toggle('boost-active', isBoosted);
+      comboPillEl.classList.toggle('boost-active', isBoosted);
+      timerPillEl.classList.toggle('boost-active', isBoosted);
+
+      if (!isRunning) return;
+      if (holdActive) {
+        hudPhaseTextEl.textContent = 'PELIGRO DE TRANCE';
+      } else if (isBoosted) {
+        hudPhaseTextEl.textContent = '¡Más rápido!';
+      } else if (!introCompleted) {
+        hudPhaseTextEl.textContent = 'Aprendiendo los pasos';
+      } else {
+        hudPhaseTextEl.textContent = 'Bailando';
+      }
+    }
+
+    function showResultModal({ isWin, title, message, buttonText }) {
+      isRunning = false;
+      holdActive = false;
+      isHoldingTriangleKey = false;
+      activeTrianglePointerId = null;
+      stopSoundtrack();
+      stopFogAnimation();
+      holdBanner.classList.remove('visible');
+      notes.forEach(n => n.el.remove());
+      notes = [];
+      showIdleCharacter();
+
+      if (isWin) {
+        characterBanner.classList.add('no-tilt');
+        characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+        bannerIconEl.textContent = '★';
+        bannerIconEl.classList.add('win');
+        continueReadingBtn.style.display = 'inline-flex';
+      } else {
+        characterBanner.classList.remove('no-tilt', 'dance-bump', 'dance-bump-alt');
+        bannerIconEl.textContent = '✖';
+        bannerIconEl.classList.remove('win');
+        continueReadingBtn.style.display = 'none';
+      }
+
+      bannerTitleEl.textContent = title;
+      bannerMessageEl.innerHTML = message;
+      finalScoreEl.textContent = score;
+      finalComboEl.textContent = bestCombo;
+      resultActionBtn.textContent = buttonText || 'Try Again';
+      statusBannerEl.classList.add('visible');
+    }
+
+    function failGame(reasonText) {
+      playTone(110, 0.35, 'sawtooth', 0.18);
+      hudPhaseTextEl.textContent = 'Intento fallido';
+      showResultModal({
+        isWin: false,
+        title: '¡Intento fallido!',
+        message: reasonText,
+        buttonText: 'Intentar de nuevo'
+      });
+    }
+
+    function triggerLanePress(laneIndex, { autoReleaseVisual = true } = {}) {
+      const laneObj = LANES[laneIndex];
+      if (!laneObj) return;
+
+      const receptorEl = document.getElementById(`receptor-${laneIndex}`);
+      receptorEl.classList.add('pressed');
+      if (autoReleaseVisual) {
+        setTimeout(() => receptorEl.classList.remove('pressed'), 110);
+      }
+
+      if (SPRITE_TEST_MODE) {
+        if (spriteSheets[laneObj.dir]) {
+          selectedTestCase = laneObj.dir;
+          spriteCaseSelect.value = laneObj.dir;
+          updateCaseButtonLabel();
+        }
+        triggerCharacterPose(laneObj.dir);
+        showJudgment(`TEST: ${laneObj.dir.toUpperCase()}`, '#fff600');
+        return;
+      }
+
+      if (!isRunning) return;
+
+      if (holdActive) {
+        if (laneIndex === 0) {
+          isHoldingTriangleKey = true;
+        }
+        return;
+      }
+
+      if (laneIndex === 0) return;
+
+      const target = getTargetMetrics(laneIndex);
+
+      let closestNote = null;
+      let minDiff = Infinity;
+
+      for (const note of notes) {
+        if (!note.hit && note.lane === laneIndex) {
+          const currentY = note.progress * target.y;
+          const diff = Math.abs(currentY - target.y);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestNote = note;
+          }
+        }
+      }
+
+      if (closestNote && minDiff <= target.hitWindow) {
+        closestNote.hit = true;
+        closestNote.el.remove();
+
+        combo++;
+        if (combo > bestCombo) bestCombo = combo;
+        const isPerfect = minDiff <= target.hitWindow * 0.45;
+        const basePoints = isPerfect ? 100 : 50;
+        score += basePoints + combo * 5;
+
+        updateHUD();
+        triggerCharacterPose(laneObj.dir);
+
+        if (isPerfect) {
+          showJudgment('¡PERFECTO!', '#14ff00');
+          playTone(440, 0.12, 'triangle', 0.16);
+        } else {
+          showJudgment('BIEN', '#93c5fd');
+          playTone(330, 0.12, 'triangle', 0.14);
+        }
+      }
+    }
+
+    function releaseTrianglePress() {
+      triangleReceptor.classList.remove('pressed');
+      if (isHoldingTriangleKey) {
+        isHoldingTriangleKey = false;
+        if (isRunning && holdActive && !holdCompleted) {
+          failGame('¡Soltaste el botón antes de tiempo! Estás desprotegido ante la hipnosis, tendrás que comenzar tu bailar desde cero.');
+        }
+      }
+    }
+
+    function handleKeyDown(e) {
+      if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      if (SPRITE_TEST_MODE) {
+        if (e.key === ',' || e.key === '<') {
+          stepSpriteFrame(-1);
+          return;
+        }
+        if (e.key === '.' || e.key === '>') {
+          stepSpriteFrame(1);
+          return;
+        }
+      }
+
+      const laneObj = LANES.find(l => l.keys.includes(e.key));
+      if (!laneObj) return;
+
+      triggerLanePress(laneObj.id, { autoReleaseVisual: laneObj.id !== 0 });
+    }
+
+    function handleKeyUp(e) {
+      const laneObj = LANES.find(l => l.keys.includes(e.key));
+      if (!laneObj) return;
+
+      if (laneObj.id === 0) {
+        releaseTrianglePress();
+      }
+    }
+
+    function bindReceptorTouchControls() {
+      for (let laneId = 1; laneId <= 4; laneId++) {
+        const el = document.getElementById(`receptor-${laneId}`);
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          initAudio();
+          triggerLanePress(laneId, { autoReleaseVisual: true });
+        }, { passive: false });
+      }
+
+      triangleReceptor.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        initAudio();
+        activeTrianglePointerId = e.pointerId;
+        try {
+          triangleReceptor.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        triggerLanePress(0, { autoReleaseVisual: false });
+      }, { passive: false });
+
+      const endTriangleTouch = (e) => {
+        if (activeTrianglePointerId !== null && e.pointerId !== activeTrianglePointerId) return;
+        activeTrianglePointerId = null;
+        releaseTrianglePress();
+      };
+
+      triangleReceptor.addEventListener('pointerup', endTriangleTouch);
+      triangleReceptor.addEventListener('pointercancel', endTriangleTouch);
+    }
+
+    function repositionNotes() {
+      for (const note of notes) {
+        if (note.hit) continue;
+        const target = getTargetMetrics(note.lane);
+        const noteHeight = note.el.offsetHeight || 75;
+        note.el.style.left = `${target.x}px`;
+        note.el.style.top = `${note.progress * target.y - noteHeight / 2}px`;
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!isRunning || SPRITE_TEST_MODE) return;
+
+      const dtMs = timestamp - lastTimestamp;
+      const dt = dtMs / 1000;
+      lastTimestamp = timestamp;
+
+      updateSpriteAnimation(dtMs);
+      updateBackgroundOverlays(dtMs);
+
+      const audioActive = !soundtrackAudio.paused && !soundtrackAudio.ended;
+      const totalTrackLength =
+        Number.isFinite(soundtrackAudio.duration) && soundtrackAudio.duration > 0
+          ? soundtrackAudio.duration
+          : SONG_DURATION;
+
+      if (audioActive && soundtrackAudio.currentTime > 0) {
+        elapsedPlayTime = soundtrackAudio.currentTime;
+      } else {
+        elapsedPlayTime += dt;
+      }
+
+      timeRemaining = Math.max(0, totalTrackLength - elapsedPlayTime);
+
+      if (boostTimeRemaining > 0) {
+        boostTimeRemaining = Math.max(0, boostTimeRemaining - dt);
+        if (boostTimeRemaining === 0 && isRunning) {
+          showJudgment('Velocidad normal', '#93c5fd');
+        }
+      }
+
+      if (elapsedPlayTime >= FOG_TRIGGER_TIME && !fogStarted && !holdCompleted) {
+        fogStarted = true;
+        startFogAnimation();
+      }
+
+      if (elapsedPlayTime >= HOLD_TRIGGER_TIME && !holdSpawned) {
+        holdSpawned = true;
+        if (!fogStarted) {
+          fogStarted = true;
+          startFogAnimation();
+        }
+        notes.forEach(n => n.el.remove());
+        notes = [];
+        triangleReceptor.classList.add('active');
+        spawnNote(0);
+      }
+
+      if (holdActive) {
+        characterBanner.classList.add('no-tilt');
+        characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+        holdWindowElapsed += dt;
+
+        if (isHoldingTriangleKey) {
+          holdElapsed += dt;
+        }
+
+        const pct = Math.min(100, (holdElapsed / HOLD_REQUIRED_SECONDS) * 100);
+        holdBarFill.style.width = `${pct}%`;
+        const remainingHold = Math.max(0, HOLD_REQUIRED_SECONDS - holdElapsed).toFixed(1);
+        holdSubText.textContent = isHoldingTriangleKey
+          ? `Presionando... Faltan ${remainingHold}s`
+          : `Presiona por (${remainingHold}s)`;
+
+        if (holdElapsed >= HOLD_REQUIRED_SECONDS) {
+          holdActive = false;
+          holdCompleted = true;
+          fogStarted = false;
+          isHoldingTriangleKey = false;
+          activeTrianglePointerId = null;
+          stopFogAnimation();
+          holdBanner.classList.remove('visible');
+          characterBanner.classList.remove('no-tilt');
+          triangleReceptor.classList.remove('active', 'pressed');
+          notes.forEach(n => n.el.remove());
+          notes = [];
+
+          combo += 5;
+          if (combo > bestCombo) bestCombo = combo;
+          score += 500;
+          boostTimeRemaining = BOOST_DURATION;
+          spawnAccumulator = BOOST_SPAWN_INTERVAL;
+          updateHUD();
+          showJudgment('¡Mal fuera! ¡Más rápido!', '#14ff00');
+          playTone(659.25, 0.25, 'triangle', 0.22);
+        } else if (holdWindowElapsed >= HOLD_WINDOW_SECONDS) {
+          failGame('Fallaste en repeler el mal');
+          return;
+        }
+      } else if (!holdSpawned || holdCompleted) {
+        spawnAccumulator += dtMs;
+        const activeInterval = getCurrentSpawnInterval();
+
+        if (!introCompleted) {
+          if (spawnAccumulator >= activeInterval && introIndex < INTRO_ARROW_SEQUENCE.length) {
+            spawnAccumulator = 0;
+            spawnNote(INTRO_ARROW_SEQUENCE[introIndex]);
+            introIndex++;
+            if (introIndex >= INTRO_ARROW_SEQUENCE.length) {
+              introCompleted = true;
+              showJudgment('Velocidad normal', '#93c5fd');
+            }
+          }
+        } else {
+          if (timeRemaining > 0.8 && spawnAccumulator >= activeInterval) {
+            spawnAccumulator = 0;
+            const randomArrowLane = Math.floor(Math.random() * 4) + 1;
+            spawnNote(randomArrowLane);
+          }
+        }
+      }
+
+      const fieldHeight = playfield.clientHeight;
+      const travelTime = getCurrentTravelTime();
+
+      for (let i = notes.length - 1; i >= 0; i--) {
+        const note = notes[i];
+        if (note.hit) {
+          notes.splice(i, 1);
+          continue;
+        }
+
+        note.progress += dt / travelTime;
+        const target = getTargetMetrics(note.lane);
+        const currentY = note.progress * target.y;
+        const noteHeight = note.el.offsetHeight || 75;
+
+        note.el.style.left = `${target.x}px`;
+        note.el.style.top = `${currentY - noteHeight / 2}px`;
+
+        if (note.isSpecial) {
+          if (note.progress >= 1) {
+            note.progress = 1;
+            note.el.style.top = `${target.y - noteHeight / 2}px`;
+            if (!note.reachedTarget && !holdCompleted) {
+              note.reachedTarget = true;
+              holdActive = true;
+              holdElapsed = 0;
+              holdWindowElapsed = 0;
+              characterBanner.classList.add('no-tilt');
+              characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+              holdBanner.classList.add('visible');
+              holdSubText.textContent = `Hold triangle for ${HOLD_REQUIRED_SECONDS.toFixed(1)}s`;
+              holdBarFill.style.width = '0%';
+            }
+          }
+          continue;
+        }
+
+        if (currentY > target.y + target.hitWindow + 15) {
+          note.el.remove();
+          notes.splice(i, 1);
+          combo = 0;
+          updateHUD();
+          showJudgment('FALLASTE', '#ff4d4d');
+          playTone(110, 0.18, 'sawtooth', 0.12);
+        } else if (currentY > fieldHeight + 60) {
+          note.el.remove();
+          notes.splice(i, 1);
+        }
+      }
+
+      updateHUD();
+
+      if (soundtrackAudio.ended || timeRemaining <= 0) {
+        endGame();
+        return;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+      if (SPRITE_TEST_MODE) {
+        setTestMode(false);
+      }
+
+      initAudio();
+
+      notes.forEach(n => n.el.remove());
+      notes = [];
+
+      score = 0;
+      combo = 0;
+      bestCombo = 0;
+      elapsedPlayTime = 0;
+      timeRemaining = SONG_DURATION;
+      spawnAccumulator = 0;
+      introIndex = 0;
+      introCompleted = false;
+      fogStarted = false;
+      holdSpawned = false;
+      holdActive = false;
+      holdCompleted = false;
+      holdElapsed = 0;
+      holdWindowElapsed = 0;
+      isHoldingTriangleKey = false;
+      activeTrianglePointerId = null;
+      boostTimeRemaining = 0;
+
+      stopFogAnimation();
+      holdBanner.classList.remove('visible');
+      statusBannerEl.classList.remove('visible');
+      continueReadingBtn.style.display = 'none';
+      startScreenEl.classList.add('hidden');
+      holdBarFill.style.width = '0%';
+      triangleReceptor.classList.remove('active', 'pressed');
+      characterBanner.classList.remove('no-tilt', 'dance-bump', 'dance-bump-alt');
+      showIdleCharacter();
+
+      isRunning = true;
+      updateHUD();
+
+      // Start soundtrack and first falling arrow together as the game starts
+      startSoundtrack();
+      spawnNote(INTRO_ARROW_SEQUENCE[introIndex]);
+      introIndex++;
+
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+
+      lastTimestamp = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      timeRemaining = 0;
+      updateHUD();
+      playTone(659.25, 0.2, 'triangle', 0.2);
+      hudPhaseTextEl.textContent = '¡Danza completada!';
+      showResultModal({
+        isWin: true,
+        title: '¡Danza completada!',
+        message: 'Voldy se ha estado acercando a Pandemonium mientras bailaba ¡Es hora de traerlo de vuelta a la luz! ',
+        buttonText: 'Quiero bailar otra vez'
+      });
+    }
+
+    // --- Event Listeners ---
+    prevSlideBtn.addEventListener('click', () => {
+      renderStartSlide(currentSlideIndex - 1);
+    });
+    nextSlideBtn.addEventListener('click', () => {
+      renderStartSlide(currentSlideIndex + 1);
+    });
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('resize', repositionNotes);
+    bindReceptorTouchControls();
+
+    startGameBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    continueReadingBtn.addEventListener('click', playerWins);
+    resultActionBtn.addEventListener('click', startGame);
+
+    testModeBtn.addEventListener('click', () => {
+      testModeBtn.blur();
+      setTestMode(!SPRITE_TEST_MODE);
+    });
+    spriteCaseSelect.addEventListener('change', (e) => {
+      selectedTestCase = e.target.value;
+      spriteCaseSelect.blur();
+      updateCaseButtonLabel();
+      showIdleCharacter();
+    });
+    testIdleBtn.addEventListener('click', () => {
+      testIdleBtn.blur();
+      showIdleCharacter();
+    });
+    testPlayCaseBtn.addEventListener('click', () => {
+      testPlayCaseBtn.blur();
+      playSpriteAnimation(selectedTestCase);
+    });
+    prevFrameBtn.addEventListener('click', () => {
+      prevFrameBtn.blur();
+      stepSpriteFrame(-1);
+    });
+    nextFrameBtn.addEventListener('click', () => {
+      nextFrameBtn.blur();
+      stepSpriteFrame(1);
+    });
+    refLinesBtn.addEventListener('click', () => {
+      refLinesBtn.blur();
+      showRefLines = !showRefLines;
+      updateReferenceLinesVisibility();
+    });
+
+    fpsSlider.addEventListener('input', (e) => {
+      updateFpsValue(e.target.value);
+    });
+    fpsSlider.addEventListener('change', () => {
+      fpsSlider.blur();
+    });
+    fpsInput.addEventListener('input', (e) => {
+      updateFpsValue(e.target.value);
+    });
+
+    // Initialize 4-part start screen, all 4 directional sprites, and mode on load
+    renderStartSlide(0);
+    loadSpriteCase('up');
+    loadSpriteCase('down');
+    loadSpriteCase('left');
+    loadSpriteCase('right');
+    setTestMode(SPRITE_TEST_MODE);
+  </script>
+</body>
+</html>
