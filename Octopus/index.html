@@ -19,6 +19,13 @@
     .intro-card,
     .result-card {
       text-align: left;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .intro-card::-webkit-scrollbar,
+    .result-card::-webkit-scrollbar {
+      display: none;
     }
 
     .intro-title {
@@ -87,23 +94,28 @@
     /* Mobile Landscape Mode Adjustments */
     @media (orientation: landscape) and (max-height: 540px) {
       .viewport {
+        position: relative;
         display: flex;
-        flex-direction: row;
         align-items: center;
         justify-content: center;
-        gap: 14px;
+        width: 100vw;
         height: 100dvh;
-        padding: 8px 14px;
+        padding: 8px;
         box-sizing: border-box;
       }
 
+      /* Dock HUD banner to the far left so the map remains centered on screen */
       .hud-banner {
+        position: fixed;
+        left: max(12px, env(safe-area-inset-left));
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
         flex-direction: column;
         align-items: stretch;
         justify-content: center;
-        width: 175px;
-        flex-shrink: 0;
-        gap: 10px;
+        width: 158px;
+        gap: 8px;
         padding: 10px;
       }
 
@@ -121,24 +133,45 @@
         justify-content: space-between;
       }
 
+      /* Fit intro/result cards cleanly without triggering a scrollbar */
       .intro-card,
       .result-card {
-        max-height: 90dvh;
-        overflow-y: auto;
-        padding: 14px 18px;
+        max-height: 92dvh;
+        overflow: hidden;
+        padding: 12px 18px;
       }
 
       .intro-media-box {
-        width: 64px;
-        height: 64px;
-        margin-bottom: 0.5rem;
+        width: 58px;
+        height: 58px;
+        margin-bottom: 0.4rem;
       }
 
       .intro-media,
       .intro-media.banish-demo-character,
       .intro-banish-overlay {
-        width: 64px !important;
-        height: 64px !important;
+        width: 58px !important;
+        height: 58px !important;
+      }
+
+      .intro-media.scared-octopus-lower {
+        transform: translateY(4px);
+      }
+
+      .intro-title {
+        font-size: 1.25rem;
+        line-height: 1.2;
+        margin-bottom: 0.45rem;
+      }
+
+      .intro-text {
+        font-size: 0.92rem;
+        line-height: 1.35;
+        margin-bottom: 0.65rem;
+      }
+
+      .intro-controls {
+        margin-bottom: 0.35rem;
       }
     }
   </style>
@@ -418,9 +451,9 @@
       const vh = window.innerHeight;
       const isMobileLandscape = vw > vh && vh <= 540;
 
-      // In mobile landscape, reserve width for the side HUD instead of top HUD height
-      const horizontalPadding = isMobileLandscape ? 215 : (vw < 600 ? 12 : 28);
-      const verticalPadding = isMobileLandscape ? 20 : (vh < 600 ? 72 : 96);
+      // Reserve symmetric horizontal space around the centered map so it never overlaps the left HUD
+      const horizontalPadding = isMobileLandscape ? 360 : (vw < 600 ? 12 : 28);
+      const verticalPadding = isMobileLandscape ? 16 : (vh < 600 ? 72 : 96);
 
       const availableWidth = Math.max(180, vw - horizontalPadding);
       const availableHeight = Math.max(180, vh - verticalPadding);
