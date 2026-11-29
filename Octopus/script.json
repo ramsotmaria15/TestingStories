@@ -1,0 +1,27 @@
+async function loadMaze() {
+    const response = await fetch("Maze/maze.json");
+    const maze = await response.json();
+  
+    const container = document.getElementById("maze");
+  
+    container.style.gridTemplateColumns =
+      `repeat(${maze.map[0].length}, ${maze.tileSize}px)`;
+  
+    for (const row of maze.map) {
+      for (const tile of row) {
+        const cell = document.createElement("div");
+  
+        cell.classList.add("tile");
+  
+        const image = document.createElement("img");
+  
+        image.src = `assets/${maze.tiles[tile]}`;
+  
+        cell.appendChild(image);
+        container.appendChild(cell);
+      }
+    }
+  }
+  
+  loadMaze();
+  
