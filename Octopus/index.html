@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Observatorio</title>
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    /* Prevent browser pull-to-refresh and scrolling during full-screen swipes */
+    html, body {
+      overscroll-behavior: none;
+      touch-action: none;
+      overflow: hidden;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Start, Fail, and Success Window Alignment */
+    .intro-card,
+    .result-card {
+      text-align: left;
+    }
+
+    .intro-title {
+      text-align: center;
+      width: 100%;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    .result-title {
+      text-align: center;
+    }
+
+    .intro-text,
+    .result-message {
+      text-align: left;
+      width: 100%;
+    }
+
+    /* Scared Octopus size match, lower offset & centering with the triangle */
+    .intro-media-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      width: 96px;
+      height: 96px;
+    }
+
+    .intro-media,
+    .intro-media.banish-demo-character {
+      width: 96px !important;
+      height: 96px !important;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .intro-media.scared-octopus-lower {
+      transform: translateY(10px);
+    }
+
+    .intro-banish-overlay {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 96px !important;
+      height: 96px !important;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .intro-banish-overlay.active {
+      display: flex;
+    }
+
+    /* Mobile Landscape Mode Adjustments */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .viewport {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        height: 100dvh;
+        padding: 8px 14px;
+        box-sizing: border-box;
+      }
+
+      .hud-banner {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: center;
+        width: 175px;
+        flex-shrink: 0;
+        gap: 10px;
+        padding: 10px;
+      }
+
+      .hud-left,
+      .hud-stats {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        width: 100%;
+      }
+
+      .hud-stat-pill {
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: space-between;
+      }
+
+      .intro-card,
+      .result-card {
+        max-height: 90dvh;
+        overflow-y: auto;
+        padding: 14px 18px;
+      }
+
+      .intro-media-box {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 0.5rem;
+      }
+
+      .intro-media,
+      .intro-media.banish-demo-character,
+      .intro-banish-overlay {
+        width: 64px !important;
+        height: 64px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Start Screen Mini-Window Flow -->
+  <section id="start-screen" class="start-screen" aria-label="Pantalla de inicio y ayuda">
+    <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <div class="intro-media-box">
+        <img id="intro-media" class="intro-media" src="./phoenix.png" alt="Fénix" />
+        <div id="intro-banish-overlay" class="intro-banish-overlay" aria-hidden="true"></div>
+      </div>
+      <h1 id="intro-title" class="intro-title">¡Hola, soy Fénix!</h1>
+      <p id="intro-text" class="intro-text"></p>
+
+      <div class="intro-controls">
+        <button id="prev-slide-btn" class="nav-btn" type="button" aria-label="Anterior">←</button>
+        <button id="next-slide-btn" class="nav-btn" type="button" aria-label="Siguiente">→</button>
+        <button id="start-game-btn" class="start-cta-btn" type="button" style="display: none;">Comenzar juego</button>
+      </div>
+
+      <span id="step-indicator" class="step-indicator">1 / 5</span>
+    </div>
+  </section>
+
+  <main class="viewport">
+    <header class="hud-banner" aria-label="Estado del juego">
+      <div class="hud-left">
+        <span id="map-title" class="hud-map-label">Observatorio</span>
+        <span id="hud-mode-text" class="hud-status-text">¡A correr, Voldy!</span>
+      </div>
+      <div class="hud-stats">
+        <div id="enemies-pill" class="hud-stat-pill">
+          <span class="hud-stat-label">Pulpos</span>
+          <span id="enemies-stat" class="hud-stat-value">0 <span class="hud-total">/ 0</span></span>
+        </div>
+        <div id="orbs-pill" class="hud-stat-pill">
+          <span class="hud-stat-label">Triángulos</span>
+          <span id="orbs-stat" class="hud-stat-value">0 <span class="hud-total">/ 0</span></span>
+        </div>
+      </div>
+    </header>
+    <section id="map" class="map-frame" aria-label="Game Map"></section>
+  </main>
+
+  <div id="status-banner" class="status-banner" role="dialog" aria-modal="true" aria-labelledby="banner-title">
+    <div class="result-card">
+      <div class="result-header">
+        <span id="banner-icon" class="result-icon" aria-hidden="true">✖</span>
+        <h2 id="banner-title" class="result-title">¡INTENTO FALLIDO!</h2>
+      </div>
+      <p id="banner-message" class="result-message">
+        Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!<br />¡Inténtalo de nuevo!
+      </p>
+      <div class="result-actions">
+        <button id="continue-btn" class="restart-btn" type="button" style="display: none;">Continuar leyendo</button>
+        <button id="restart-btn" class="restart-btn" type="button">Nuevo intento</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const START_SLIDES = [
+      {
+        media: "./Icons/phoenix.png",
+        mediaAlt: "Fénix",
+        title: "¡Hola, soy Fénix!",
+        text: "Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que lucha contra el mal!"
+      },
+      {
+        media: "./Icons/voldy.gif",
+        mediaAlt: "Controles",
+        title: "Cómo moverte",
+        text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en tu pantalla para guiar a Voldy."
+      },
+      {
+        media: "./Icons/octopus.gif",
+        mediaAlt: "Enemigos",
+        title: "¡Corre!",
+        text: "Huye de los pulpos agresivos ¡son malvados! Intentan invocar una entidad cósmica maligna y saben que tú intentas detenerlos."
+      },
+      {
+        media: "./Icons/scared-octopus.gif",
+        mediaAlt: "Estrella",
+        title: "Fragmentos de estrella triangulares",
+        text: "Recoge los triángulos en el mapa para derrotar a los pulpos antes de que se acabe su efecto.",
+        banishDemo: true
+      },
+      {
+        media: "./Icons/phoenix.png",
+        mediaAlt: "Reglas de derrota",
+        title: "¡Cuidado!",
+        text: "Si te atrapan o se acaban los fragmentos de estrella y quedan enemigos vivos, tendrás que empezar de nuevo."
+      },
+      {
+        media: "./Icons/phoenix.png",
+        mediaAlt: "Fénix",
+        title: "¿Listo para el desafío?",
+        text: "¡Juntos podemos ayudar a Voldy a derrotar a los malvados pulpos ocultistas! ¡Adelante!"
+      }
+    ];
+
+    const startScreenEl = document.getElementById("start-screen");
+    const introMediaEl = document.getElementById("intro-media");
+    const introBanishOverlayEl = document.getElementById("intro-banish-overlay");
+    const introTitleEl = document.getElementById("intro-title");
+    const introTextEl = document.getElementById("intro-text");
+    const prevSlideBtn = document.getElementById("prev-slide-btn");
+    const nextSlideBtn = document.getElementById("next-slide-btn");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const stepIndicatorEl = document.getElementById("step-indicator");
+
+    let currentSlideIndex = 0;
+    let gameStarted = false;
+
+    const mapEl = document.getElementById("map");
+    const titleEl = document.getElementById("map-title");
+    const hudModeTextEl = document.getElementById("hud-mode-text");
+    const enemiesPillEl = document.getElementById("enemies-pill");
+    const enemiesStatEl = document.getElementById("enemies-stat");
+    const orbsPillEl = document.getElementById("orbs-pill");
+    const orbsStatEl = document.getElementById("orbs-stat");
+    const bannerEl = document.getElementById("status-banner");
+    const bannerIconEl = document.getElementById("banner-icon");
+    const bannerTitleEl = document.getElementById("banner-title");
+    const bannerMessageEl = document.getElementById("banner-message");
+    const continueBtn = document.getElementById("continue-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    const DIRS = {
+      up:    { dr: -1, dc: 0,  spriteDir: "north" },
+      down:  { dr: 1,  dc: 0,  spriteDir: "south" },
+      left:  { dr: 0,  dc: -1, spriteDir: "west" },
+      right: { dr: 0,  dc: 1,  spriteDir: "east" }
+    };
+    const DIR_NAMES = Object.keys(DIRS);
+    const OPPOSITE_DIR = {
+      up: "down",
+      down: "up",
+      left: "right",
+      right: "left"
+    };
+
+    let currentMapData = null;
+    let gridRows = 0;
+    let gridCols = 0;
+    let walkGrid = [];
+    let powerupCoords = new Set();
+    let collectedCount = 0;
+    let totalPowerups = 0;
+
+    let playerEl = null;
+    let playerFrameEl = null;
+    let player = {
+      row: 0,
+      col: 0,
+      dir: null,
+      queuedDir: null,
+      facingSpriteDir: "south",
+      animFrame: 0
+    };
+
+    const DEFAULT_PLAYER_SHEET = {
+      cellW: 80,
+      cellH: 80,
+      sheetW: 640,
+      sheetH: 400,
+      columns: 8,
+      dirRows: {
+        south: { row: 1, frames: 8 },
+        east:  { row: 2, frames: 8 },
+        north: { row: 3, frames: 8 },
+        west:  { row: 4, frames: 8 }
+      }
+    };
+
+    const DEFAULT_ENEMY_SHEET = {
+      cellW: 64,
+      cellH: 64,
+      sheetW: 512,
+      sheetH: 320,
+      columns: 8,
+      dirRows: {
+        south: { row: 1, frames: 6 },
+        east:  { row: 2, frames: 6 },
+        north: { row: 3, frames: 6 },
+        west:  { row: 4, frames: 6 }
+      }
+    };
+
+    let playerSheetConfig = structuredClone(DEFAULT_PLAYER_SHEET);
+    let enemySheetConfig = structuredClone(DEFAULT_ENEMY_SHEET);
+    let scaredSheetConfig = structuredClone(DEFAULT_ENEMY_SHEET);
+
+    let enemies = [];
+    let banishTimeouts = new Set();
+    let frightenedTimer = null;
+    let frightenedUntil = 0;
+    const FRIGHTENED_DURATION_MS = 6000;
+
+    let gameOver = false;
+    let playerTimer = null;
+    let animTimer = null;
+    let enemyTimer = null;
+
+    const PLAYER_STEP_MS = 145;
+    const ANIM_FRAME_MS = 95;
+    const ENEMY_STEP_MS = 165;
+    const FRIGHTENED_STEP_MS = 235;
+    const BANISH_DURATION_MS = 420;
+
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    function renderStartSlide(index) {
+      const total = START_SLIDES.length;
+      currentSlideIndex = Math.max(0, Math.min(index, total - 1));
+      const slide = START_SLIDES[currentSlideIndex];
+      const isLast = currentSlideIndex === total - 1;
+      const isScaredOctopus = String(slide.media || "").includes("scared-octopus.gif");
+      const showTriangle = Boolean(slide.banishDemo) && isScaredOctopus;
+
+      introMediaEl.src = slide.media;
+      introMediaEl.alt = slide.mediaAlt || slide.title;
+      introMediaEl.style.width = slide.mediaSize || "";
+      introMediaEl.style.height = slide.mediaSize || "";
+      introMediaEl.classList.toggle("banish-demo-character", showTriangle);
+      introMediaEl.classList.toggle("scared-octopus-lower", isScaredOctopus);
+
+      introBanishOverlayEl.style.width = slide.mediaSize || "";
+      introBanishOverlayEl.style.height = slide.mediaSize || "";
+      introBanishOverlayEl.classList.toggle("active", showTriangle);
+
+      introTitleEl.innerHTML = slide.title;
+      introTextEl.innerHTML = slide.text;
+
+      prevSlideBtn.disabled = currentSlideIndex === 0;
+      nextSlideBtn.style.display = isLast ? "none" : "inline-flex";
+      startGameBtn.style.display = isLast ? "inline-flex" : "none";
+      stepIndicatorEl.textContent = `${currentSlideIndex + 1} / ${total}`;
+    }
+
+    function startGameplayLoop() {
+      if (!currentMapData) return;
+      if (playerTimer) clearInterval(playerTimer);
+      if (animTimer) clearInterval(animTimer);
+      playerTimer = setInterval(stepPlayer, PLAYER_STEP_MS);
+      animTimer = setInterval(tickAnimations, ANIM_FRAME_MS);
+      scheduleEnemyLoop();
+      checkOutOfPowerups();
+    }
+
+    prevSlideBtn.addEventListener("click", () => {
+      renderStartSlide(currentSlideIndex - 1);
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      renderStartSlide(currentSlideIndex + 1);
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      gameStarted = true;
+      startScreenEl.classList.add("hidden");
+      startGameplayLoop();
+    });
+
+    continueBtn.addEventListener("click", () => {
+      playerWins();
+    });
+
+    function updateResponsiveTileSize(rows, cols) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobileLandscape = vw > vh && vh <= 540;
+
+      // In mobile landscape, reserve width for the side HUD instead of top HUD height
+      const horizontalPadding = isMobileLandscape ? 215 : (vw < 600 ? 12 : 28);
+      const verticalPadding = isMobileLandscape ? 20 : (vh < 600 ? 72 : 96);
+
+      const availableWidth = Math.max(180, vw - horizontalPadding);
+      const availableHeight = Math.max(180, vh - verticalPadding);
+
+      const tileByWidth = Math.floor(availableWidth / cols);
+      const tileByHeight = Math.floor(availableHeight / rows);
+      const tileSize = Math.max(14, Math.min(tileByWidth, tileByHeight, 96));
+
+      document.documentElement.style.setProperty("--cols", cols);
+      document.documentElement.style.setProperty("--rows", rows);
+      document.documentElement.style.setProperty("--tile-size", `${tileSize}px`);
+    }
+
+    function isFrightened() {
+      return Date.now() < frightenedUntil;
+    }
+
+    function updateHud() {
+      const defeatedEnemies = enemies.filter((e) => e.defeated).length;
+      const totalEnemies = enemies.length;
+      const activePower = isFrightened();
+
+      hudModeTextEl.textContent = activePower ? "¡Poder activado!" : "¡Corre, Voldy!";
+      hudModeTextEl.classList.toggle("power-active", activePower);
+
+      enemiesStatEl.innerHTML = `${defeatedEnemies} <span class="hud-total">/ ${totalEnemies}</span>`;
+      orbsStatEl.innerHTML = `${collectedCount} <span class="hud-total">/ ${totalPowerups}</span>`;
+
+      enemiesPillEl.classList.toggle("power-active", activePower);
+      orbsPillEl.classList.toggle("power-active", activePower);
+    }
+
+    function canMoveTo(row, col) {
+      if (row < 0 || row >= gridRows || col < 0 || col >= gridCols) {
+        return false;
+      }
+      return Boolean(walkGrid[row]?.[col]);
+    }
+
+    function clearPendingTimers() {
+      if (frightenedTimer) {
+        clearTimeout(frightenedTimer);
+        frightenedTimer = null;
+      }
+      for (const t of banishTimeouts) {
+        clearTimeout(t);
+      }
+      banishTimeouts.clear();
+    }
+
+    function showBanner({ isWin = false, title, message, buttonText } = {}) {
+      gameOver = true;
+      player.dir = null;
+      player.queuedDir = null;
+      player.animFrame = 0;
+      syncPlayerVisual();
+
+      if (isWin) {
+        bannerIconEl.textContent = "🎉";
+        bannerIconEl.classList.add("win");
+        bannerTitleEl.textContent = title || "¡LOGRADO!";
+        bannerMessageEl.innerHTML = message || "¡Voldy, con ayuda de nuestro espíritu que vence a las tinieblas, derrotó a todos los pulpos antes de que fuese demasiado tarde!";
+        continueBtn.style.display = "inline-flex";
+        restartBtn.className = "secondary-btn";
+        restartBtn.textContent = buttonText || "Jugar de nuevo";
+      } else {
+        bannerIconEl.textContent = "✖";
+        bannerIconEl.classList.remove("win");
+        bannerTitleEl.textContent = title || "¡INTENTO FALLIDO!";
+        bannerMessageEl.innerHTML = message || "Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!<br />¡Inténtalo de nuevo!";
+        continueBtn.style.display = "none";
+        restartBtn.className = "restart-btn";
+        restartBtn.textContent = buttonText || "Nuevo intento";
+      }
+
+      bannerEl.classList.add("visible");
+    }
+
+    function hideBanner() {
+      gameOver = false;
+      bannerEl.classList.remove("visible");
+    }
+
+    function checkOutOfPowerups() {
+      if (!gameStarted || gameOver) return;
+      if (isFrightened()) return;
+      if (powerupCoords.size > 0) return;
+
+      const anyEnemyAlive = enemies.some((e) => !e.defeated);
+      if (anyEnemyAlive) {
+        showBanner({
+          isWin: false,
+          title: "¡INTENTO FALLIDO!",
+          message: "Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!<br />¡Inténtalo de nuevo!",
+          buttonText: "Nuevo intento"
+        });
+      }
+    }
+
+    function applySheetConfig(frameEl, config) {
+      if (!frameEl || !config) return;
+      frameEl.style.setProperty("--cell-w", config.cellW);
+      frameEl.style.setProperty("--cell-h", config.cellH);
+      frameEl.style.setProperty("--sheet-w", config.sheetW);
+      frameEl.style.setProperty("--sheet-h", config.sheetH);
+    }
+
+    function applySheetFrame(frameEl, config, spriteDir, animFrame, isMoving) {
+      if (!frameEl || !config) return;
+      const info = config.dirRows[spriteDir] || config.dirRows.south;
+      const frameCount = Math.max(1, info.frames || config.columns || 1);
+      const colIndex = isMoving ? (animFrame % frameCount) : 0;
+      frameEl.style.setProperty("--frame-row", info.row);
+      frameEl.style.setProperty("--frame-col", colIndex);
+    }
+
+    function syncPlayerVisual() {
+      if (!playerEl) return;
+      playerEl.style.setProperty("--player-row", player.row);
+      playerEl.style.setProperty("--player-col", player.col);
+      applySheetFrame(
+        playerFrameEl,
+        playerSheetConfig,
+        player.facingSpriteDir,
+        player.animFrame,
+        Boolean(player.dir)
+      );
+    }
+
+    function syncEnemyVisual(enemy) {
+      if (!enemy.el) return;
+      const frightenedActive = isFrightened() && !enemy.defeated && !enemy.banishing;
+      const useScaredSprite = frightenedActive && Boolean(enemy.scaredSheetSrc) && !enemy.scaredLoadFailed;
+
+      enemy.el.style.setProperty("--enemy-row", enemy.row);
+      enemy.el.style.setProperty("--enemy-col", enemy.col);
+      enemy.el.classList.toggle("frightened", frightenedActive && !useScaredSprite);
+      enemy.el.classList.toggle("scared", useScaredSprite);
+      enemy.el.classList.toggle("defeated", enemy.defeated);
+
+      if (enemy.frameEl) {
+        const activeConfig = useScaredSprite ? scaredSheetConfig : enemySheetConfig;
+        const targetSrc = useScaredSprite ? enemy.scaredSheetSrc : enemy.normalSheetSrc;
+
+        if (enemy.imgEl && targetSrc && enemy.currentSheetSrc !== targetSrc) {
+          enemy.currentSheetSrc = targetSrc;
+          enemy.imgEl.src = targetSrc;
+          applySheetConfig(enemy.frameEl, activeConfig);
+        }
+
+        applySheetFrame(
+          enemy.frameEl,
+          activeConfig,
+          enemy.facingSpriteDir,
+          enemy.animFrame,
+          !enemy.defeated && !enemy.banishing
+        );
+      }
+    }
+
+    function syncAllEnemiesVisual() {
+      for (const enemy of enemies) {
+        syncEnemyVisual(enemy);
+      }
+    }
+
+    function tickAnimations() {
+      if (!gameStarted || gameOver) return;
+
+      if (player.dir) {
+        player.animFrame += 1;
+        syncPlayerVisual();
+      }
+
+      for (const enemy of enemies) {
+        if (!enemy.defeated && !enemy.banishing) {
+          enemy.animFrame += 1;
+          syncEnemyVisual(enemy);
+        }
+      }
+    }
+
+    async function loadSpriteConfig(metaUrl, fallbackConfig) {
+      const defaults = structuredClone(fallbackConfig);
+      if (!metaUrl) return defaults;
+
+      try {
+        const res = await fetch(metaUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const meta = await res.json();
+        const sheet = meta.spritesheet || {};
+        const dirRows = structuredClone(defaults.dirRows);
+
+        if (Array.isArray(sheet.rows)) {
+          for (const r of sheet.rows) {
+            if (r.type === "animation" && r.direction && typeof r.row === "number") {
+              dirRows[r.direction] = {
+                row: r.row,
+                frames: r.frame_count || sheet.columns || 1
+              };
+            }
+          }
+        }
+
+        return {
+          cellW: sheet.cell_size?.width || defaults.cellW,
+          cellH: sheet.cell_size?.height || defaults.cellH,
+          sheetW: sheet.sheet_size?.width || defaults.sheetW,
+          sheetH: sheet.sheet_size?.height || defaults.sheetH,
+          columns: sheet.columns || defaults.columns,
+          dirRows
+        };
+      } catch {
+        return defaults;
+      }
+    }
+
+    function createSheetEntityElement({ className, frameClassName, sheetSrc, config, altText, onFallback, onImageError }) {
+      const el = document.createElement("div");
+      el.className = className;
+
+      if (!sheetSrc) {
+        el.classList.add("fallback");
+        return { el, frameEl: null, imgEl: null };
+      }
+
+      const frameEl = document.createElement("div");
+      frameEl.className = frameClassName;
+      applySheetConfig(frameEl, config);
+
+      const img = document.createElement("img");
+      img.src = sheetSrc;
+      img.alt = altText;
+      img.loading = "eager";
+      img.addEventListener("error", () => {
+        if (onImageError && onImageError(img)) {
+          return;
+        }
+        frameEl.remove();
+        el.classList.add("fallback");
+        if (onFallback) onFallback();
+      });
+
+      frameEl.appendChild(img);
+      el.appendChild(frameEl);
+      return { el, frameEl, imgEl: img };
+    }
+
+    function scheduleEnemyLoop() {
+      if (enemyTimer) clearInterval(enemyTimer);
+      if (!gameStarted || gameOver) return;
+      const interval = isFrightened() ? FRIGHTENED_STEP_MS : ENEMY_STEP_MS;
+      enemyTimer = setInterval(stepEnemies, interval);
+    }
+
+    function activateFrightenedMode() {
+      frightenedUntil = Date.now() + FRIGHTENED_DURATION_MS;
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.banishing) continue;
+        if (enemy.dir && OPPOSITE_DIR[enemy.dir]) {
+          const opp = OPPOSITE_DIR[enemy.dir];
+          const d = DIRS[opp];
+          if (canMoveTo(enemy.row + d.dr, enemy.col + d.dc)) {
+            enemy.dir = opp;
+            enemy.facingSpriteDir = DIRS[opp].spriteDir;
+          }
+        }
+      }
+      syncAllEnemiesVisual();
+      scheduleEnemyLoop();
+      updateHud();
+
+      if (frightenedTimer) clearTimeout(frightenedTimer);
+      frightenedTimer = setTimeout(() => {
+        frightenedUntil = 0;
+        syncAllEnemiesVisual();
+        scheduleEnemyLoop();
+        updateHud();
+        checkOutOfPowerups();
+      }, FRIGHTENED_DURATION_MS);
+    }
+
+    function collectPowerupIfPresent(row, col) {
+      const key = `${row},${col}`;
+      if (!powerupCoords.has(key)) return;
+
+      powerupCoords.delete(key);
+      collectedCount += 1;
+
+      const tileEl = mapEl.querySelector(`.tile[data-row="${row}"][data-col="${col}"]`);
+      if (tileEl) {
+        tileEl.classList.remove("powerup");
+      }
+
+      activateFrightenedMode();
+    }
+
+    function spawnBanishTriangle(enemy) {
+      const tri = document.createElement("div");
+      tri.className = "banish-triangle";
+      tri.style.setProperty("--banish-row", enemy.row);
+      tri.style.setProperty("--banish-col", enemy.col);
+      mapEl.appendChild(tri);
+
+      const halfDuration = Math.round(BANISH_DURATION_MS / 2);
+      const midTimer = setTimeout(() => {
+        banishTimeouts.delete(midTimer);
+        enemy.banishing = false;
+        enemy.defeated = true;
+        enemy.dir = null;
+        syncEnemyVisual(enemy);
+        updateHud();
+
+        const anyLeft = enemies.some((e) => !e.defeated);
+        if (!anyLeft && !gameOver) {
+          clearPendingTimers();
+          showBanner({
+            isWin: true,
+            title: "¡LOGRADO!",
+            message: "¡¡Voldy, con ayuda de nuestro espíritu que vence a las tinieblas, derrotó a todos los pulpos antes de que fuese demasiado tarde!",
+            buttonText: "Jugar de nuevo"
+          });
+        }
+      }, halfDuration);
+      banishTimeouts.add(midTimer);
+
+      const removeTriangle = () => {
+        tri.remove();
+      };
+      tri.addEventListener("animationend", removeTriangle, { once: true });
+
+      const cleanupTimer = setTimeout(() => {
+        banishTimeouts.delete(cleanupTimer);
+        removeTriangle();
+      }, BANISH_DURATION_MS + 80);
+      banishTimeouts.add(cleanupTimer);
+    }
+
+    function resolveEnemyCollisions() {
+      if (!gameStarted || gameOver) return;
+
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.banishing) continue;
+
+        if (enemy.row === player.row && enemy.col === player.col) {
+          if (isFrightened()) {
+            enemy.banishing = true;
+            enemy.dir = null;
+            spawnBanishTriangle(enemy);
+          } else {
+            showBanner({
+              isWin: false,
+              title: "¡INTENTO FALLIDO!",
+              message: "Debes detener a todos los pulpos cultistas para ganar ¡No te dejes atrapar, recoge todos los fragmentos y derrótalos!",
+              buttonText: "Nuevo intento"
+            });
+            return;
+          }
+        }
+      }
+    }
+
+    function stepPlayer() {
+      if (!gameStarted || gameOver) return;
+
+      if (player.queuedDir && DIRS[player.queuedDir]) {
+        const q = DIRS[player.queuedDir];
+        if (canMoveTo(player.row + q.dr, player.col + q.dc)) {
+          player.dir = player.queuedDir;
+          player.facingSpriteDir = DIRS[player.dir].spriteDir;
+          player.queuedDir = null;
+        }
+      }
+
+      if (!player.dir || !DIRS[player.dir]) {
+        player.animFrame = 0;
+        syncPlayerVisual();
+        return;
+      }
+
+      const { dr, dc, spriteDir } = DIRS[player.dir];
+      const nextRow = player.row + dr;
+      const nextCol = player.col + dc;
+
+      if (canMoveTo(nextRow, nextCol)) {
+        player.facingSpriteDir = spriteDir;
+        player.row = nextRow;
+        player.col = nextCol;
+        syncPlayerVisual();
+        collectPowerupIfPresent(player.row, player.col);
+        resolveEnemyCollisions();
+      } else {
+        player.dir = null;
+        player.animFrame = 0;
+        syncPlayerVisual();
+      }
+    }
+
+    function chooseEnemyDirection(enemy) {
+      const options = [];
+
+      for (const name of DIR_NAMES) {
+        const { dr, dc } = DIRS[name];
+        const nr = enemy.row + dr;
+        const nc = enemy.col + dc;
+        if (canMoveTo(nr, nc)) {
+          options.push({ name, nr, nc });
+        }
+      }
+
+      if (options.length === 0) return null;
+
+      const nonReverse = options.filter((opt) => opt.name !== OPPOSITE_DIR[enemy.dir]);
+      const candidates = nonReverse.length > 0 ? nonReverse : options;
+
+      const frightened = isFrightened();
+      const targetRow = player.row + (enemy.id % 2 === 0 ? 0 : 1);
+      const targetCol = player.col + (enemy.id % 2 === 0 ? 0 : -1);
+
+      candidates.sort((a, b) => {
+        const distA = Math.abs(a.nr - targetRow) + Math.abs(a.nc - targetCol);
+        const distB = Math.abs(b.nr - targetRow) + Math.abs(b.nc - targetCol);
+        return frightened ? distB - distA : distA - distB;
+      });
+
+      if (Math.random() < 0.25 && candidates.length > 1) {
+        return candidates[Math.floor(Math.random() * candidates.length)].name;
+      }
+
+      return candidates[0].name;
+    }
+
+    function stepEnemies() {
+      if (!gameStarted || gameOver) return;
+
+      for (const enemy of enemies) {
+        if (enemy.defeated || enemy.banishing) continue;
+
+        const chosenDir = chooseEnemyDirection(enemy);
+        if (!chosenDir) continue;
+
+        const { dr, dc, spriteDir } = DIRS[chosenDir];
+        enemy.dir = chosenDir;
+        enemy.facingSpriteDir = spriteDir;
+        enemy.row += dr;
+        enemy.col += dc;
+        syncEnemyVisual(enemy);
+      }
+
+      resolveEnemyCollisions();
+    }
+
+    function setDirection(dirName) {
+      if (!gameStarted || !DIRS[dirName] || !playerEl || gameOver) return;
+
+      const { dr, dc, spriteDir } = DIRS[dirName];
+      if (!player.dir || canMoveTo(player.row + dr, player.col + dc)) {
+        player.dir = dirName;
+        player.facingSpriteDir = spriteDir;
+        player.queuedDir = null;
+        syncPlayerVisual();
+      } else {
+        player.queuedDir = dirName;
+      }
+    }
+
+    async function renderMap(mapData) {
+      playerSheetConfig = await loadSpriteConfig(mapData.assets?.playerMeta, DEFAULT_PLAYER_SHEET);
+      enemySheetConfig = await loadSpriteConfig(mapData.assets?.enemyMeta, DEFAULT_ENEMY_SHEET);
+      scaredSheetConfig = await loadSpriteConfig(mapData.assets?.scaredMeta, enemySheetConfig);
+
+      const { name, grid, legend, assets } = mapData;
+      gridRows = grid.length;
+      gridCols = Math.max(...grid.map((row) => row.length));
+
+      walkGrid = Array.from({ length: gridRows }, () => Array(gridCols).fill(false));
+      powerupCoords.clear();
+      collectedCount = 0;
+      totalPowerups = 0;
+      enemies = [];
+      frightenedUntil = 0;
+      clearPendingTimers();
+      hideBanner();
+
+      let spawnFound = false;
+      const enemySpawns = [];
+      player = {
+        row: 0,
+        col: 0,
+        dir: null,
+        queuedDir: null,
+        facingSpriteDir: "south",
+        animFrame: 0
+      };
+
+      titleEl.textContent = name || "Observatorio";
+      updateResponsiveTileSize(gridRows, gridCols);
+
+      mapEl.querySelectorAll(".player, .enemy, .banish-triangle").forEach((el) => el.remove());
+      mapEl.querySelectorAll(".tile").forEach((el) => el.remove());
+
+      const fragment = document.createDocumentFragment();
+
+      for (let r = 0; r < gridRows; r++) {
+        const rowStr = grid[r];
+        for (let c = 0; c < gridCols; c++) {
+          const ch = rowStr[c] || " ";
+          const cell = document.createElement("div");
+          cell.className = "tile";
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.dataset.char = ch;
+
+          if (ch === " ") {
+            cell.classList.add("empty-space");
+            fragment.appendChild(cell);
+            continue;
+          }
+
+          const def = legend[ch];
+          if (!def) {
+            fragment.appendChild(cell);
+            continue;
+          }
+
+          const isWalkable = Boolean(def.walkable);
+          walkGrid[r][c] = isWalkable;
+
+          const spanCols = def.cols || 1;
+          const spanRows = def.rows || 1;
+
+          cell.classList.add(def.type);
+          cell.dataset.walkable = String(isWalkable);
+
+          if (isWalkable || def.type === "obstacle" || def.type === "prop-fill") {
+            cell.classList.add("has-floor");
+            cell.style.backgroundImage = `url("${assets.floor}")`;
+          }
+
+          if (def.type === "wall") {
+            const spriteSrc = assets[def.sprite];
+            if (spriteSrc) {
+              const img = document.createElement("img");
+              img.src = spriteSrc;
+              img.alt = def.type;
+              img.loading = "eager";
+              cell.appendChild(img);
+            }
+          } else if (def.type === "obstacle") {
+            const spriteSrc = assets[def.sprite];
+            if (spriteSrc) {
+              const img = document.createElement("img");
+              img.src = spriteSrc;
+              img.alt = def.type;
+              img.loading = "eager";
+              if (spanCols > 1 || spanRows > 1) {
+                img.classList.add("multi-sprite");
+                img.style.setProperty("--span-cols", spanCols);
+                img.style.setProperty("--span-rows", spanRows);
+              }
+              cell.appendChild(img);
+            }
+          }
+
+          if (def.collectible === "powerup") {
+            cell.classList.add("powerup");
+            powerupCoords.add(`${r},${c}`);
+            totalPowerups += 1;
+          }
+
+          if (def.type === "spawn" && !spawnFound) {
+            player.row = r;
+            player.col = c;
+            spawnFound = true;
+          }
+
+          if (def.type === "enemy-spawn") {
+            enemySpawns.push({ row: r, col: c });
+          }
+
+          fragment.appendChild(cell);
+        }
+      }
+
+      const createdPlayer = createSheetEntityElement({
+        className: "player",
+        frameClassName: "player-frame",
+        sheetSrc: assets?.playerSheet,
+        config: playerSheetConfig,
+        altText: "Player running spritesheet",
+        onFallback: () => { playerFrameEl = null; }
+      });
+      playerEl = createdPlayer.el;
+      playerFrameEl = createdPlayer.frameEl;
+      playerEl.setAttribute("aria-label", "Player");
+      fragment.appendChild(playerEl);
+
+      enemySpawns.forEach((sp, idx) => {
+        const enemyObj = {
+          id: idx,
+          row: sp.row,
+          col: sp.col,
+          spawnRow: sp.row,
+          spawnCol: sp.col,
+          dir: null,
+          facingSpriteDir: "south",
+          animFrame: idx * 2,
+          defeated: false,
+          banishing: false,
+          normalSheetSrc: assets?.enemySheet || null,
+          scaredSheetSrc: assets?.scaredSheet || null,
+          currentSheetSrc: assets?.enemySheet || null,
+          scaredLoadFailed: false,
+          el: null,
+          frameEl: null,
+          imgEl: null
+        };
+
+        const createdEnemy = createSheetEntityElement({
+          className: "enemy",
+          frameClassName: "enemy-frame",
+          sheetSrc: enemyObj.normalSheetSrc,
+          config: enemySheetConfig,
+          altText: `Enemy ${idx + 1} spritesheet`,
+          onImageError: () => {
+            if (enemyObj.currentSheetSrc === enemyObj.scaredSheetSrc && enemyObj.normalSheetSrc) {
+              enemyObj.scaredLoadFailed = true;
+              enemyObj.currentSheetSrc = enemyObj.normalSheetSrc;
+              enemyObj.imgEl.src = enemyObj.normalSheetSrc;
+              applySheetConfig(enemyObj.frameEl, enemySheetConfig);
+              syncEnemyVisual(enemyObj);
+              return true;
+            }
+            return false;
+          },
+          onFallback: () => {
+            enemyObj.frameEl = null;
+            enemyObj.imgEl = null;
+          }
+        });
+
+        enemyObj.el = createdEnemy.el;
+        enemyObj.frameEl = createdEnemy.frameEl;
+        enemyObj.imgEl = createdEnemy.imgEl;
+        enemyObj.el.setAttribute("aria-label", `Enemy ${idx + 1}`);
+        fragment.appendChild(enemyObj.el);
+        enemies.push(enemyObj);
+      });
+
+      mapEl.appendChild(fragment);
+      syncPlayerVisual();
+      syncAllEnemiesVisual();
+      updateHud();
+
+      if (gameStarted) {
+        startGameplayLoop();
+      }
+    }
+
+    restartBtn.addEventListener("click", () => {
+      if (currentMapData) {
+        renderMap(currentMapData);
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!gameStarted) return;
+      const key = e.key.toLowerCase();
+      if (key === "arrowup" || key === "w") {
+        e.preventDefault();
+        setDirection("up");
+      } else if (key === "arrowdown" || key === "s") {
+        e.preventDefault();
+        setDirection("down");
+      } else if (key === "arrowleft" || key === "a") {
+        e.preventDefault();
+        setDirection("left");
+      } else if (key === "arrowright" || key === "d") {
+        e.preventDefault();
+        setDirection("right");
+      }
+    });
+
+    // Full-screen continuous slide / swipe controls
+    let touchAnchorX = 0;
+    let touchAnchorY = 0;
+    let activeTouchId = null;
+    const SWIPE_THRESHOLD = 18;
+
+    window.addEventListener("touchstart", (e) => {
+      if (!gameStarted || gameOver || !e.touches || e.touches.length === 0) return;
+      if (e.target && e.target.closest("button")) return;
+
+      const touch = e.touches[0];
+      activeTouchId = touch.identifier;
+      touchAnchorX = touch.clientX;
+      touchAnchorY = touch.clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!gameStarted || gameOver || activeTouchId === null) return;
+      if (e.cancelable) e.preventDefault();
+
+      const touch = Array.from(e.touches).find((t) => t.identifier === activeTouchId);
+      if (!touch) return;
+
+      const dx = touch.clientX - touchAnchorX;
+      const dy = touch.clientY - touchAnchorY;
+
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        setDirection(dx > 0 ? "right" : "left");
+      } else {
+        setDirection(dy > 0 ? "down" : "up");
+      }
+
+      // Reset anchor so the player can chain turns smoothly without lifting their finger
+      touchAnchorX = touch.clientX;
+      touchAnchorY = touch.clientY;
+    }, { passive: false });
+
+    function clearActiveTouch(e) {
+      if (activeTouchId === null) return;
+      const ended = Array.from(e.changedTouches || []).some((t) => t.identifier === activeTouchId);
+      if (ended) {
+        activeTouchId = null;
+      }
+    }
+
+    window.addEventListener("touchend", clearActiveTouch, { passive: true });
+    window.addEventListener("touchcancel", clearActiveTouch, { passive: true });
+
+    async function initMap() {
+      renderStartSlide(0);
+      try {
+        const response = await fetch("./map.json", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        currentMapData = await response.json();
+        await renderMap(currentMapData);
+      } catch (err) {
+        titleEl.textContent = "Failed to load map.json";
+        hudModeTextEl.textContent = "Use a local web server";
+        console.error("Map load error:", err);
+      }
+    }
+
+    function handleViewportChange() {
+      if (!currentMapData) return;
+      updateResponsiveTileSize(gridRows, gridCols);
+    }
+
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("orientationchange", handleViewportChange);
+
+    initMap();
+  </script>
+</body>
+</html>
