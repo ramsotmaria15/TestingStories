@@ -1,0 +1,48 @@
+{
+    "image": "up-sprite.png",
+    "width": 2100,
+    "height": 672,
+    "frameCount": 4,
+    "frames": [
+      {
+        "index": 0,
+        "name": "crouch_idle",
+        "frame": {
+          "x": 60,
+          "y": 5,
+          "w": 424,
+          "h": 680
+        }
+      },
+      {
+        "index": 1,
+        "name": "step_run",
+        "frame": {
+          "x": 530,
+          "y": 2,
+          "w": 480,
+          "h": 680
+        }
+      },
+      {
+        "index": 2,
+        "name": "jump_cheer",
+        "frame": {
+          "x": 1082,
+          "y": 5,
+          "w": 424,
+          "h": 672
+        }
+      },
+      {
+        "index": 3,
+        "name": "stand_idle",
+        "frame": {
+          "x": 1630,
+          "y": 5,
+          "w": 480,
+          "h": 672
+        }
+      }
+    ]
+  }
