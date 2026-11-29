@@ -1,0 +1,77 @@
+{
+  "character": {
+    "id": "28387223-8426-47b7-9dc0-336a6a87e03f",
+    "name": "Running",
+    "prompt": "A male Christmas elf, he's small and has pointy ears. He should have a Christmas uniform: a long sleeve shirt with red and white stripes and small dark green shorts. His head is bare. No hair. His skin is pale",
+    "size": {
+      "width": 48,
+      "height": 48
+    },
+    "directions": 8,
+    "view": "low top-down"
+  },
+  "spritesheet": {
+    "path": "Voldy_Elf-Running.png",
+    "cell_size": {
+      "width": 80,
+      "height": 80
+    },
+    "sheet_size": {
+      "width": 640,
+      "height": 400
+    },
+    "columns": 8,
+    "pivot": "cell-center",
+    "rows": [
+      {
+        "row": 0,
+        "type": "rotations",
+        "frame_count": 8,
+        "directions": [
+          "south",
+          "south-east",
+          "east",
+          "north-east",
+          "north",
+          "north-west",
+          "west",
+          "south-west"
+        ]
+      },
+      {
+        "row": 1,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Running",
+        "animation_group_id": "89a6b78d-75f2-42a3-b63e-3e4a6ccdd8b6",
+        "direction": "south"
+      },
+      {
+        "row": 2,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Running",
+        "animation_group_id": "89a6b78d-75f2-42a3-b63e-3e4a6ccdd8b6",
+        "direction": "east"
+      },
+      {
+        "row": 3,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Running",
+        "animation_group_id": "89a6b78d-75f2-42a3-b63e-3e4a6ccdd8b6",
+        "direction": "north"
+      },
+      {
+        "row": 4,
+        "type": "animation",
+        "frame_count": 8,
+        "animation": "Running",
+        "animation_group_id": "89a6b78d-75f2-42a3-b63e-3e4a6ccdd8b6",
+        "direction": "west"
+      }
+    ]
+  },
+  "export_version": "1.0",
+  "export_date": "2026-11-26T15:45:13.503135+00:00"
+}
