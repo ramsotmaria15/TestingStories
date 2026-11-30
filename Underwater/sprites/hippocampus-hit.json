@@ -1,0 +1,138 @@
+
+{
+    "image": "sprites/hippocampus-hit.png",
+    "aspectRatio": 3.2768,
+    "defaultAnchor": {
+      "x": 0.5,
+      "y": 0.85
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "anticipation",
+        "durationMs": 140,
+        "rect": {
+          "x": 0.015,
+          "y": 0.200,
+          "w": 0.125,
+          "h": 0.616
+        },
+        "approxPx": {
+          "x": 30,
+          "y": 125,
+          "w": 255,
+          "h": 385
+        },
+        "anchor": {
+          "x": 0.48,
+          "y": 0.92
+        }
+      },
+      {
+        "index": 1,
+        "name": "windup",
+        "durationMs": 140,
+        "rect": {
+          "x": 0.135,
+          "y": 0.224,
+          "w": 0.176,
+          "h": 0.592
+        },
+        "approxPx": {
+          "x": 255,
+          "y": 140,
+          "w": 360,
+          "h": 370
+        },
+        "anchor": {
+          "x": 0.48,
+          "y": 0.92
+        }
+      },
+      {
+        "index": 2,
+        "name": "left_hand_toss",
+        "durationMs": 140,
+        "rect": {
+          "x": 0.322,
+          "y": 0.184,
+          "w": 0.122,
+          "h": 0.632
+        },
+        "approxPx": {
+          "x": 660,
+          "y": 115,
+          "w": 250,
+          "h": 395
+        },
+        "anchor": {
+          "x": 0.48,
+          "y": 0.92
+        }
+      },
+      {
+        "index": 3,
+        "name": "arm_switch",
+        "durationMs": 140,
+        "rect": {
+          "x": 0.469,
+          "y": 0.200,
+          "w": 0.176,
+          "h": 0.624
+        },
+        "approxPx": {
+          "x": 960,
+          "y": 125,
+          "w": 360,
+          "h": 390
+        },
+        "anchor": {
+          "x": 0.48,
+          "y": 0.92
+        }
+      },
+      {
+        "index": 4,
+        "name": "right_hand_strike",
+        "durationMs": 120,
+        "rect": {
+          "x": 0.664,
+          "y": 0.192,
+          "w": 0.178,
+          "h": 0.624
+        },
+        "approxPx": {
+          "x": 1360,
+          "y": 120,
+          "w": 365,
+          "h": 390
+        },
+        "anchor": {
+          "x": 0.48,
+          "y": 0.92
+        }
+      },
+      {
+        "index": 5,
+        "name": "recovery",
+        "durationMs": 140,
+        "rect": {
+          "x": 0.867,
+          "y": 0.200,
+          "w": 0.110,
+          "h": 0.624
+        },
+        "approxPx": {
+          "x": 1775,
+          "y": 125,
+          "w": 225,
+          "h": 390
+        },
+        "anchor": {
+          "x": 0.48,
+          "y": 0.92
+        }
+      }
+    ]
+  }
+  
