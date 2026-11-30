@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Torneo Hipocámpico</title>
+  <style>
+    :root {
+      --card-bg: #ffffff;
+      --ink-dark: #2a2f38;
+      --accent-blue: #0077cc;
+      --accent-blue-hover: #0062aa;
+      --accent-blue-deep: #005fa3;
+      --card-border: #9ad6f5;
+      --card-glow: rgba(72, 185, 255, 0.32);
+      --pill-bg: #e6f5ff;
+      --fail-red: #dc0000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(8px, env(safe-area-inset-right))
+        max(6px, env(safe-area-inset-bottom))
+        max(8px, env(safe-area-inset-left));
+    }
+
+    .game-shell {
+      width: min(980px, 100%, calc((100dvh - 148px) * (720 / 440)));
+      max-width: 100%;
+      max-height: 100%;
+      background: #141c2e;
+      border: 2px solid #2a3958;
+      border-radius: 22px;
+      padding: clamp(10px, 1.4vh, 16px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.3vh, 16px);
+    }
+
+    .top-banner {
+      background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 18px;
+      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 22px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.14);
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .sprite-stage {
+      width: clamp(80px, 11.5vh, 116px);
+      height: clamp(80px, 11.5vh, 116px);
+      flex-shrink: 0;
+      background: #f4f6f9;
+      border: 2px solid #7dd3fc;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #spriteCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .banner-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .banner-kicker {
+      font-size: clamp(9px, 1.05vh, 10.5px);
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #0284c7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-heading {
+      font-size: clamp(14px, 1.85vh, 18px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .banner-sub {
+      font-size: clamp(10.5px, 1.2vh, 11.5px);
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .stat-pill {
+      background: #ffffff;
+      border: 2px solid #7dd3fc;
+      border-radius: 18px;
+      padding: clamp(9px, 1.3vh, 13px) clamp(18px, 2.4vw, 26px);
+      min-width: 146px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+    }
+
+    .stat-label {
+      font-size: clamp(11px, 1.35vh, 13px);
+      font-weight: 800;
+      color: #0284c7;
+      letter-spacing: 0.4px;
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+
+    .stat-value {
+      font-size: clamp(24px, 3.4vh, 34px);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stat-value.accent-green {
+      color: #15803d;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      aspect-ratio: 720 / 440;
+      max-width: 100%;
+      max-height: 100%;
+      align-self: center;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #2a3958;
+      background: #060b16;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #bgGifLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+      display: none;
+    }
+
+    #pongCanvas {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: transparent;
+    }
+
+    /* 3-Part Start Modal Window */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: radial-gradient(circle at 50% 35%, rgba(44, 62, 86, 0.78), rgba(14, 19, 28, 0.94));
+      backdrop-filter: blur(4px);
+      overflow-y: auto;
+    }
+
+    .start-screen.hidden {
+      display: none;
+    }
+
+    .intro-card {
+      width: min(440px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      color: var(--ink-dark);
+      border: 4px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.55);
+      padding: clamp(16px, 3.5vw, 32px) clamp(16px, 4vw, 30px) 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(10px, 2vh, 16px);
+    }
+
+    .intro-visual-img {
+      width: clamp(82px, 22vh, 156px);
+      height: clamp(82px, 22vh, 156px);
+      object-fit: contain;
+      border-radius: 10px;
+      align-self: center;
+    }
+
+    .intro-block-anim {
+      width: min(260px, 100%);
+      height: clamp(92px, 18vh, 128px);
+      align-self: center;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      display: none;
+      box-shadow: none;
+    }
+
+    .intro-title {
+      color: var(--accent-blue);
+      font-size: clamp(20px, 4.8vh, 34px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .intro-text {
+      color: var(--ink-dark);
+      font-size: clamp(13px, 3.1vh, 18px);
+      line-height: 1.42;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+    }
+
+    .intro-controls {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 58px;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease, opacity 150ms ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .nav-btn:disabled {
+      background: #b7d7ee;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .start-cta-btn {
+      min-height: 46px;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent-blue-deep);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(15px, 3.4vh, 19px);
+      font-weight: 700;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+
+    .start-cta-btn:hover {
+      background: #004a80;
+      transform: translateY(-1px);
+    }
+
+    .start-cta-btn:active {
+      transform: translateY(1px);
+    }
+
+    .step-indicator {
+      color: #7c8490;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* Fail, Win & Between-Set Modal Window */
+    .status-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 28px);
+      background: rgba(12, 18, 28, 0.72);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .result-card {
+      width: min(460px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--card-bg);
+      color: var(--ink-dark);
+      border: 4px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow:
+        0 0 28px rgba(72, 185, 255, 0.3),
+        0 20px 45px rgba(0, 0, 0, 0.55);
+      padding: clamp(16px, 3.5vw, 32px) clamp(16px, 4vw, 30px);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(10px, 2vh, 16px);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .result-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fail-red);
+      font-size: clamp(20px, 4.5vh, 32px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .result-icon.win {
+      color: var(--accent-blue);
+    }
+
+    .result-title {
+      color: var(--accent-blue);
+      font-size: clamp(19px, 4.4vh, 31px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .result-message {
+      color: var(--ink-dark);
+      font-size: clamp(13px, 3vh, 18px);
+      line-height: 1.4;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+    }
+
+    .result-stats {
+      width: 100%;
+      background: var(--pill-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-dark);
+      text-align: center;
+    }
+
+    .result-stats span strong {
+      display: block;
+      color: var(--accent-blue);
+      font-size: clamp(15px, 3.4vh, 18px);
+      font-weight: 900;
+    }
+
+    .result-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .continue-btn,
+    .restart-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(14px, 3.2vh, 19px);
+      font-weight: 700;
+      line-height: 1.1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 120ms ease, background-color 150ms ease;
+    }
+
+    .continue-btn {
+      background: var(--accent-blue-deep);
+    }
+
+    .continue-btn:hover {
+      background: #004a80;
+      transform: translateY(-1px);
+    }
+
+    .restart-btn {
+      background: var(--accent-blue);
+    }
+
+    .restart-btn:hover {
+      background: var(--accent-blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .continue-btn:active,
+    .restart-btn:active {
+      transform: translateY(1px);
+    }
+
+    @media (max-width: 600px) {
+      .top-banner {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .banner-left {
+        gap: 8px;
+      }
+
+      .sprite-stage {
+        width: 66px;
+        height: 66px;
+        border-radius: 12px;
+      }
+
+      .banner-kicker,
+      .banner-sub {
+        display: none;
+      }
+
+      .banner-heading {
+        font-size: 13px;
+      }
+
+      .stat-pill {
+        min-width: 112px;
+        padding: 7px 12px;
+        border-radius: 14px;
+      }
+
+      .stat-label {
+        font-size: 9.5px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 520px) {
+      .game-shell {
+        width: min(920px, 100%, calc((100dvh - 92px) * (720 / 440)));
+        border-radius: 14px;
+        padding: 6px 8px;
+        gap: 6px;
+      }
+
+      .top-banner {
+        border-radius: 12px;
+        padding: 6px 12px;
+        gap: 10px;
+        flex-wrap: nowrap;
+      }
+
+      .banner-left {
+        gap: 8px;
+      }
+
+      .sprite-stage {
+        width: 54px;
+        height: 54px;
+        border-radius: 11px;
+      }
+
+      .banner-kicker,
+      .banner-sub {
+        display: none;
+      }
+
+      .banner-heading {
+        font-size: 13.5px;
+      }
+
+      .stat-pill {
+        min-width: 116px;
+        padding: 5px 14px;
+        border-radius: 12px;
+      }
+
+      .stat-label {
+        font-size: 9.5px;
+        margin-bottom: 1px;
+      }
+
+      .stat-value {
+        font-size: 20px;
+      }
+
+      .canvas-wrap {
+        border-radius: 11px;
+      }
+
+      .start-screen,
+      .status-banner {
+        padding: 6px max(10px, env(safe-area-inset-left)) 6px max(10px, env(safe-area-inset-right));
+      }
+
+      .intro-card,
+      .result-card {
+        width: min(640px, 100%);
+        max-height: calc(100dvh - 12px);
+        border-radius: 18px;
+        padding: 10px 16px;
+        gap: 6px;
+      }
+
+      .intro-visual-img {
+        width: 54px;
+        height: 54px;
+      }
+
+      .intro-block-anim {
+        width: 220px;
+        height: 76px;
+      }
+
+      .intro-title,
+      .result-title {
+        font-size: 18px;
+      }
+
+      .intro-text,
+      .result-message {
+        font-size: 12.5px;
+        line-height: 1.32;
+      }
+
+      .nav-btn,
+      .start-cta-btn {
+        min-height: 36px;
+        height: 36px;
+        font-size: 14px;
+      }
+
+      .continue-btn,
+      .restart-btn {
+        min-height: 36px;
+        padding: 6px 14px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3-Part Start Modal Window -->
+  <section id="start-screen" class="start-screen" aria-label="Start Game Window">
+    <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <img id="intro-visual-img" class="intro-visual-img" src="icons/phoenix.png" alt="Fénix" />
+      <canvas id="intro-block-anim" class="intro-block-anim" width="260" height="128" aria-label="Animación de bloqueo con paddle"></canvas>
+      <h1 id="intro-title" class="intro-title"></h1>
+      <p id="intro-text" class="intro-text"></p>
+
+      <div class="intro-controls">
+        <button id="prev-slide-btn" class="nav-btn" type="button" aria-label="Previous">←</button>
+        <button id="next-slide-btn" class="nav-btn" type="button" aria-label="Next">→</button>
+        <button id="start-game-btn" class="start-cta-btn" type="button" style="display: none;">¡Comenzar a jugar!</button>
+      </div>
+
+      <span id="step-indicator" class="step-indicator">1 / 3</span>
+    </div>
+  </section>
+
+  <div class="game-shell">
+    <header class="top-banner">
+      <div class="banner-left">
+        <div class="sprite-stage" title="CPU Thrower">
+          <canvas id="spriteCanvas" width="232" height="232"></canvas>
+        </div>
+        <div class="banner-copy">
+          <div class="banner-kicker" id="bannerKicker">Torneo hipocámpico · Primero en llegar a 3 puntos</div>
+          <div class="banner-heading" id="bannerStatus">¿Listo, Elfo?</div>
+          <div class="banner-sub" id="bannerSub">Saque del rival</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <div class="stat-label">Hippocampus : Voldy</div>
+          <div class="stat-value accent-green">
+            <span id="cpuScore">0</span> : <span id="playerScore">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <img id="bgGifLayer" alt="" />
+      <canvas id="pongCanvas" width="720" height="440"></canvas>
+    </div>
+  </div>
+
+  <!-- Fail, Win & Between-Set Modal Window -->
+  <div id="status-banner" class="status-banner" role="dialog" aria-modal="true" aria-labelledby="banner-title">
+    <div class="result-card">
+      <img id="result-visual-img" class="intro-visual-img" src="icons/hippocampus.png" alt="Hipocampo" style="display: none;" />
+      <div class="result-header">
+        <span id="banner-icon" class="result-icon" aria-hidden="true">✖</span>
+        <h2 id="banner-title" class="result-title">¡Intento fallido!</h2>
+      </div>
+      <p id="banner-message" class="result-message"></p>
+      <div id="result-stats" class="result-stats">
+        <span><strong id="final-score">0 : 0</strong>Hippocampus : Voldy</span>
+      </div>
+      <div class="result-actions">
+        <button id="continue-reading-btn" class="continue-btn" type="button" style="display: none;">Continuar leyendo</button>
+        <button id="result-action-btn" class="restart-btn" type="button">Intentar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="game-config" type="application/json">
+    {
+      "winScore": 3,
+      "missAlertDurationMs": 4000,
+      "background": {
+        "useAnimatedGif": true,
+        "gifImage": "backgrounds/background.gif",
+        "staticImage": "backgrounds/background.png"
+      },
+      "bottomDecor": {
+        "maxHeight": 58,
+        "sidePadding": 48,
+        "algaeImage": "icons/algae.png",
+        "algaeMaxHeight": 200,
+        "items": [
+          { "src": "icons/coral-pink.png", "xRatio": 0.12, "yOffset": 0 },
+          { "src": "icons/oyster.png", "xRatio": 0.37, "yOffset": 6 },
+          { "src": "icons/coral-yellow.png", "xRatio": 0.63, "yOffset": 0 },
+          { "src": "icons/coral-purple.png", "xRatio": 0.88, "yOffset": 5 }
+        ]
+      },
+      "canvas": { "width": 720, "height": 440 },
+      "paddle": {
+        "width": 14,
+        "height": 84,
+        "set3PlayerHeight": 48,
+        "margin": 24,
+        "playerSpeed": 7.5,
+        "cpuSpeed": 5.2,
+        "minCpuSpeedScale": 0.45,
+        "cpuImage": "icons/hippocampus-paddle.png",
+        "playerImage": "icons/user-paddle.png"
+      },
+      "ball": {
+        "image": "icons/ball.png",
+        "radius": 10,
+        "spinFactor": 0.025,
+        "baseSpeed": 5.2,
+        "hitsPerSpeedup": 3,
+        "speedMultiplierPerTier": 1.25,
+        "maxSpeed": 14.5,
+        "dualBallHitThreshold": 5,
+        "dualBallMaxSpeed": 8.2
+      },
+      "spriteMetadataUrl": "sprites/hippocampus-service.json",
+      "hitSpriteMetadataUrl": "sprites/hippocampus-hit.json"
+    }
+  </script>
+
+  <script>
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    const START_SLIDES = [
+      {
+        img: "icons/phoenix.png",
+        imgAlt: "Fénix",
+        title: "¡Hola, soy Fénix!",
+        text: "Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que alienta hasta el final del partido!"
+      },
+      {
+        img: "icons/phoenix.png",
+        imgAlt: "Controles de juego",
+        useBlockAnim: true,
+        title: "Controles de juego",
+        text: "Hippocampus te lanzará perlas radioactivas al inicio de cada saque ¡Prepárate para devolverlas con tu paddle blindado!\nUsa las flechas ↑ y ↓ (o W / S), o mueve el ratón o el dedo sobre el tablero para interceptar cada perla."
+      },
+      {
+        img: "icons/phoenix.png",
+        imgAlt: "Sets del juego",
+        title: "¡La victoria está cerca!",
+        text: "El primero en llegar a 3 puntos gana.\n¡Vamos, Voldy!"
+      }
+    ];
+
+    const DEFAULT_SPRITE_CONFIG = {
+      image: "sprites/hippocampus-service.png",
+      fps: 16,
+      frameDurationMs: 111.11,
+      paddingPx: 14,
+      displayScale: 1,
+      frameData: []
+    };
+
+    const DEFAULT_HIT_SPRITE_CONFIG = {
+      image: "sprites/hippocampus-hit.png",
+      fps: 14,
+      frameDurationMs: 83.33,
+      paddingPx: 14,
+      displayScale: 1,
+      frameData: []
+    };
+
+    function setFormattedText(el, rawText) {
+      el.textContent = "";
+      const lines = String(rawText ?? "").split("\n");
+      lines.forEach((line, idx) => {
+        if (idx > 0) {
+          el.appendChild(document.createElement("br"));
+        }
+        el.appendChild(document.createTextNode(line));
+      });
+    }
+
+    const config = JSON.parse(document.getElementById("game-config").textContent);
+    config.sprite = { ...DEFAULT_SPRITE_CONFIG };
+    config.hitSprite = { ...DEFAULT_HIT_SPRITE_CONFIG };
+
+    const pongCanvas = document.getElementById("pongCanvas");
+    const ctx = pongCanvas.getContext("2d");
+    const bgGifLayer = document.getElementById("bgGifLayer");
+
+    const startScreenEl = document.getElementById("start-screen");
+    const introVisualImgEl = document.getElementById("intro-visual-img");
+    const introBlockAnimEl = document.getElementById("intro-block-anim");
+    const bCtx = introBlockAnimEl.getContext("2d");
+    const introTitleEl = document.getElementById("intro-title");
+    const introTextEl = document.getElementById("intro-text");
+    const prevSlideBtn = document.getElementById("prev-slide-btn");
+    const nextSlideBtn = document.getElementById("next-slide-btn");
+    const startGameBtn = document.getElementById("start-game-btn");
+    const stepIndicatorEl = document.getElementById("step-indicator");
+
+    const statusBannerEl = document.getElementById("status-banner");
+    const resultVisualImgEl = document.getElementById("result-visual-img");
+    const bannerIconEl = document.getElementById("banner-icon");
+    const bannerTitleEl = document.getElementById("banner-title");
+    const bannerMessageEl = document.getElementById("banner-message");
+    const resultStatsEl = document.getElementById("result-stats");
+    const finalScoreEl = document.getElementById("final-score");
+    const continueReadingBtn = document.getElementById("continue-reading-btn");
+    const resultActionBtn = document.getElementById("result-action-btn");
+
+    let currentSlideIndex = 0;
+    let modalMode = "none";
+
+    const blockDemo = {
+      active: false,
+      paddleW: 14,
+      paddleH: 64,
+      paddleX: 260 - 24 - 14,
+      paddleY: (128 - 64) / 2,
+      targetY: (128 - 64) / 2,
+      ballR: 9,
+      ballX: 20,
+      ballY: 64,
+      vx: 3.1,
+      vy: 1.35,
+      rotation: 0,
+      spinDir: 1,
+      flashAlpha: 0,
+      lastTime: 0
+    };
+
+    function resetBlockDemo() {
+      const w = introBlockAnimEl.width;
+      const h = introBlockAnimEl.height;
+      blockDemo.paddleW = config.paddle.width;
+      blockDemo.paddleH = 64;
+      blockDemo.paddleX = w - 24 - blockDemo.paddleW;
+      blockDemo.paddleY = (h - blockDemo.paddleH) / 2;
+      blockDemo.targetY = blockDemo.paddleY;
+      blockDemo.ballR = config.ball.radius;
+      blockDemo.ballX = 24;
+      blockDemo.ballY = h * 0.32;
+      blockDemo.vx = 3.2;
+      blockDemo.vy = 1.45;
+      blockDemo.rotation = 0;
+      blockDemo.spinDir = 1;
+      blockDemo.flashAlpha = 0;
+      blockDemo.lastTime = performance.now();
+    }
+
+    function updateBlockDemo(now) {
+      if (!blockDemo.active || startScreenEl.classList.contains("hidden")) return;
+
+      const dt = Math.min(2.2, Math.max(0.2, ((now || performance.now()) - (blockDemo.lastTime || now)) / 16.6667));
+      blockDemo.lastTime = now;
+
+      const w = introBlockAnimEl.width;
+      const h = introBlockAnimEl.height;
+
+      blockDemo.ballX += blockDemo.vx * dt;
+      blockDemo.ballY += blockDemo.vy * dt;
+      blockDemo.rotation += 3.2 * (config.ball.spinFactor ?? 0.025) * blockDemo.spinDir * dt;
+
+      if (blockDemo.ballY - blockDemo.ballR <= 6) {
+        blockDemo.ballY = 6 + blockDemo.ballR;
+        blockDemo.vy = Math.abs(blockDemo.vy);
+      } else if (blockDemo.ballY + blockDemo.ballR >= h - 6) {
+        blockDemo.ballY = h - 6 - blockDemo.ballR;
+        blockDemo.vy = -Math.abs(blockDemo.vy);
+      }
+
+      if (blockDemo.vx > 0) {
+        const framesToReach = Math.max(1, (blockDemo.paddleX - blockDemo.ballX) / Math.max(0.5, blockDemo.vx));
+        let predictedY = blockDemo.ballY + blockDemo.vy * framesToReach;
+        const topBound = 6 + blockDemo.ballR;
+        const botBound = h - 6 - blockDemo.ballR;
+        for (let iter = 0; iter < 4; iter++) {
+          if (predictedY < topBound) predictedY = topBound + (topBound - predictedY);
+          else if (predictedY > botBound) predictedY = botBound - (predictedY - botBound);
+        }
+        blockDemo.targetY = Math.max(6, Math.min(h - 6 - blockDemo.paddleH, predictedY - blockDemo.paddleH / 2));
+      } else {
+        blockDemo.targetY = (h - blockDemo.paddleH) / 2;
+      }
+
+      const diff = blockDemo.targetY - blockDemo.paddleY;
+      const maxMove = 5.4 * dt;
+      if (Math.abs(diff) <= maxMove) {
+        blockDemo.paddleY = blockDemo.targetY;
+      } else {
+        blockDemo.paddleY += Math.sign(diff) * maxMove;
+      }
+      blockDemo.paddleY = Math.max(6, Math.min(h - 6 - blockDemo.paddleH, blockDemo.paddleY));
+
+      if (
+        blockDemo.vx > 0 &&
+        blockDemo.ballX + blockDemo.ballR >= blockDemo.paddleX &&
+        blockDemo.ballX - blockDemo.ballR <= blockDemo.paddleX + blockDemo.paddleW &&
+        blockDemo.ballY + blockDemo.ballR >= blockDemo.paddleY &&
+        blockDemo.ballY - blockDemo.ballR <= blockDemo.paddleY + blockDemo.paddleH
+      ) {
+        const hitOffset = (blockDemo.ballY - (blockDemo.paddleY + blockDemo.paddleH / 2)) / (blockDemo.paddleH / 2);
+        const angle = hitOffset * 0.55;
+        const speed = 3.4;
+        blockDemo.vx = -Math.cos(angle) * speed;
+        blockDemo.vy = Math.sin(angle) * speed;
+        blockDemo.ballX = blockDemo.paddleX - blockDemo.ballR;
+        blockDemo.spinDir = hitOffset >= 0 ? -1 : 1;
+        blockDemo.flashAlpha = 0.85;
+      }
+
+      if (blockDemo.ballX - blockDemo.ballR <= 14) {
+        blockDemo.ballX = 14 + blockDemo.ballR;
+        blockDemo.vx = Math.abs(blockDemo.vx);
+      }
+
+      if (blockDemo.flashAlpha > 0) {
+        blockDemo.flashAlpha = Math.max(0, blockDemo.flashAlpha - 0.05 * dt);
+      }
+    }
+
+    function drawBlockDemo() {
+      if (!blockDemo.active) return;
+
+      const w = introBlockAnimEl.width;
+      const h = introBlockAnimEl.height;
+
+      bCtx.clearRect(0, 0, w, h);
+
+      const glowRadius = blockDemo.ballR * 3.1;
+      const radial = bCtx.createRadialGradient(
+        blockDemo.ballX,
+        blockDemo.ballY,
+        blockDemo.ballR * 0.2,
+        blockDemo.ballX,
+        blockDemo.ballY,
+        glowRadius
+      );
+      radial.addColorStop(0, "rgba(187, 247, 208, 0.9)");
+      radial.addColorStop(0.4, "rgba(74, 222, 128, 0.55)");
+      radial.addColorStop(1, "rgba(34, 197, 94, 0)");
+
+      bCtx.save();
+      bCtx.fillStyle = radial;
+      bCtx.beginPath();
+      bCtx.arc(blockDemo.ballX, blockDemo.ballY, glowRadius, 0, Math.PI * 2);
+      bCtx.fill();
+
+      bCtx.shadowColor = "#4ade80";
+      bCtx.shadowBlur = 18;
+
+      if (ballImageLoaded && ballImage.naturalWidth && ballImage.naturalHeight) {
+        const size = blockDemo.ballR * 2.2;
+        bCtx.translate(blockDemo.ballX, blockDemo.ballY);
+        bCtx.rotate(blockDemo.rotation);
+        bCtx.drawImage(ballImage, -size / 2, -size / 2, size, size);
+      } else {
+        bCtx.beginPath();
+        bCtx.arc(blockDemo.ballX, blockDemo.ballY, blockDemo.ballR, 0, Math.PI * 2);
+        bCtx.fillStyle = "#22c55e";
+        bCtx.fill();
+        bCtx.lineWidth = 2;
+        bCtx.strokeStyle = "#dcfce7";
+        bCtx.stroke();
+      }
+      bCtx.restore();
+
+      if (blockDemo.flashAlpha > 0) {
+        bCtx.save();
+        bCtx.strokeStyle = `rgba(74, 222, 128, ${blockDemo.flashAlpha})`;
+        bCtx.lineWidth = 3;
+        bCtx.shadowColor = "#4ade80";
+        bCtx.shadowBlur = 14;
+        bCtx.strokeRect(
+          blockDemo.paddleX - 3,
+          blockDemo.paddleY - 3,
+          blockDemo.paddleW + 6,
+          blockDemo.paddleH + 6
+        );
+        bCtx.restore();
+      }
+
+      if (playerPaddleLoaded && playerPaddleImage.naturalWidth && playerPaddleImage.naturalHeight) {
+        bCtx.drawImage(
+          playerPaddleImage,
+          blockDemo.paddleX,
+          blockDemo.paddleY,
+          blockDemo.paddleW,
+          blockDemo.paddleH
+        );
+      } else {
+        bCtx.fillStyle = "#38bdf8";
+        bCtx.fillRect(blockDemo.paddleX, blockDemo.paddleY, blockDemo.paddleW, blockDemo.paddleH);
+      }
+    }
+
+    function renderStartSlide(index) {
+      const total = START_SLIDES.length;
+      currentSlideIndex = Math.max(0, Math.min(index, total - 1));
+      const slide = START_SLIDES[currentSlideIndex];
+      const isLast = currentSlideIndex === total - 1;
+
+      if (slide.useBlockAnim) {
+        introVisualImgEl.style.display = "none";
+        introBlockAnimEl.style.display = "block";
+        blockDemo.active = true;
+        resetBlockDemo();
+        drawBlockDemo();
+      } else {
+        blockDemo.active = false;
+        introBlockAnimEl.style.display = "none";
+        introVisualImgEl.style.display = "block";
+        introVisualImgEl.src = slide.img;
+        introVisualImgEl.alt = slide.imgAlt || slide.title;
+      }
+
+      introTitleEl.textContent = slide.title;
+      setFormattedText(introTextEl, slide.text);
+
+      prevSlideBtn.disabled = currentSlideIndex === 0;
+      nextSlideBtn.style.display = isLast ? "none" : "inline-flex";
+      startGameBtn.style.display = isLast ? "inline-flex" : "none";
+      stepIndicatorEl.textContent = `${currentSlideIndex + 1} / ${total}`;
+    }
+
+    function hideStatusModal() {
+      modalMode = "none";
+      statusBannerEl.classList.remove("visible");
+    }
+
+    function showInterSetModal({ title, message, buttonText }) {
+      modalMode = "interset";
+      resultVisualImgEl.src = "icons/hippocampus.png";
+      resultVisualImgEl.alt = "Hipocampo";
+      resultVisualImgEl.style.display = "block";
+      bannerIconEl.style.display = "none";
+      bannerTitleEl.textContent = title;
+      setFormattedText(bannerMessageEl, message);
+      resultStatsEl.style.display = "none";
+      continueReadingBtn.style.display = "none";
+      resultActionBtn.textContent = buttonText || "Seguir jugando";
+      statusBannerEl.classList.add("visible");
+    }
+
+    function showEndMatchModal({ isWin, title, message, buttonText }) {
+      modalMode = isWin ? "win" : "fail";
+      resultVisualImgEl.style.display = "none";
+      bannerIconEl.style.display = "inline-flex";
+
+      if (isWin) {
+        bannerIconEl.textContent = "★";
+        bannerIconEl.classList.add("win");
+        continueReadingBtn.style.display = "inline-flex";
+      } else {
+        bannerIconEl.textContent = "✖";
+        bannerIconEl.classList.remove("win");
+        continueReadingBtn.style.display = "none";
+      }
+
+      bannerTitleEl.textContent = title;
+      setFormattedText(bannerMessageEl, message);
+      finalScoreEl.textContent = `${cpuScore} : ${playerScore}`;
+      resultStatsEl.style.display = "flex";
+      resultActionBtn.textContent = buttonText || "Intentar de nuevo";
+      statusBannerEl.classList.add("visible");
+    }
+
+    const useGifBackground = Boolean(config.background?.useAnimatedGif);
+    let bgGifLoaded = false;
+
+    const boardBgImage = new Image();
+    let boardBgLoaded = false;
+    boardBgImage.onload = () => {
+      boardBgLoaded = true;
+    };
+    boardBgImage.onerror = () => {
+      boardBgLoaded = false;
+    };
+    boardBgImage.src = config.background?.staticImage || "backgrounds/background.png";
+
+    if (useGifBackground) {
+      bgGifLayer.onload = () => {
+        bgGifLoaded = true;
+        bgGifLayer.style.display = "block";
+      };
+      bgGifLayer.onerror = () => {
+        bgGifLoaded = false;
+        bgGifLayer.style.display = "none";
+      };
+      bgGifLayer.src = config.background?.gifImage || "backgrounds/background.gif";
+    }
+
+    const algaeImage = new Image();
+    let algaeLoaded = false;
+    algaeImage.onload = () => {
+      algaeLoaded = true;
+    };
+    algaeImage.onerror = () => {
+      algaeLoaded = false;
+    };
+    algaeImage.src = config.bottomDecor?.algaeImage || "icons/algae.png";
+
+    const bottomDecorItems = (config.bottomDecor?.items || []).map((item) => {
+      const spec = typeof item === "string" ? { src: item } : item || {};
+      const img = new Image();
+      const entry = {
+        src: spec.src || "",
+        xRatio: typeof spec.xRatio === "number" ? spec.xRatio : null,
+        yOffset: typeof spec.yOffset === "number" ? spec.yOffset : 0,
+        img,
+        loaded: false
+      };
+      img.onload = () => {
+        entry.loaded = true;
+      };
+      img.onerror = () => {
+        entry.loaded = false;
+      };
+      if (entry.src) {
+        img.src = entry.src;
+      }
+      return entry;
+    });
+
+    const ballImage = new Image();
+    let ballImageLoaded = false;
+    ballImage.onload = () => {
+      ballImageLoaded = true;
+    };
+    ballImage.onerror = () => {
+      ballImageLoaded = false;
+    };
+    ballImage.src = config.ball.image || "icons/ball.png";
+
+    const radioactiveImage = new Image();
+    let radioactiveLoaded = false;
+    radioactiveImage.onload = () => {
+      radioactiveLoaded = true;
+    };
+    radioactiveImage.onerror = () => {
+      radioactiveLoaded = false;
+    };
+    radioactiveImage.src = "icons/radioactive.png";
+
+    const cpuPaddleImage = new Image();
+    let cpuPaddleLoaded = false;
+    cpuPaddleImage.onload = () => {
+      cpuPaddleLoaded = true;
+    };
+    cpuPaddleImage.onerror = () => {
+      cpuPaddleLoaded = false;
+    };
+    cpuPaddleImage.src = config.paddle.cpuImage || "icons/hippocampus-paddle.png";
+
+    const playerPaddleImage = new Image();
+    let playerPaddleLoaded = false;
+    playerPaddleImage.onload = () => {
+      playerPaddleLoaded = true;
+      if (blockDemo.active) drawBlockDemo();
+    };
+    playerPaddleImage.onerror = () => {
+      playerPaddleLoaded = false;
+    };
+    playerPaddleImage.src = config.paddle.playerImage || "icons/user-paddle.png";
+
+    const spriteCanvas = document.getElementById("spriteCanvas");
+    const sCtx = spriteCanvas.getContext("2d");
+
+    const throwerSheet = new Image();
+    let throwerSheetLoaded = false;
+    throwerSheet.onload = () => {
+      throwerSheetLoaded = true;
+      drawBannerSprite();
+    };
+    throwerSheet.onerror = () => {
+      throwerSheetLoaded = false;
+    };
+    throwerSheet.src = config.sprite.image;
+
+    const hitSheet = new Image();
+    let hitSheetLoaded = false;
+    hitSheet.onload = () => {
+      hitSheetLoaded = true;
+      drawBannerSprite();
+    };
+    hitSheet.onerror = () => {
+      hitSheetLoaded = false;
+    };
+    hitSheet.src = config.hitSprite.image;
+
+    function normalizeSpritePayload(data, fallbackConfig) {
+      const spritePayload = data && typeof data === "object" && data.sprite ? data.sprite : data;
+      const rawFrames = Array.isArray(spritePayload?.frameData)
+        ? spritePayload.frameData
+        : Array.isArray(spritePayload?.frames)
+          ? spritePayload.frames
+          : [];
+
+      const firstDurationMs =
+        typeof rawFrames[0]?.durationMs === "number" && rawFrames[0].durationMs > 0
+          ? rawFrames[0].durationMs
+          : null;
+
+      const computedFps =
+        typeof spritePayload?.fps === "number" && spritePayload.fps > 0
+          ? spritePayload.fps
+          : firstDurationMs
+            ? Math.round(1000 / firstDurationMs)
+            : fallbackConfig.fps;
+
+      const loadedScale =
+        typeof spritePayload?.displayScale === "number" && spritePayload.displayScale > 0
+          ? Math.min(spritePayload.displayScale, 1.05)
+          : 1;
+
+      return {
+        ...fallbackConfig,
+        ...spritePayload,
+        fps: computedFps,
+        frameDurationMs: firstDurationMs ?? 1000 / computedFps,
+        paddingPx:
+          typeof spritePayload?.paddingPx === "number"
+            ? Math.max(spritePayload.paddingPx, 12)
+            : fallbackConfig.paddingPx,
+        displayScale: loadedScale,
+        frameData: rawFrames
+      };
+    }
+
+    async function loadSpriteMetadata() {
+      const url = config.spriteMetadataUrl || "sprites/hippocampus-service.json";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        config.sprite = normalizeSpritePayload(data, DEFAULT_SPRITE_CONFIG);
+
+        const nextImageSrc = config.sprite.image || DEFAULT_SPRITE_CONFIG.image;
+        if (throwerSheet.getAttribute("src") !== nextImageSrc) {
+          throwerSheetLoaded = false;
+          throwerSheet.src = nextImageSrc;
+        } else if (throwerSheetLoaded) {
+          drawBannerSprite();
+        }
+      } catch (err) {
+        console.warn(`Failed to load sprite metadata from "${url}":`, err);
+      }
+    }
+
+    async function loadHitSpriteMetadata() {
+      const url = config.hitSpriteMetadataUrl || "sprites/hippocampus-hit.json";
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        config.hitSprite = normalizeSpritePayload(data, DEFAULT_HIT_SPRITE_CONFIG);
+
+        const nextImageSrc = config.hitSprite.image || DEFAULT_HIT_SPRITE_CONFIG.image;
+        if (hitSheet.getAttribute("src") !== nextImageSrc) {
+          hitSheetLoaded = false;
+          hitSheet.src = nextImageSrc;
+        } else if (hitSheetLoaded) {
+          drawBannerSprite();
+        }
+      } catch (err) {
+        console.warn(`Failed to load hit sprite metadata from "${url}":`, err);
+      }
+    }
+
+    const cpuScoreEl = document.getElementById("cpuScore");
+    const playerScoreEl = document.getElementById("playerScore");
+    const bannerKickerEl = document.getElementById("bannerKicker");
+    const bannerStatusEl = document.getElementById("bannerStatus");
+    const bannerSubEl = document.getElementById("bannerSub");
+
+    let setNumber = 1;
+    let awaitingNextSet = false;
+    let cpuScore = 0;
+    let playerScore = 0;
+    let hits = 0;
+    let speedMultiplier = 1;
+    let secondBallSpawned = false;
+    let gameRunning = false;
+    let servingAnimation = false;
+    let hitAnimationActive = false;
+    let hitFrameIndex = 0;
+    let lastHitFrameTime = 0;
+    let currentFrame = 0;
+    let lastFrameTime = 0;
+    let matchOver = false;
+
+    let missAlertActive = false;
+    let missAlertUntil = 0;
+
+    const keys = { up: false, down: false };
+
+    const cpuPaddle = {
+      x: config.paddle.margin,
+      y: config.canvas.height / 2 - config.paddle.height / 2,
+      w: config.paddle.width,
+      h: config.paddle.height
+    };
+
+    const playerPaddle = {
+      x: config.canvas.width - config.paddle.margin - config.paddle.width,
+      y: config.canvas.height / 2 - config.paddle.height / 2,
+      w: config.paddle.width,
+      h: config.paddle.height
+    };
+
+    function createBall() {
+      return {
+        x: config.canvas.width / 2,
+        y: config.canvas.height / 2,
+        r: config.ball.radius,
+        vx: 0,
+        vy: 0,
+        speed: config.ball.baseSpeed,
+        rotation: 0,
+        spinDirection: 1,
+        visible: false
+      };
+    }
+
+    let balls = [createBall()];
+
+    function getSpriteFrameDurationMs(spriteSpec, frameIndex) {
+      const frames = spriteSpec.frameData || [];
+      const frame = frames[frameIndex];
+      if (frame && typeof frame.durationMs === "number" && frame.durationMs > 0) {
+        return frame.durationMs;
+      }
+      if (typeof spriteSpec.fps === "number" && spriteSpec.fps > 0) {
+        return 1000 / spriteSpec.fps;
+      }
+      return spriteSpec.frameDurationMs ?? 111.11;
+    }
+
+    function getSpriteFrameCount(spriteSpec) {
+      if (Array.isArray(spriteSpec.frameData) && spriteSpec.frameData.length > 0) {
+        return spriteSpec.frameData.length;
+      }
+      return spriteSpec.frames ?? 8;
+    }
+
+    function drawFrameFromSpecToContext(
+      targetCtx,
+      targetW,
+      targetH,
+      spriteSpec,
+      sheetImg,
+      sheetLoaded,
+      frameIndex,
+      bgFill = "#f4f6f9"
+    ) {
+      targetCtx.clearRect(0, 0, targetW, targetH);
+      if (bgFill) {
+        targetCtx.fillStyle = bgFill;
+        targetCtx.fillRect(0, 0, targetW, targetH);
+      }
+
+      const frames = spriteSpec.frameData || [];
+      if (frames.length === 0) return;
+
+      const safeIndex = Math.max(0, Math.min(frames.length - 1, frameIndex));
+      if (!sheetLoaded || !sheetImg.naturalWidth || !sheetImg.naturalHeight) {
+        return;
+      }
+
+      const frame = frames[safeIndex];
+      if (!frame || !frame.rect) return;
+
+      const sx = frame.rect.x * sheetImg.naturalWidth;
+      const sy = frame.rect.y * sheetImg.naturalHeight;
+      const sw = frame.rect.w * sheetImg.naturalWidth;
+      const sh = frame.rect.h * sheetImg.naturalHeight;
+
+      const pad = spriteSpec.paddingPx ?? 14;
+      const scaleBoost = Math.min(spriteSpec.displayScale ?? 1, 1.05);
+      const frameScale = Math.min(frame.scale ?? 1, 1);
+      const maxW = Math.max(1, targetW - pad * 2);
+      const maxH = Math.max(1, targetH - pad * 2);
+      const fitScale = Math.min(maxW / sw, maxH / sh) * scaleBoost * frameScale;
+
+      const dw = sw * fitScale;
+      const dh = sh * fitScale;
+      const dx = (targetW - dw) / 2;
+      const dy = (targetH - dh) / 2;
+
+      targetCtx.save();
+      targetCtx.imageSmoothingEnabled = false;
+      targetCtx.drawImage(sheetImg, sx, sy, sw, sh, dx, dy, dw, dh);
+      targetCtx.restore();
+    }
+
+    function drawThrowFrame(frameIndex) {
+      const frames = config.sprite.frameData || [];
+      const safeIndex = frames.length > 0 ? Math.max(0, Math.min(frames.length - 1, frameIndex)) : 0;
+      currentFrame = safeIndex;
+      drawFrameFromSpecToContext(
+        sCtx,
+        spriteCanvas.width,
+        spriteCanvas.height,
+        config.sprite,
+        throwerSheet,
+        throwerSheetLoaded,
+        safeIndex,
+        "#f4f6f9"
+      );
+    }
+
+    function drawHitFrame(frameIndex) {
+      const frames = config.hitSprite.frameData || [];
+      if (frames.length === 0 || !hitSheetLoaded) {
+        drawThrowFrame(currentFrame);
+        return;
+      }
+      const safeIndex = Math.max(0, Math.min(frames.length - 1, frameIndex));
+      hitFrameIndex = safeIndex;
+      drawFrameFromSpecToContext(
+        sCtx,
+        spriteCanvas.width,
+        spriteCanvas.height,
+        config.hitSprite,
+        hitSheet,
+        hitSheetLoaded,
+        safeIndex,
+        "#f4f6f9"
+      );
+    }
+
+    function drawBannerSprite() {
+      if (hitAnimationActive) {
+        drawHitFrame(hitFrameIndex);
+      } else {
+        drawThrowFrame(currentFrame);
+      }
+    }
+
+    function startCpuHitAnimation(now = performance.now()) {
+      const totalHitFrames = getSpriteFrameCount(config.hitSprite);
+      if (totalHitFrames <= 0 || !hitSheetLoaded) return;
+      hitAnimationActive = true;
+      hitFrameIndex = 0;
+      lastHitFrameTime = now;
+      drawHitFrame(0);
+    }
+
+    function getActiveMaxSpeed() {
+      return setNumber === 2 ? config.ball.dualBallMaxSpeed : config.ball.maxSpeed;
+    }
+
+    function getCappedBallSpeed() {
+      return Math.min(getActiveMaxSpeed(), config.ball.baseSpeed * speedMultiplier);
+    }
+
+    function getEffectiveCpuSpeed() {
+      const activeSpeed = balls.length > 0 ? balls[0].speed : getCappedBallSpeed();
+      const speedRatio = Math.max(1, activeSpeed / config.ball.baseSpeed);
+      const minScale = config.paddle.minCpuSpeedScale ?? 0.45;
+      const scale = Math.max(minScale, 1 / speedRatio);
+      return config.paddle.cpuSpeed * scale;
+    }
+
+    function updateSetLabels() {
+      if (setNumber === 1) {
+        bannerKickerEl.textContent = "Torneo hipocámpico · Primero en llegar a 3 puntos";
+        bannerSubEl.textContent = "Saque del rival";
+      } else if (setNumber === 2) {
+        bannerKickerEl.textContent = "Set 2 · Dos perlas · Primero en llegar a 3 puntos";
+        bannerSubEl.textContent = "Doble diversión";
+      } else {
+        bannerKickerEl.textContent = `Set ${setNumber} · Blindaje reducido · Primero en llegar a 3 puntos`;
+        bannerSubEl.textContent = "Paddle más pequeño";
+      }
+    }
+
+    function spawnSecondBallInSet() {
+      const b2 = createBall();
+      const originX = cpuPaddle.x + cpuPaddle.w + config.ball.radius + 4;
+      const originY = Math.max(
+        config.ball.radius + 10,
+        Math.min(config.canvas.height - config.ball.radius - 10, cpuPaddle.y + cpuPaddle.h / 2)
+      );
+      const angle = Math.random() * 0.36 - 0.18;
+      const spd = getCappedBallSpeed();
+
+      b2.x = originX;
+      b2.y = originY;
+      b2.speed = spd;
+      b2.vx = Math.cos(angle) * b2.speed;
+      b2.vy = Math.sin(angle) * b2.speed;
+      b2.spinDirection = 1;
+      b2.visible = true;
+
+      balls.push(b2);
+      secondBallSpawned = true;
+      bannerStatusEl.textContent = "¡Segunda pelota lanzada!";
+    }
+
+    function launchBallFromCpu() {
+      hits = 0;
+      speedMultiplier = 1;
+      secondBallSpawned = false;
+
+      const originX = cpuPaddle.x + cpuPaddle.w + config.ball.radius + 4;
+      const originY = cpuPaddle.y + cpuPaddle.h / 2;
+
+      const b1 = createBall();
+      const angle = Math.random() * 0.5 - 0.25;
+      b1.x = originX;
+      b1.y = originY;
+      b1.speed = getCappedBallSpeed();
+      b1.vx = Math.cos(angle) * b1.speed;
+      b1.vy = Math.sin(angle) * b1.speed;
+      b1.spinDirection = 1;
+      b1.visible = true;
+
+      balls = [b1];
+      servingAnimation = false;
+      bannerStatusEl.textContent = "¡Perla radioactiva en juego!";
+    }
+
+    function startServeSequence() {
+      balls = [];
+      hitAnimationActive = false;
+      servingAnimation = true;
+      currentFrame = 0;
+      lastFrameTime = performance.now();
+      bannerStatusEl.textContent = "Hippocampus preparando el saque...";
+      drawThrowFrame(0);
+    }
+
+    function triggerPlayerMissAlert(now) {
+      hitAnimationActive = false;
+      missAlertActive = true;
+      missAlertUntil = now + (config.missAlertDurationMs ?? 4000);
+      bannerStatusEl.textContent = "¡Alerta radioactiva!";
+    }
+
+    function resetSetState() {
+      cpuScore = 0;
+      playerScore = 0;
+      matchOver = false;
+      awaitingNextSet = false;
+      secondBallSpawned = false;
+      missAlertActive = false;
+      missAlertUntil = 0;
+      hitAnimationActive = false;
+      cpuScoreEl.textContent = "0";
+      playerScoreEl.textContent = "0";
+
+      const activePlayerHeight =
+        setNumber >= 3
+          ? (config.paddle.set3PlayerHeight ?? Math.round(config.paddle.height * 0.57))
+          : config.paddle.height;
+
+      cpuPaddle.h = config.paddle.height;
+      playerPaddle.h = activePlayerHeight;
+
+      cpuPaddle.y = config.canvas.height / 2 - cpuPaddle.h / 2;
+      playerPaddle.y = config.canvas.height / 2 - playerPaddle.h / 2;
+      hits = 0;
+      speedMultiplier = 1;
+      balls = [];
+      updateSetLabels();
+    }
+
+    function startMatchFromSet(targetSetNumber) {
+      blockDemo.active = false;
+      setNumber = targetSetNumber;
+      resetSetState();
+      startScreenEl.classList.add("hidden");
+      hideStatusModal();
+      gameRunning = true;
+      startServeSequence();
+    }
+
+    function handleResultActionButton() {
+      resultActionBtn.blur();
+      if (modalMode === "interset" && awaitingNextSet) {
+        startMatchFromSet(setNumber + 1);
+        return;
+      }
+      startMatchFromSet(1);
+    }
+
+    function endMatch(winnerText, playerWonSet) {
+      gameRunning = false;
+      servingAnimation = false;
+      hitAnimationActive = false;
+      missAlertActive = false;
+      balls = [];
+      matchOver = true;
+
+      if (playerWonSet && setNumber === 1) {
+        awaitingNextSet = true;
+        showInterSetModal({
+          title: "¡Ganó Voldy!",
+          message: "¡Pero Hippocampus continúa desafiando a Voldy!\nEn el Set 2 aparecerá una segunda perla durante el intercambio.",
+          buttonText: "Seguir jugando"
+        });
+      } else if (playerWonSet && setNumber === 2) {
+        awaitingNextSet = true;
+        showInterSetModal({
+          title: "¡Fin del segundo set!",
+          message: "¡Voldy avanza al siguiente set!\nCon una sola perla, pero el paddle de blindaje se ha reducido.",
+          buttonText: "Seguir jugando"
+        });
+      } else if (playerWonSet) {
+        awaitingNextSet = false;
+        showEndMatchModal({
+          isWin: true,
+          title: "¡Victoria!",
+          message: `¡Superado el Set ${setNumber}!\nVoldy ha ganado el torneo hipocámpico.`,
+          buttonText: "Jugar otra vez"
+        });
+      } else {
+        awaitingNextSet = false;
+        showEndMatchModal({
+          isWin: false,
+          title: "¡Intento fallido!",
+          message: `Hippocampus alcanzó los ${config.winScore} puntos en el Set ${setNumber}.\n¡Pero debemos animar a Voldy para volverlo a intentar!`,
+          buttonText: "Intentar de nuevo"
+        });
+      }
+    }
+
+    function applyRallyProgressAfterHit() {
+      const cappedSpeed = getCappedBallSpeed();
+
+      if (hits > 0 && hits % config.ball.hitsPerSpeedup === 0) {
+        speedMultiplier *= config.ball.speedMultiplierPerTier;
+        const nextCapped = getCappedBallSpeed();
+        for (const b of balls) {
+          b.speed = nextCapped;
+          const currentMag = Math.hypot(b.vx, b.vy) || 1;
+          b.vx = (b.vx / currentMag) * b.speed;
+          b.vy = (b.vy / currentMag) * b.speed;
+        }
+      } else {
+        for (const b of balls) {
+          b.speed = Math.min(b.speed, cappedSpeed);
+          const currentMag = Math.hypot(b.vx, b.vy) || 1;
+          b.vx = (b.vx / currentMag) * b.speed;
+          b.vy = (b.vy / currentMag) * b.speed;
+        }
+      }
+
+      if (setNumber === 2 && !secondBallSpawned && hits >= config.ball.dualBallHitThreshold) {
+        spawnSecondBallInSet();
+      }
+    }
+
+    function getTargetBallForCpu() {
+      const incoming = balls.filter((b) => b.visible && b.vx < 0);
+      if (incoming.length > 0) {
+        return incoming.reduce((closest, b) => (b.x < closest.x ? b : closest), incoming[0]);
+      }
+      return balls.find((b) => b.visible) || null;
+    }
+
+    function updateHitAnimation(now) {
+      if (!hitAnimationActive) return;
+      const totalHitFrames = getSpriteFrameCount(config.hitSprite);
+      if (totalHitFrames <= 0 || !hitSheetLoaded) {
+        hitAnimationActive = false;
+        drawThrowFrame(currentFrame);
+        return;
+      }
+
+      const frameDurationMs = getSpriteFrameDurationMs(config.hitSprite, hitFrameIndex);
+      if (now - lastHitFrameTime >= frameDurationMs) {
+        lastHitFrameTime = now;
+        hitFrameIndex++;
+        if (hitFrameIndex < totalHitFrames) {
+          drawHitFrame(hitFrameIndex);
+        } else {
+          hitAnimationActive = false;
+          drawThrowFrame(currentFrame);
+        }
+      }
+    }
+
+    function updatePhysics(now) {
+      if (!gameRunning) return;
+
+      if (keys.up) playerPaddle.y -= config.paddle.playerSpeed;
+      if (keys.down) playerPaddle.y += config.paddle.playerSpeed;
+      playerPaddle.y = Math.max(0, Math.min(config.canvas.height - playerPaddle.h, playerPaddle.y));
+
+      if (missAlertActive) {
+        if (now >= missAlertUntil) {
+          missAlertActive = false;
+          if (balls.length === 0) {
+            startServeSequence();
+          }
+        }
+        return;
+      }
+
+      if (servingAnimation) {
+        const frameDurationMs = getSpriteFrameDurationMs(config.sprite, currentFrame);
+        const totalFrames = getSpriteFrameCount(config.sprite);
+        if (totalFrames <= 0) {
+          launchBallFromCpu();
+          return;
+        }
+        if (now - lastFrameTime >= frameDurationMs) {
+          lastFrameTime = now;
+          currentFrame++;
+          if (currentFrame < totalFrames) {
+            drawThrowFrame(currentFrame);
+          } else {
+            drawThrowFrame(totalFrames - 1);
+            launchBallFromCpu();
+          }
+        }
+        return;
+      }
+
+      updateHitAnimation(now);
+
+      const cpuCenter = cpuPaddle.y + cpuPaddle.h / 2;
+      const effectiveCpuSpeed = getEffectiveCpuSpeed();
+      const trackedBall = getTargetBallForCpu();
+      if (trackedBall && trackedBall.vx < 0) {
+        if (cpuCenter < trackedBall.y - 6) cpuPaddle.y += effectiveCpuSpeed;
+        else if (cpuCenter > trackedBall.y + 6) cpuPaddle.y -= effectiveCpuSpeed;
+      } else {
+        const midY = config.canvas.height / 2;
+        if (cpuCenter < midY - 10) cpuPaddle.y += effectiveCpuSpeed * 0.45;
+        else if (cpuCenter > midY + 10) cpuPaddle.y -= effectiveCpuSpeed * 0.45;
+      }
+      cpuPaddle.y = Math.max(0, Math.min(config.canvas.height - cpuPaddle.h, cpuPaddle.y));
+
+      if (balls.length === 0) return;
+
+      const spinFactor = config.ball.spinFactor ?? 0.025;
+
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        if (!b.visible) continue;
+
+        b.x += b.vx;
+        b.y += b.vy;
+        b.rotation += b.speed * spinFactor * b.spinDirection;
+
+        if (b.y - b.r <= 0) {
+          b.y = b.r;
+          b.vy = Math.abs(b.vy);
+        } else if (b.y + b.r >= config.canvas.height) {
+          b.y = config.canvas.height - b.r;
+          b.vy = -Math.abs(b.vy);
+        }
+
+        if (
+          b.vx < 0 &&
+          b.x - b.r <= cpuPaddle.x + cpuPaddle.w &&
+          b.x + b.r >= cpuPaddle.x &&
+          b.y + b.r >= cpuPaddle.y &&
+          b.y - b.r <= cpuPaddle.y + cpuPaddle.h
+        ) {
+          const hitOffset = (b.y - (cpuPaddle.y + cpuPaddle.h / 2)) / (cpuPaddle.h / 2);
+          const bounceAngle = hitOffset * 0.65;
+          hits++;
+          b.vx = Math.cos(bounceAngle) * b.speed;
+          b.vy = Math.sin(bounceAngle) * b.speed;
+          b.x = cpuPaddle.x + cpuPaddle.w + b.r;
+          b.spinDirection = hitOffset >= 0 ? 1 : -1;
+          startCpuHitAnimation(now);
+          applyRallyProgressAfterHit();
+        }
+
+        if (
+          b.vx > 0 &&
+          b.x + b.r >= playerPaddle.x &&
+          b.x - b.r <= playerPaddle.x + playerPaddle.w &&
+          b.y + b.r >= playerPaddle.y &&
+          b.y - b.r <= playerPaddle.y + playerPaddle.h
+        ) {
+          const hitOffset = (b.y - (playerPaddle.y + playerPaddle.h / 2)) / (playerPaddle.h / 2);
+          const bounceAngle = hitOffset * 0.65;
+          hits++;
+          b.vx = -Math.cos(bounceAngle) * b.speed;
+          b.vy = Math.sin(bounceAngle) * b.speed;
+          b.x = playerPaddle.x - b.r;
+          b.spinDirection = hitOffset >= 0 ? -1 : 1;
+          applyRallyProgressAfterHit();
+        }
+
+        if (b.x + b.r < 0) {
+          playerScore++;
+          playerScoreEl.textContent = playerScore;
+          if (playerScore >= config.winScore) {
+            endMatch("PLAYER WINS!", true);
+            return;
+          }
+          balls.splice(i, 1);
+          if (balls.length === 0) {
+            startServeSequence();
+            return;
+          }
+        } else if (b.x - b.r > config.canvas.width) {
+          cpuScore++;
+          cpuScoreEl.textContent = cpuScore;
+          if (cpuScore >= config.winScore) {
+            endMatch("CPU WINS!", false);
+            return;
+          }
+          balls.splice(i, 1);
+          triggerPlayerMissAlert(now);
+          return;
+        }
+      }
+    }
+
+    function drawBottomDecorations() {
+      if (algaeLoaded && algaeImage.naturalWidth && algaeImage.naturalHeight) {
+        const maxAlgaeH = config.bottomDecor?.algaeMaxHeight ?? 42;
+        const aspectRatioH = config.canvas.width * (algaeImage.naturalHeight / algaeImage.naturalWidth);
+        const algaeH = Math.min(maxAlgaeH, aspectRatioH);
+        const algaeY = config.canvas.height - algaeH;
+
+        ctx.save();
+        ctx.drawImage(algaeImage, 0, algaeY, config.canvas.width, algaeH);
+        ctx.restore();
+      }
+
+      const count = bottomDecorItems.length;
+      if (count > 0) {
+        const maxH = config.bottomDecor?.maxHeight ?? 58;
+        const sidePad = config.bottomDecor?.sidePadding ?? 48;
+        const usableW = config.canvas.width - sidePad * 2;
+        const slotW = usableW / count;
+
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const entry = bottomDecorItems[i];
+          if (!entry.loaded || !entry.img.naturalWidth || !entry.img.naturalHeight) {
+            continue;
+          }
+
+          const scale = Math.min(maxH / entry.img.naturalHeight, (slotW * 0.72) / entry.img.naturalWidth);
+          const drawW = entry.img.naturalWidth * scale;
+          const drawH = entry.img.naturalHeight * scale;
+          const centerX =
+            typeof entry.xRatio === "number"
+              ? sidePad + usableW * entry.xRatio
+              : sidePad + slotW * (i + 0.5);
+          const drawX = Math.round(centerX - drawW / 2);
+          const drawY = Math.round(config.canvas.height - drawH - (entry.yOffset || 0));
+
+          ctx.drawImage(entry.img, drawX, drawY, drawW, drawH);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawGlowingBall(b) {
+      const glowRadius = setNumber === 2 ? b.r * 3.8 : b.r * 3.1;
+      const radial = ctx.createRadialGradient(b.x, b.y, b.r * 0.2, b.x, b.y, glowRadius);
+      if (setNumber === 2) {
+        radial.addColorStop(0, "rgba(187, 247, 208, 0.95)");
+        radial.addColorStop(0.35, "rgba(74, 222, 128, 0.7)");
+        radial.addColorStop(0.7, "rgba(34, 197, 94, 0.28)");
+        radial.addColorStop(1, "rgba(34, 197, 94, 0)");
+      } else {
+        radial.addColorStop(0, "rgba(187, 247, 208, 0.85)");
+        radial.addColorStop(0.4, "rgba(74, 222, 128, 0.5)");
+        radial.addColorStop(1, "rgba(34, 197, 94, 0)");
+      }
+
+      ctx.save();
+      ctx.fillStyle = radial;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, glowRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowColor = "#4ade80";
+      ctx.shadowBlur = setNumber === 2 ? 32 : 22;
+
+      if (ballImageLoaded && ballImage.naturalWidth && ballImage.naturalHeight) {
+        const size = b.r * 2.2;
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rotation);
+        ctx.drawImage(ballImage, -size / 2, -size / 2, size, size);
+      } else {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#22c55e";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#dcfce7";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRadioactiveAlert() {
+      const cx = config.canvas.width / 2;
+      const cy = config.canvas.height / 2 - 22;
+      const imgSize = 116;
+
+      ctx.save();
+
+      ctx.fillStyle = "rgba(6, 11, 22, 0.72)";
+      ctx.fillRect(0, 0, config.canvas.width, config.canvas.height);
+
+      const haloRadius = 115;
+      const yellowGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, haloRadius);
+      yellowGlow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+      yellowGlow.addColorStop(0.4, "rgba(250, 204, 21, 0.65)");
+      yellowGlow.addColorStop(0.75, "rgba(234, 179, 8, 0.25)");
+      yellowGlow.addColorStop(1, "rgba(234, 179, 8, 0)");
+
+      ctx.fillStyle = yellowGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, haloRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 34;
+
+      if (radioactiveLoaded) {
+        ctx.drawImage(
+          radioactiveImage,
+          cx - imgSize / 2,
+          cy - imgSize / 2,
+          imgSize,
+          imgSize
+        );
+      } else {
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+        ctx.fill();
+        for (let k = 0; k < 3; k++) {
+          const startAngle = (k * 2 * Math.PI) / 3 - Math.PI / 6;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, 35, startAngle, startAngle + Math.PI / 3);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      ctx.shadowColor = "rgba(250, 204, 21, 0.85)";
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "800 18px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(
+        "¡Cuidado con la perla radioactiva!",
+        cx,
+        cy + imgSize / 2 + 18
+      );
+
+      ctx.restore();
+    }
+
+    function drawPaddle(paddle, image, isLoaded, fallbackColor) {
+      if (isLoaded && image.naturalWidth && image.naturalHeight) {
+        ctx.drawImage(image, paddle.x, paddle.y, paddle.w, paddle.h);
+      } else {
+        ctx.fillStyle = fallbackColor;
+        ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+      }
+    }
+
+    function drawGame() {
+      ctx.clearRect(0, 0, config.canvas.width, config.canvas.height);
+
+      if (!useGifBackground || !bgGifLoaded) {
+        ctx.fillStyle = "#060b16";
+        ctx.fillRect(0, 0, config.canvas.width, config.canvas.height);
+
+        if (boardBgLoaded) {
+          ctx.drawImage(boardBgImage, 0, 0, config.canvas.width, config.canvas.height);
+        }
+      }
+
+      drawBottomDecorations();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.moveTo(config.canvas.width / 2, 0);
+      ctx.lineTo(config.canvas.width / 2, config.canvas.height);
+      ctx.stroke();
+      ctx.restore();
+
+      drawPaddle(cpuPaddle, cpuPaddleImage, cpuPaddleLoaded, "#006a4e");
+      drawPaddle(playerPaddle, playerPaddleImage, playerPaddleLoaded, "#f8fafc");
+
+      for (const b of balls) {
+        if (b.visible) {
+          drawGlowingBall(b);
+        }
+      }
+
+      if (missAlertActive) {
+        drawRadioactiveAlert();
+      }
+    }
+
+    function loop(now) {
+      updatePhysics(now);
+      drawGame();
+      if (blockDemo.active) {
+        updateBlockDemo(now);
+        drawBlockDemo();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    const blockedScrollKeys = new Set([
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      " ",
+      "Spacebar"
+    ]);
+
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (blockedScrollKeys.has(e.key)) {
+          e.preventDefault();
+        }
+
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+          keys.up = true;
+        } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          keys.down = true;
+        }
+      },
+      { passive: false }
+    );
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        keys.up = false;
+      } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+        keys.down = false;
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      keys.up = false;
+      keys.down = false;
+    });
+
+    let activeTouchId = null;
+
+    function movePaddleFromClientY(clientY) {
+      if (!gameRunning || matchOver) return;
+      const rect = pongCanvas.getBoundingClientRect();
+      if (!rect.height) return;
+      const scaleY = config.canvas.height / rect.height;
+      const pointerY = (clientY - rect.top) * scaleY;
+      playerPaddle.y = Math.max(
+        0,
+        Math.min(config.canvas.height - playerPaddle.h, pointerY - playerPaddle.h / 2)
+      );
+    }
+
+    function findTrackedTouch(touchList) {
+      if (activeTouchId !== null) {
+        for (let i = 0; i < touchList.length; i++) {
+          if (touchList[i].identifier === activeTouchId) {
+            return touchList[i];
+          }
+        }
+      }
+      return touchList.length > 0 ? touchList[0] : null;
+    }
+
+    pongCanvas.addEventListener("mousemove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      movePaddleFromClientY(e.clientY);
+    });
+
+    pongCanvas.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          const touch = activeTouchId !== null ? findTrackedTouch(e.touches) : e.changedTouches[0] || e.touches[0];
+          if (touch) {
+            activeTouchId = touch.identifier;
+            movePaddleFromClientY(touch.clientY);
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    pongCanvas.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          const touch = findTrackedTouch(e.touches);
+          if (touch) {
+            movePaddleFromClientY(touch.clientY);
+          }
+        }
+      },
+      { passive: false }
+    );
+
+    function clearTrackedTouch(e) {
+      if (activeTouchId === null) return;
+      const stillActive = Array.from(e.touches || []).some((t) => t.identifier === activeTouchId);
+      if (!stillActive) {
+        activeTouchId = null;
+      }
+    }
+
+    pongCanvas.addEventListener("touchend", clearTrackedTouch, { passive: true });
+    pongCanvas.addEventListener("touchcancel", clearTrackedTouch, { passive: true });
+
+    prevSlideBtn.addEventListener("click", () => {
+      renderStartSlide(currentSlideIndex - 1);
+    });
+
+    nextSlideBtn.addEventListener("click", () => {
+      renderStartSlide(currentSlideIndex + 1);
+    });
+
+    startGameBtn.addEventListener("click", () => {
+      startGameBtn.blur();
+      startMatchFromSet(1);
+    });
+
+    continueReadingBtn.addEventListener("click", () => {
+      continueReadingBtn.blur();
+      playerWins();
+    });
+
+    resultActionBtn.addEventListener("click", handleResultActionButton);
+
+    renderStartSlide(0);
+    updateSetLabels();
+    drawThrowFrame(0);
+    drawGame();
+    loadSpriteMetadata();
+    loadHitSpriteMetadata();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
