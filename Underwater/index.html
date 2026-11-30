@@ -29,6 +29,7 @@
       height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
+      touch-action: none;
       -webkit-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
@@ -36,6 +37,7 @@
     }
 
     body {
+      position: relative;
       background: radial-gradient(circle at top, #1e293b 0%, #0b1120 75%);
       color: #0f172a;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -49,7 +51,72 @@
         max(8px, env(safe-area-inset-left));
     }
 
+    /* Mobile Side Touch Visual Indicators */
+    .mobile-side-hints {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 max(10px, env(safe-area-inset-left)) 0 max(10px, env(safe-area-inset-right));
+    }
+
+    .side-touch-cue {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 36px;
+      padding: 14px 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1.5px solid rgba(125, 211, 252, 0.28);
+      color: rgba(186, 230, 253, 0.72);
+      backdrop-filter: blur(2px);
+      animation: pulseTouchCue 2.4s ease-in-out infinite;
+    }
+
+    .side-touch-cue .arrow {
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .side-touch-cue .track {
+      width: 2px;
+      height: 36px;
+      border-radius: 2px;
+      background: linear-gradient(
+        180deg,
+        rgba(125, 211, 252, 0.15) 0%,
+        rgba(125, 211, 252, 0.75) 50%,
+        rgba(125, 211, 252, 0.15) 100%
+      );
+    }
+
+    @keyframes pulseTouchCue {
+      0%, 100% {
+        opacity: 0.45;
+        transform: scale(0.97);
+      }
+      50% {
+        opacity: 0.9;
+        transform: scale(1.03);
+      }
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 900px) {
+      .mobile-side-hints {
+        display: flex;
+      }
+    }
+
     .game-shell {
+      position: relative;
+      z-index: 2;
       width: min(980px, 100%, calc((100dvh - 148px) * (720 / 440)));
       max-width: 100%;
       max-height: 100%;
@@ -235,6 +302,7 @@
       background: radial-gradient(circle at 50% 35%, rgba(44, 62, 86, 0.78), rgba(14, 19, 28, 0.94));
       backdrop-filter: blur(4px);
       overflow-y: auto;
+      touch-action: auto;
     }
 
     .start-screen.hidden {
@@ -393,6 +461,7 @@
       background: rgba(12, 18, 28, 0.72);
       backdrop-filter: blur(3px);
       overflow-y: auto;
+      touch-action: auto;
     }
 
     .status-banner.visible {
@@ -549,23 +618,27 @@
         border-radius: 12px;
       }
 
-      .banner-kicker,
-      .banner-sub {
-        display: none;
+      .banner-kicker {
+        font-size: 8.5px;
+        letter-spacing: 0.5px;
       }
 
       .banner-heading {
         font-size: 13px;
       }
 
+      .banner-sub {
+        font-size: 10px;
+      }
+
       .stat-pill {
-        min-width: 112px;
-        padding: 7px 12px;
+        min-width: 104px;
+        padding: 7px 10px;
         border-radius: 14px;
       }
 
       .stat-label {
-        font-size: 9.5px;
+        font-size: 9px;
       }
 
       .stat-value {
@@ -598,18 +671,22 @@
         border-radius: 11px;
       }
 
-      .banner-kicker,
-      .banner-sub {
-        display: none;
+      .banner-kicker {
+        font-size: 8.5px;
+        letter-spacing: 0.5px;
       }
 
       .banner-heading {
-        font-size: 13.5px;
+        font-size: 13px;
+      }
+
+      .banner-sub {
+        font-size: 10px;
       }
 
       .stat-pill {
-        min-width: 116px;
-        padding: 5px 14px;
+        min-width: 112px;
+        padding: 5px 12px;
         border-radius: 12px;
       }
 
@@ -678,6 +755,20 @@
   </style>
 </head>
 <body>
+  <!-- Side Touch Sliding Indicators for Mobile -->
+  <div class="mobile-side-hints" aria-hidden="true">
+    <div class="side-touch-cue">
+      <span class="arrow">▲</span>
+      <span class="track"></span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="side-touch-cue">
+      <span class="arrow">▲</span>
+      <span class="track"></span>
+      <span class="arrow">▼</span>
+    </div>
+  </div>
+
   <!-- 3-Part Start Modal Window -->
   <section id="start-screen" class="start-screen" aria-label="Start Game Window">
     <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -813,7 +904,7 @@
         imgAlt: "Controles de juego",
         useBlockAnim: true,
         title: "Controles de juego",
-        text: "Hippocampus te lanzará perlas radioactivas al inicio de cada saque ¡Prepárate para devolverlas con tu paddle blindado!\nUsa las flechas ↑ y ↓ (o W / S), o mueve el ratón o el dedo sobre el tablero para interceptar cada perla."
+        text: "Hippocampus te lanzará perlas radioactivas al inicio de cada saque ¡Prepárate para devolverlas con tu paddle blindado!\nUsa las flechas ↑ y ↓ (o W / S), o desliza el dedo sobre los lados o el tablero para interceptar cada perla."
       },
       {
         img: "icons/phoenix.png",
@@ -2138,6 +2229,10 @@
 
     let activeTouchId = null;
 
+    function isModalOverlayOpen() {
+      return !startScreenEl.classList.contains("hidden") || statusBannerEl.classList.contains("visible");
+    }
+
     function movePaddleFromClientY(clientY) {
       if (!gameRunning || matchOver) return;
       const rect = pongCanvas.getBoundingClientRect();
@@ -2161,14 +2256,16 @@
       return touchList.length > 0 ? touchList[0] : null;
     }
 
-    pongCanvas.addEventListener("mousemove", (e) => {
+    window.addEventListener("mousemove", (e) => {
       if (e.pointerType && e.pointerType !== "mouse") return;
+      if (isModalOverlayOpen()) return;
       movePaddleFromClientY(e.clientY);
     });
 
-    pongCanvas.addEventListener(
+    window.addEventListener(
       "touchstart",
       (e) => {
+        if (isModalOverlayOpen()) return;
         if (e.touches.length > 0) {
           e.preventDefault();
           const touch = activeTouchId !== null ? findTrackedTouch(e.touches) : e.changedTouches[0] || e.touches[0];
@@ -2181,9 +2278,10 @@
       { passive: false }
     );
 
-    pongCanvas.addEventListener(
+    window.addEventListener(
       "touchmove",
       (e) => {
+        if (isModalOverlayOpen()) return;
         if (e.touches.length > 0) {
           e.preventDefault();
           const touch = findTrackedTouch(e.touches);
@@ -2203,8 +2301,8 @@
       }
     }
 
-    pongCanvas.addEventListener("touchend", clearTrackedTouch, { passive: true });
-    pongCanvas.addEventListener("touchcancel", clearTrackedTouch, { passive: true });
+    window.addEventListener("touchend", clearTrackedTouch, { passive: true });
+    window.addEventListener("touchcancel", clearTrackedTouch, { passive: true });
 
     prevSlideBtn.addEventListener("click", () => {
       renderStartSlide(currentSlideIndex - 1);
