@@ -1423,10 +1423,8 @@
 
         if (activeMobileLandscape) {
           tryLockLandscapeOrientation();
-          modeSubLabel.textContent = "Memoria en equipo · Encuentra los 10 pares";
-        } else {
-          modeSubLabel.textContent = "Memoria en equipo · Encuentra los 10 pares";
         }
+        modeSubLabel.textContent = "Memoria en equipo · Encuentra los 10 pares";
       }
 
       function resetCardSet(cardElements) {
@@ -1758,7 +1756,7 @@
         return false;
       }
 
-      // VICTORY
+      // VICTORY — shows the win modal; playerWins() is only triggered when the user clicks "Continuar leyendo"
       function finishGame() {
         if (matchedPairs !== CARD_TYPES.length) return;
 
@@ -1767,11 +1765,6 @@
 
         setStatus("player", "¡Lo logramos, Sr. Magnus!");
         setCharacterComment("¡Encontramos todos los pares!");
-
-        if (!victorySent) {
-          victorySent = true;
-          window.parent.postMessage("GAME_WON", "*");
-        }
 
         setTimeout(() => {
           winOverlay.hidden = false;
@@ -1941,6 +1934,8 @@
 
       // CONTINUE READING & PLAY AGAIN
       document.getElementById("continueReadingButton").addEventListener("click", () => {
+        if (matchedPairs !== CARD_TYPES.length || victorySent) return;
+        victorySent = true;
         playerWins();
       });
 
