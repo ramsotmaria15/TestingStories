@@ -1,0 +1,74 @@
+{
+    "image": "sprites/hippocampus-service.png",
+    "aspectRatio": 3.8,
+    "defaultAnchor": {
+      "x": 0.5,
+      "y": 0.85
+    },
+    "frames": [
+      {
+        "index": 0,
+        "name": "hold_low_left",
+        "durationMs": 140,
+        "rect": { "x": 0.02, "y": 0.305, "w": 0.095, "h": 0.46 },
+        "approxPx": { "x": 2, "y": 305, "w": 95, "h": 460 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 1,
+        "name": "step_forward",
+        "durationMs": 140,
+        "rect": { "x": 0.130, "y": 0.305, "w": 0.115, "h": 0.46 },
+        "approxPx": { "x": 130, "y": 305, "w": 115, "h": 460 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 2,
+        "name": "toss_up",
+        "durationMs": 140,
+        "rect": { "x": 0.245, "y": 0.205, "w": 0.115, "h": 0.56 },
+        "approxPx": { "x": 245, "y": 205, "w": 115, "h": 560 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 3,
+        "name": "arch_peak",
+        "durationMs": 140,
+        "rect": { "x": 0.380, "y": 0.160, "w": 0.112, "h": 0.61 },
+        "approxPx": { "x": 380, "y": 160, "w": 112, "h": 610 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 4,
+        "name": "swing_windup",
+        "durationMs": 120,
+        "rect": { "x": 0.500, "y": 0.18, "w": 0.145, "h": 0.585 },
+        "approxPx": { "x": 500, "y": 180, "w": 145, "h": 585 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 5,
+        "name": "serve_strike",
+        "durationMs": 120,
+        "rect": { "x": 0.625, "y": 0.160, "w": 0.125, "h": 0.61 },
+        "approxPx": { "x": 625, "y": 160, "w": 125, "h": 610 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 6,
+        "name": "follow_through",
+        "durationMs": 140,
+        "rect": { "x": 0.735, "y": 0.183, "w": 0.155, "h": 0.60 },
+        "approxPx": { "x": 735, "y": 183, "w": 155, "h": 600 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      },
+      {
+        "index": 7,
+        "name": "recover",
+        "durationMs": 140,
+        "rect": { "x": 0.896, "y": 0.305, "w": 0.085, "h": 0.46 },
+        "approxPx": { "x": 896, "y": 305, "w": 85, "h": 460 },
+        "anchor": { "x": 0.48, "y": 0.92 }
+      }
+    ]
+  }
