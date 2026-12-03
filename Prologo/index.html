@@ -709,6 +709,13 @@
   </div>
 
   <script>
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
     function decodeBase64Utf8(base64Str) {
       const normalized = base64Str.trim().replace(/-/g, "+").replace(/_/g, "/");
       const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
@@ -1049,6 +1056,7 @@
       });
 
       startReadingBtn.addEventListener("click", () => {
+        playerWins();
         window.dispatchEvent(new CustomEvent("comenzar-lectura"));
       });
 
