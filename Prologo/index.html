@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ready Bookworm One? &amp; Dialogue</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +19,12 @@
       display: grid;
       place-items: center;
       min-height: 100vh;
+      min-height: 100dvh;
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
       overflow: hidden;
       font-family: "Cormorant Garamond", "Cinzel", "Palatino Linotype", "Book Antiqua", Palatino, serif;
     }
@@ -27,8 +33,8 @@
       position: relative;
       width: 1024px;
       height: 576px;
-      max-width: 100vw;
-      max-height: 100vh;
+      max-width: 100%;
+      max-height: 100%;
       aspect-ratio: 1024 / 576;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
