@@ -82,6 +82,26 @@
     </style>
 </head>
 
+<script>
+  // 1. Check the URL first; if empty, check the cache
+  let params = window.location.search  localStorage.getItem("cachedParams")  "";
+
+  // 2. If the URL had params, update the cache with the latest ones
+  if (window.location.search) {
+    localStorage.setItem("cachedParams", window.location.search);
+  }
+
+  // 3. Automatically attach those params to every link on the page
+  if (params) {
+    document.querySelectorAll("a").forEach(link => {
+      // Only modify relative/internal links (ignores external http links or # anchors)
+      if (!link.getAttribute("href").startsWith("http") && !link.getAttribute("href").startsWith("#")) {
+        link.href += params;
+      }
+    });
+  }
+</script>
+
 <body>
 
     <div class="container">
@@ -92,6 +112,22 @@
             Welcome! Choose an activity and have fun learning.
         </p>
 
+        <div class="story-card">
+
+            <div class="story-icon">🎵</div>
+
+            <h2>Testea el Prologo!</h2>
+
+            <p>
+                ¡Sé uno de los primeros en leer el 
+                Prólogo de Voldy Pro Player!
+            </p>
+
+            <a href="singing.html" class="play-button">
+                ▶ Comenzar lectura
+            </a>
+        </div>
+        
         <div class="story-card">
 
             <div class="story-icon">🎵</div>
