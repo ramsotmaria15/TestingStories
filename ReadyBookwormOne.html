@@ -34,6 +34,28 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 -->
+<script>
+  // 1. Grab params from the URL, or fall back to cache if the URL is empty
+  const params = window.location.search  localStorage.getItem("cachedParams")  "";
+
+  // 2. If the URL had params, save/update them in the cache
+  if (window.location.search) {
+    localStorage.setItem("cachedParams", window.location.search);
+  }
+
+  // 3. Pass those params into all internal links (including your link to Page 3)
+  if (params) {
+    document.querySelectorAll("a").forEach(link => {
+      const href = link.getAttribute("href");
+      if (href && !href.startsWith("http") && !href.startsWith("#")) {
+        // Safely append using '?' or '&' in case the link already has a query string
+        const separator = href.includes("?") ? "&" : "?";
+        link.href = href + separator + params.replace(/^\?/, "");
+      }
+    });
+  }
+</script>
+	
 <script id="script-libraries" type="text/javascript">
 if(document.head&&document.addEventListener&&document.querySelector&&Object.create&&Object.freeze&&JSON){document.documentElement.setAttribute("data-init", "loading");
 /*! @source http://purl.eligrey.com/github/classList.js/blob/1.2.20171210/classList.js */
