@@ -194,7 +194,7 @@
       color: var(--fail-red);
     }
 
-    /* Lower 4-way finger slide pad (matches Paseogame.html) */
+    /* Lower 4-way finger slide pad */
     .lower-slide-pad {
       display: none;
       width: 100%;
@@ -239,11 +239,13 @@
     }
 
     .pad-arrow {
+      --arrow-rot: 0deg;
       font-family: var(--font-arcade);
       font-size: 16px;
       line-height: 1;
       color: rgba(255, 246, 214, 0.58);
       pointer-events: none;
+      transform: rotate(var(--arrow-rot));
       transition: transform 90ms ease, color 110ms ease, text-shadow 110ms ease;
     }
 
@@ -253,6 +255,7 @@
     }
 
     .pad-arrow[data-pad-dir="left"] {
+      --arrow-rot: -90deg;
       grid-column: 1;
       grid-row: 2;
     }
@@ -268,11 +271,13 @@
     }
 
     .pad-arrow[data-pad-dir="right"] {
+      --arrow-rot: 90deg;
       grid-column: 3;
       grid-row: 2;
     }
 
     .pad-arrow[data-pad-dir="down"] {
+      --arrow-rot: 180deg;
       grid-column: 2;
       grid-row: 3;
     }
@@ -280,7 +285,7 @@
     .pad-arrow.is-lit {
       color: var(--accent-orange);
       text-shadow: 0 0 12px rgba(255, 157, 46, 0.9);
-      transform: scale(1.25);
+      transform: rotate(var(--arrow-rot)) scale(1.25);
     }
 
     /* Mobile vertical layout: slightly smaller board + spacious comfortable lower touch pad */
@@ -349,10 +354,10 @@
         <span class="pad-caption">Desliza el dedo</span>
         <div class="pad-compass" aria-hidden="true">
           <span class="pad-arrow" data-pad-dir="up">↑</span>
-          <span class="pad-arrow" data-pad-dir="left">←</span>
+          <span class="pad-arrow" data-pad-dir="left">↑</span>
           <span class="pad-center-ring"></span>
-          <span class="pad-arrow" data-pad-dir="right">→</span>
-          <span class="pad-arrow" data-pad-dir="down">↓</span>
+          <span class="pad-arrow" data-pad-dir="right">↑</span>
+          <span class="pad-arrow" data-pad-dir="down">↑</span>
         </div>
       </section>
     </div>
@@ -552,8 +557,10 @@
         return free[Math.floor(Math.random() * free.length)];
       }
 
-      function resetWorld() {
-        resetSwipeState();
+      function resetWorld({ preserveSwipe = false } = {}) {
+        if (!preserveSwipe) {
+          resetSwipeState();
+        }
         score = 0;
         scoreEl.textContent = "0";
         snake = createInitialSnake();
@@ -571,8 +578,8 @@
         stateOverlay.hidden = false;
       }
 
-      function startOrRestartGame() {
-        resetWorld();
+      function startOrRestartGame(options = {}) {
+        resetWorld(options);
         mode = "playing";
         stateOverlay.hidden = true;
         draw(performance.now());
@@ -838,7 +845,24 @@
         queueDirection(chosenDir);
       }
 
-      function beginPadOrBoardSwipe(e) {
+      function beginPadSwipe(e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (e.target && e.target.closest("button")) return;
+
+        e.preventDefault();
+        swipeState.active = true;
+        swipeState.pointerId = e.pointerId;
+        swipeState.anchorX = e.clientX;
+        swipeState.anchorY = e.clientY;
+        swipeState.lastDir = null;
+
+        // Start immediately on a single tap or slide on the mobile pad
+        if (mode !== "playing") {
+          startOrRestartGame({ preserveSwipe: true });
+        }
+      }
+
+      function beginBoardSwipe(e) {
         if (e.pointerType === "mouse" && e.button !== 0) return;
         if (mode !== "playing") return;
         if (e.target && e.target.closest("button")) return;
@@ -851,8 +875,8 @@
         swipeState.lastDir = null;
       }
 
-      lowerSlidePad.addEventListener("pointerdown", beginPadOrBoardSwipe, { passive: false });
-      boardFrame.addEventListener("pointerdown", beginPadOrBoardSwipe, { passive: false });
+      lowerSlidePad.addEventListener("pointerdown", beginPadSwipe, { passive: false });
+      boardFrame.addEventListener("pointerdown", beginBoardSwipe, { passive: false });
 
       window.addEventListener("pointermove", (e) => {
         if (!swipeState.active || e.pointerId !== swipeState.pointerId) return;
@@ -903,8 +927,8 @@
         setTimeout(syncMobileVerticalLayout, 80);
       });
 
-      startAgainBtn.addEventListener("click", startOrRestartGame);
-      overlayActionBtn.addEventListener("click", startOrRestartGame);
+      startAgainBtn.addEventListener("click", () => startOrRestartGame());
+      overlayActionBtn.addEventListener("click", () => startOrRestartGame());
 
       syncMobileVerticalLayout();
       resetWorld();
