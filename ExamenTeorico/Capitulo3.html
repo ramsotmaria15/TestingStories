@@ -704,6 +704,10 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
                         aria-label=&quot;Volumen del audio 1&quot; /&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
+
+            &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-skip&quot; title=&quot;Saltar audio&quot; aria-label=&quot;Saltar audio 1&quot;&gt;
+                &lt;span&gt;SKIP&lt;/span&gt;
+            &lt;/button&gt;
         &lt;/div&gt;
     &lt;/div&gt;
 
@@ -750,6 +754,10 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
                         aria-label=&quot;Volumen del audio 2&quot; /&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
+
+            &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-skip&quot; title=&quot;Saltar audio&quot; aria-label=&quot;Saltar audio 2&quot;&gt;
+                &lt;span&gt;SKIP&lt;/span&gt;
+            &lt;/button&gt;
         &lt;/div&gt;
     &lt;/div&gt;
 
@@ -796,6 +804,10 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
                         aria-label=&quot;Volumen del audio 3&quot; /&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
+
+            &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-skip&quot; title=&quot;Saltar audio&quot; aria-label=&quot;Saltar audio 3&quot;&gt;
+                &lt;span&gt;SKIP&lt;/span&gt;
+            &lt;/button&gt;
         &lt;/div&gt;
     &lt;/div&gt;
 
@@ -842,6 +854,10 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
                         aria-label=&quot;Volumen del audio 4&quot; /&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
+
+            &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-skip&quot; title=&quot;Saltar audio&quot; aria-label=&quot;Saltar audio 4&quot;&gt;
+                &lt;span&gt;SKIP&lt;/span&gt;
+            &lt;/button&gt;
         &lt;/div&gt;
     &lt;/div&gt;
 
@@ -851,6 +867,7 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
             class=&quot;snake-game-frame&quot;
             src=&quot;Snakegame.html&quot;
             title=&quot;Snake Game&quot;
+            scrolling=&quot;no&quot;
             loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
     &lt;/div&gt;
 
@@ -897,6 +914,10 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
                         aria-label=&quot;Volumen del audio 5&quot; /&gt;
                 &lt;/div&gt;
             &lt;/div&gt;
+
+            &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-skip&quot; title=&quot;Saltar audio&quot; aria-label=&quot;Saltar audio 5&quot;&gt;
+                &lt;span&gt;SKIP&lt;/span&gt;
+            &lt;/button&gt;
         &lt;/div&gt;
     &lt;/div&gt;
 
@@ -935,7 +956,7 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
 }
 
 #text-5-top {
-    margin-top: 0;
+    margin-top: 8px;
 }
 
 .lesson-text-block p {
@@ -954,28 +975,31 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
 .snake-section {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 0;
-    margin: 0;
+    margin: 8px 0 4px;
     width: 100%;
     box-sizing: border-box;
 }
 
 .snake-game-frame {
     display: block;
-    width: min(480px, 95vw);
-    height: 515px;
-    min-height: 515px;
+    width: min(480px, 100%);
+    height: 600px;
+    min-height: 600px;
     margin: 0;
     border: 0;
     background: transparent;
     overflow: hidden;
+    touch-action: manipulation;
     box-sizing: border-box;
 }
 
 @media (min-width: 768px) and (min-height: 620px) {
     .snake-game-frame {
-        height: 565px;
-        min-height: 565px;
+        width: min(480px, 100%);
+        height: 620px;
+        min-height: 620px;
     }
 }
 
@@ -1026,6 +1050,24 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
     flex: 0 0 auto;
     position: relative;
     z-index: 15;
+}
+
+#passages .audio-lesson-flow .arcade-vc-btn.vc-skip,
+.passage .audio-lesson-flow .arcade-vc-btn.vc-skip,
+.audio-lesson-flow .arcade-vc-btn.vc-skip {
+    width: auto;
+    min-width: 62px;
+    padding: 3px 8px 3px !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    letter-spacing: 0.5px;
+    text-align: center;
+}
+
+.audio-lesson-flow .arcade-vc-btn.vc-skip span {
+    display: inline-block;
+    transform: translateY(0.5px);
+    pointer-events: none;
 }
 
 .audio-lesson-flow .arcade-vc-btn:hover {
@@ -1192,7 +1234,7 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
     .audio-lesson-flow .arcade-audio-controls {
         width: 100%;
         padding: 4px 6px;
-        gap: 5px;
+        gap: 4px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-btn,
@@ -1201,6 +1243,15 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
         width: 34px;
         min-width: 34px;
         height: 30px;
+    }
+
+    #passages .audio-lesson-flow .arcade-vc-btn.vc-skip,
+    .passage .audio-lesson-flow .arcade-vc-btn.vc-skip,
+    .audio-lesson-flow .arcade-vc-btn.vc-skip {
+        min-width: 54px;
+        padding: 3px 6px 3px !important;
+        font-size: 8px !important;
+        letter-spacing: 0.3px;
     }
 
     .audio-lesson-flow .arcade-vc-icon {
@@ -1214,8 +1265,15 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
 
     .snake-game-frame {
         width: 100%;
-        height: 515px;
-        min-height: 515px;
+        height: 600px;
+        min-height: 600px;
+    }
+}
+
+@media (max-width: 400px) {
+    .snake-game-frame {
+        height: 580px;
+        min-height: 580px;
     }
 }
 
@@ -1263,10 +1321,21 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
         const volumeIcon = blockEl.querySelector(&quot;.vc-volume-icon&quot;);
         const volumePopup = blockEl.querySelector(&quot;.vc-volume-popup&quot;);
         const volumeBar = blockEl.querySelector(&quot;.vc-volume&quot;);
+        const skipBtn = blockEl.querySelector(&quot;.vc-skip&quot;);
 
         if (!audio) return null;
 
         applyQueryParam(audio);
+
+        let completedTriggered = false;
+
+        function triggerCompletionOnce() {
+            if (completedTriggered) return;
+            completedTriggered = true;
+            if (typeof onEndedCallback === &quot;function&quot;) {
+                onEndedCallback();
+            }
+        }
 
         function setPlayIcon(state) {
             if (!playIcon) return;
@@ -1313,6 +1382,25 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
             if (volumeBtn) volumeBtn.setAttribute(&quot;aria-expanded&quot;, String(!nextHidden));
         }
 
+        function skipAudio() {
+            closeVolumePopup();
+            audio.pause();
+            const dur = Number.isFinite(audio.duration) &amp;&amp; audio.duration &gt; 0 ? audio.duration : 0;
+            if (dur &gt; 0) {
+                try {
+                    audio.currentTime = dur;
+                } catch (_) {}
+            }
+            if (seekBar) {
+                seekBar.value = 100;
+            }
+            if (timeLabel) {
+                timeLabel.textContent = formatTime(dur) + &quot; / &quot; + formatTime(dur);
+            }
+            setPlayIcon(&quot;replay&quot;);
+            triggerCompletionOnce();
+        }
+
         if (playBtn) {
             playBtn.addEventListener(&quot;click&quot;, function (e) {
                 e.preventDefault();
@@ -1327,6 +1415,14 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
                 e.preventDefault();
                 e.stopPropagation();
                 toggleVolumePopup();
+            });
+        }
+
+        if (skipBtn) {
+            skipBtn.addEventListener(&quot;click&quot;, function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                skipAudio();
             });
         }
 
@@ -1378,9 +1474,7 @@ La noche antes del examen, Voldy le pidió a Ada un video resumen del sistema de
 
         audio.addEventListener(&quot;ended&quot;, function () {
             setPlayIcon(&quot;replay&quot;);
-            if (typeof onEndedCallback === &quot;function&quot;) {
-                onEndedCallback();
-            }
+            triggerCompletionOnce();
         });
 
         return audio;
