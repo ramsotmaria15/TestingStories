@@ -49,6 +49,7 @@
       -webkit-user-select: none;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     body {
@@ -68,7 +69,7 @@
       box-shadow: 0 0 20px var(--card-glow);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     /* Compact score + action banner */
@@ -139,12 +140,12 @@
       box-shadow: 0 1px 0 var(--accent-shadow);
     }
 
-    /* Playfield + touch-responsive slide pad */
+    /* Playfield + directional pad */
     .play-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
     }
 
@@ -194,135 +195,140 @@
       color: var(--fail-red);
     }
 
-    /* Lower 4-way finger slide pad */
-    .lower-slide-pad {
-      display: none;
-      width: 100%;
-      flex: 1 1 auto;
-      min-height: 136px;
-      background: linear-gradient(180deg, rgba(17, 17, 17, 0.92) 0%, rgba(9, 9, 9, 0.98) 100%);
-      border: 2px solid rgba(255, 226, 138, 0.45);
-      border-radius: 14px;
-      box-shadow: inset 0 0 22px rgba(255, 157, 46, 0.08);
-      touch-action: none;
-      position: relative;
-      overflow: hidden;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 10px 14px;
-      user-select: none;
-    }
-
-    .pad-caption {
-      font-family: var(--font-arcade);
-      font-size: 8px;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .pad-compass {
-      position: relative;
-      width: 176px;
-      height: 104px;
+    /* Desktop directional pad (original style & sizing) */
+    .mobile-pad {
       display: grid;
-      grid-template-columns: 1fr 56px 1fr;
-      grid-template-rows: 32px 36px 32px;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 36px);
+      gap: 4px;
       align-items: center;
       justify-items: center;
-      gap: 2px;
-      pointer-events: none;
+      padding: 2px 0;
+      touch-action: manipulation;
     }
 
-    .pad-arrow {
-      --arrow-rot: 0deg;
-      font-family: var(--font-arcade);
-      font-size: 16px;
+    .pad-btn {
+      width: 44px;
+      height: 36px;
+      padding: 0;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, var(--accent-orange) 0%, var(--accent-rust) 58%, var(--accent-deep) 100%);
+      color: var(--ink-cream);
+      font-size: 13px;
       line-height: 1;
-      color: rgba(255, 246, 214, 0.58);
-      pointer-events: none;
-      transform: rotate(var(--arrow-rot));
-      transition: transform 90ms ease, color 110ms ease, text-shadow 110ms ease;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow: 0 3px 0 var(--accent-shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
     }
 
-    .pad-arrow[data-pad-dir="up"] {
+    .pad-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .pad-btn:active,
+    .pad-btn.is-pressed {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--accent-shadow);
+      filter: brightness(1.15);
+    }
+
+    .pad-btn[data-dir="up"] {
       grid-column: 2;
       grid-row: 1;
     }
 
-    .pad-arrow[data-pad-dir="left"] {
-      --arrow-rot: -90deg;
+    .pad-btn[data-dir="left"] {
       grid-column: 1;
       grid-row: 2;
     }
 
-    .pad-center-ring {
+    .pad-btn[data-dir="down"] {
       grid-column: 2;
       grid-row: 2;
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1.5px dashed rgba(255, 226, 138, 0.35);
-      background: rgba(255, 157, 46, 0.06);
     }
 
-    .pad-arrow[data-pad-dir="right"] {
-      --arrow-rot: 90deg;
+    .pad-btn[data-dir="right"] {
       grid-column: 3;
       grid-row: 2;
     }
 
-    .pad-arrow[data-pad-dir="down"] {
-      --arrow-rot: 180deg;
-      grid-column: 2;
-      grid-row: 3;
+    /* Rotate the default up arrow (↑) so left, down, and right share identical proportions */
+    .arrow-glyph {
+      display: inline-block;
+      line-height: 1;
+      pointer-events: none;
     }
 
-    .pad-arrow.is-lit {
-      color: var(--accent-orange);
-      text-shadow: 0 0 12px rgba(255, 157, 46, 0.9);
-      transform: rotate(var(--arrow-rot)) scale(1.25);
+    .arrow-glyph.rot-left {
+      transform: rotate(-90deg);
     }
 
-    /* Mobile vertical layout: slightly smaller board + spacious comfortable lower touch pad */
-    body.mobile-vertical-mode {
-      height: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      padding:
-        max(6px, env(safe-area-inset-top))
-        max(8px, env(safe-area-inset-right))
-        max(8px, env(safe-area-inset-bottom))
-        max(8px, env(safe-area-inset-left));
+    .arrow-glyph.rot-down {
+      transform: rotate(180deg);
     }
 
-    body.mobile-vertical-mode .snake-widget {
-      height: 100%;
-      justify-content: space-between;
+    .arrow-glyph.rot-right {
+      transform: rotate(90deg);
     }
 
-    body.mobile-vertical-mode .play-area {
-      flex: 1 1 auto;
-      min-height: 0;
-      justify-content: space-between;
+    /* Mobile / touch device layout: same button design, big & generously spaced for thumbs */
+    body.is-touch-device .snake-widget {
+      padding: 10px;
+      gap: 10px;
     }
 
-    body.mobile-vertical-mode .board-frame {
-      width: min(100%, calc((100dvh - 54px - max(14px, env(safe-area-inset-top) + env(safe-area-inset-bottom))) * 0.56));
-      flex-shrink: 0;
+    body.is-touch-device .board-frame {
+      width: min(100%, 310px);
     }
 
-    body.mobile-vertical-mode .lower-slide-pad {
-      display: flex;
+    body.is-touch-device .play-area {
+      gap: 12px;
+    }
+
+    body.is-touch-device .mobile-pad {
+      width: 100%;
+      max-width: 312px;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 62px);
+      gap: 12px;
+      padding: 4px 2px 6px;
+    }
+
+    body.is-touch-device .pad-btn {
+      width: 100%;
+      height: 62px;
+      border-radius: 9px;
+      font-size: 20px;
+      box-shadow: 0 4px 0 var(--accent-shadow);
+    }
+
+    body.is-touch-device .pad-btn:active,
+    body.is-touch-device .pad-btn.is-pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--accent-shadow);
+      filter: brightness(1.18);
     }
 
     @media (min-width: 768px) and (min-height: 620px) {
-      .board-frame {
+      body:not(.is-touch-device) .board-frame {
         width: min(100%, 410px);
+      }
+
+      body:not(.is-touch-device) .mobile-pad {
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(2, 38px);
+        gap: 5px;
+      }
+
+      body:not(.is-touch-device) .pad-btn {
+        width: 46px;
+        height: 38px;
+        font-size: 14px;
       }
     }
   </style>
@@ -350,16 +356,20 @@
         </div>
       </div>
 
-      <section class="lower-slide-pad" id="lowerSlidePad" aria-label="Pad inferior para deslizar el dedo">
-        <span class="pad-caption">Desliza el dedo</span>
-        <div class="pad-compass" aria-hidden="true">
-          <span class="pad-arrow" data-pad-dir="up">↑</span>
-          <span class="pad-arrow" data-pad-dir="left">↑</span>
-          <span class="pad-center-ring"></span>
-          <span class="pad-arrow" data-pad-dir="right">↑</span>
-          <span class="pad-arrow" data-pad-dir="down">↑</span>
-        </div>
-      </section>
+      <div class="mobile-pad" role="group" aria-label="Directional controls">
+        <button type="button" class="pad-btn" data-dir="up" aria-label="Move up">
+          <span class="arrow-glyph">↑</span>
+        </button>
+        <button type="button" class="pad-btn" data-dir="left" aria-label="Move left">
+          <span class="arrow-glyph rot-left">↑</span>
+        </button>
+        <button type="button" class="pad-btn" data-dir="down" aria-label="Move down">
+          <span class="arrow-glyph rot-down">↑</span>
+        </button>
+        <button type="button" class="pad-btn" data-dir="right" aria-label="Move right">
+          <span class="arrow-glyph rot-right">↑</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -367,8 +377,7 @@
     (() => {
       const GRID_SIZE = 18;
       const STEP_INTERVAL_MS = 135;
-      const SWIPE_INITIAL_THRESHOLD = 12;
-      const SWIPE_REPEAT_THRESHOLD = 15;
+      const SWIPE_THRESHOLD = 14;
       const FOOD_DRAW_SCALE = 1.9; // Oversized visual sprite extending into adjacent cells
       const GLOW_PULSE_PERIOD_MS = 1800;
       const CENTIPEDE_SPRITE_SCALE = 1.18;
@@ -376,14 +385,13 @@
       const canvas = document.getElementById("snakeCanvas");
       const ctx = canvas.getContext("2d");
       const boardFrame = document.getElementById("boardFrame");
-      const lowerSlidePad = document.getElementById("lowerSlidePad");
-      const padArrows = Array.from(document.querySelectorAll(".pad-arrow"));
 
       const scoreEl = document.getElementById("scoreValue");
       const startAgainBtn = document.getElementById("startAgainBtn");
       const stateOverlay = document.getElementById("stateOverlay");
       const overlayText = document.getElementById("overlayText");
       const overlayActionBtn = document.getElementById("overlayActionBtn");
+      const padButtons = Array.from(document.querySelectorAll(".pad-btn"));
 
       // Threshold for keying out near-black backgrounds on PNG sprites (RGB channels <= threshold)
       const BLACK_BG_THRESHOLD = 22;
@@ -477,55 +485,24 @@
       let circle = null; // Anchored to a single grid cell (x, y)
       let lastStepTime = 0;
       let rafId = null;
-      let padLitTimer = null;
 
-      const swipeState = {
-        active: false,
-        pointerId: null,
-        anchorX: 0,
-        anchorY: 0,
-        lastDir: null
-      };
+      let pointerId = null;
+      let startX = 0;
+      let startY = 0;
 
-      function detectMobileDevice() {
+      // Iframe-safe mobile/touch detection (does not rely on iframe window.innerHeight)
+      function detectTouchDevice() {
         const ua = navigator.userAgent || navigator.vendor || "";
         const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
         const isIPadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
         const hasCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        const smallViewport = Math.min(window.innerWidth, window.innerHeight) <= 820;
-        const hasTouch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
-        return Boolean(isMobileUA || isIPadOS || (hasCoarsePointer && smallViewport) || (hasTouch && smallViewport));
+        const screenWidth = (window.screen && window.screen.width) || window.innerWidth;
+        const hasTouch = (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) || ("ontouchstart" in window);
+        return Boolean(isMobileUA || isIPadOS || hasCoarsePointer || (hasTouch && screenWidth <= 900));
       }
 
-      function isVerticalViewport() {
-        return window.innerHeight >= window.innerWidth;
-      }
-
-      function syncMobileVerticalLayout() {
-        const useVerticalMobile = detectMobileDevice() && isVerticalViewport();
-        document.body.classList.toggle("mobile-vertical-mode", useVerticalMobile);
-      }
-
-      function lightPadArrow(dirName) {
-        if (padLitTimer) {
-          clearTimeout(padLitTimer);
-          padLitTimer = null;
-        }
-        padArrows.forEach((el) => {
-          el.classList.toggle("is-lit", Boolean(dirName) && el.dataset.padDir === dirName);
-        });
-        if (dirName) {
-          padLitTimer = setTimeout(() => {
-            padArrows.forEach((el) => el.classList.remove("is-lit"));
-          }, 190);
-        }
-      }
-
-      function resetSwipeState() {
-        swipeState.active = false;
-        swipeState.pointerId = null;
-        swipeState.lastDir = null;
-        lightPadArrow(null);
+      function syncDeviceLayout() {
+        document.body.classList.toggle("is-touch-device", detectTouchDevice());
       }
 
       function createInitialSnake() {
@@ -557,10 +534,7 @@
         return free[Math.floor(Math.random() * free.length)];
       }
 
-      function resetWorld({ preserveSwipe = false } = {}) {
-        if (!preserveSwipe) {
-          resetSwipeState();
-        }
+      function resetWorld() {
         score = 0;
         scoreEl.textContent = "0";
         snake = createInitialSnake();
@@ -578,23 +552,33 @@
         stateOverlay.hidden = false;
       }
 
-      function startOrRestartGame(options = {}) {
-        resetWorld(options);
+      function startOrRestartGame({ immediateStep = false } = {}) {
+        resetWorld();
         mode = "playing";
         stateOverlay.hidden = true;
-        draw(performance.now());
+        if (immediateStep) {
+          step();
+        }
+        lastStepTime = performance.now();
+        draw(lastStepTime);
       }
 
       function endGame() {
-        resetSwipeState();
         mode = "gameover";
         setOverlay("¡Perdiste!", "Jugar de nuevo", true);
         draw(performance.now());
       }
 
       function queueDirection(newDir) {
-        if (!DIRS[newDir] || mode !== "playing") return;
-        lightPadArrow(newDir);
+        if (!DIRS[newDir]) return;
+        // Pressing any directional button while idle or after game over starts immediately
+        if (mode !== "playing") {
+          if (OPPOSITE["right"] !== newDir) {
+            nextDir = newDir;
+          }
+          startOrRestartGame({ immediateStep: true });
+          return;
+        }
         if (OPPOSITE[dir] === newDir && snake.length > 1) return;
         nextDir = newDir;
       }
@@ -814,83 +798,37 @@
         rafId = requestAnimationFrame(loop);
       }
 
-      function consumeSwipeDirection(clientX, clientY) {
-        if (!swipeState.active) return;
-        if (mode !== "playing") {
-          resetSwipeState();
-          return;
-        }
+      padButtons.forEach((btn) => {
+        const dirName = btn.dataset.dir;
+        let lastTouchTimestamp = 0;
 
-        const dx = clientX - swipeState.anchorX;
-        const dy = clientY - swipeState.anchorY;
-        const absX = Math.abs(dx);
-        const absY = Math.abs(dy);
+        const pressButton = (e) => {
+          e.preventDefault();
+          btn.classList.add("is-pressed");
+          queueDirection(dirName);
+        };
 
-        const requiredThreshold = swipeState.lastDir
-          ? SWIPE_REPEAT_THRESHOLD
-          : SWIPE_INITIAL_THRESHOLD;
+        const releaseButton = () => {
+          btn.classList.remove("is-pressed");
+        };
 
-        if (Math.max(absX, absY) < requiredThreshold) {
-          return;
-        }
+        // Direct touchstart fires instantaneously inside embedded Twine iframes
+        btn.addEventListener("touchstart", (e) => {
+          lastTouchTimestamp = performance.now();
+          pressButton(e);
+        }, { passive: false });
 
-        const chosenDir = absY >= absX
-          ? (dy < 0 ? "up" : "down")
-          : (dx < 0 ? "left" : "right");
+        btn.addEventListener("touchend", releaseButton, { passive: true });
+        btn.addEventListener("touchcancel", releaseButton, { passive: true });
 
-        swipeState.anchorX = clientX;
-        swipeState.anchorY = clientY;
-        swipeState.lastDir = chosenDir;
-
-        queueDirection(chosenDir);
-      }
-
-      function beginPadSwipe(e) {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        if (e.target && e.target.closest("button")) return;
-
-        e.preventDefault();
-        swipeState.active = true;
-        swipeState.pointerId = e.pointerId;
-        swipeState.anchorX = e.clientX;
-        swipeState.anchorY = e.clientY;
-        swipeState.lastDir = null;
-
-        // Start immediately on a single tap or slide on the mobile pad
-        if (mode !== "playing") {
-          startOrRestartGame({ preserveSwipe: true });
-        }
-      }
-
-      function beginBoardSwipe(e) {
-        if (e.pointerType === "mouse" && e.button !== 0) return;
-        if (mode !== "playing") return;
-        if (e.target && e.target.closest("button")) return;
-
-        e.preventDefault();
-        swipeState.active = true;
-        swipeState.pointerId = e.pointerId;
-        swipeState.anchorX = e.clientX;
-        swipeState.anchorY = e.clientY;
-        swipeState.lastDir = null;
-      }
-
-      lowerSlidePad.addEventListener("pointerdown", beginPadSwipe, { passive: false });
-      boardFrame.addEventListener("pointerdown", beginBoardSwipe, { passive: false });
-
-      window.addEventListener("pointermove", (e) => {
-        if (!swipeState.active || e.pointerId !== swipeState.pointerId) return;
-        e.preventDefault();
-        consumeSwipeDirection(e.clientX, e.clientY);
-      }, { passive: false });
-
-      function endPointerSwipe(e) {
-        if (!swipeState.active || (e && e.pointerId !== swipeState.pointerId)) return;
-        resetSwipeState();
-      }
-
-      window.addEventListener("pointerup", endPointerSwipe);
-      window.addEventListener("pointercancel", endPointerSwipe);
+        btn.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "touch" || performance.now() - lastTouchTimestamp < 400) return;
+          pressButton(e);
+        });
+        btn.addEventListener("pointerup", releaseButton);
+        btn.addEventListener("pointercancel", releaseButton);
+        btn.addEventListener("pointerleave", releaseButton);
+      });
 
       window.addEventListener("keydown", (e) => {
         if (mode !== "playing") return;
@@ -922,15 +860,48 @@
         }
       });
 
-      window.addEventListener("resize", syncMobileVerticalLayout);
+      boardFrame.addEventListener("pointerdown", (e) => {
+        if (mode !== "playing") return;
+        pointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        try {
+          boardFrame.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      });
+
+      boardFrame.addEventListener("pointermove", (e) => {
+        if (mode !== "playing" || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+
+        if (Math.abs(dy) >= Math.abs(dx)) {
+          queueDirection(dy < 0 ? "up" : "down");
+        } else {
+          queueDirection(dx < 0 ? "left" : "right");
+        }
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+
+      function releaseSwipe(e) {
+        if (e && e.pointerId !== pointerId) return;
+        pointerId = null;
+      }
+
+      boardFrame.addEventListener("pointerup", releaseSwipe);
+      boardFrame.addEventListener("pointercancel", releaseSwipe);
+
+      window.addEventListener("resize", syncDeviceLayout);
       window.addEventListener("orientationchange", () => {
-        setTimeout(syncMobileVerticalLayout, 80);
+        setTimeout(syncDeviceLayout, 80);
       });
 
       startAgainBtn.addEventListener("click", () => startOrRestartGame());
       overlayActionBtn.addEventListener("click", () => startOrRestartGame());
 
-      syncMobileVerticalLayout();
+      syncDeviceLayout();
       resetWorld();
       setOverlay("¿Listo?", "Jugar", false);
       draw();
