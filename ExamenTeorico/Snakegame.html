@@ -222,7 +222,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     .pad-btn:hover {
@@ -416,7 +416,6 @@
           const a = data[i + 3];
           if (a === 0) continue;
 
-          // Remove solid or near-black background pixels while preserving warm red/orange/brown/gold pixels
           if (r <= threshold && g <= threshold && b <= threshold) {
             data[i + 3] = 0;
           } else {
@@ -482,7 +481,7 @@
       let prevSnake = [];
       let dir = "right";
       let nextDir = "right";
-      let circle = null; // Anchored to a single grid cell (x, y)
+      let circle = null;
       let lastStepTime = 0;
       let rafId = null;
 
@@ -490,7 +489,6 @@
       let startX = 0;
       let startY = 0;
 
-      // Iframe-safe mobile/touch detection (does not rely on iframe window.innerHeight)
       function detectTouchDevice() {
         const ua = navigator.userAgent || navigator.vendor || "";
         const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
@@ -552,15 +550,21 @@
         stateOverlay.hidden = false;
       }
 
-      function startOrRestartGame({ immediateStep = false } = {}) {
+      function startOrRestartGame({ initialDir = null, immediateStep = false } = {}) {
         resetWorld();
+        if (initialDir && DIRS[initialDir] && OPPOSITE["right"] !== initialDir) {
+          dir = initialDir;
+          nextDir = initialDir;
+          snake[0].dir = initialDir;
+        }
         mode = "playing";
         stateOverlay.hidden = true;
         if (immediateStep) {
           step();
         }
-        lastStepTime = performance.now();
-        draw(lastStepTime);
+        const now = performance.now();
+        lastStepTime = now;
+        draw(now);
       }
 
       function endGame() {
@@ -571,14 +575,15 @@
 
       function queueDirection(newDir) {
         if (!DIRS[newDir]) return;
-        // Pressing any directional button while idle or after game over starts immediately
+        try {
+          window.focus();
+        } catch (_) {}
+
         if (mode !== "playing") {
-          if (OPPOSITE["right"] !== newDir) {
-            nextDir = newDir;
-          }
-          startOrRestartGame({ immediateStep: true });
+          startOrRestartGame({ initialDir: newDir, immediateStep: true });
           return;
         }
+
         if (OPPOSITE[dir] === newDir && snake.length > 1) return;
         nextDir = newDir;
       }
@@ -596,7 +601,6 @@
           return;
         }
 
-        // Eaten strictly when the snake head reaches the exact center cell of the food
         const willEat = Boolean(circle && nx === circle.x && ny === circle.y);
         const bodyToCheck = willEat ? snake : snake.slice(0, -1);
         const hitSelf = bodyToCheck.some((seg) => seg.x === nx && seg.y === ny);
@@ -619,7 +623,6 @@
 
       function getSegmentAngle(idx, interpX, interpY) {
         const seg = snake[idx];
-        // For body and tail segments, aim toward the segment in front of them so turns bend naturally
         if (idx > 0) {
           const prev = snake[idx - 1];
           const prevPrev = prevSnake[idx - 1] || prev;
@@ -657,7 +660,6 @@
         ctx.fillStyle = "#090909";
         ctx.fillRect(0, 0, size, size);
 
-        // Subtle grid
         ctx.strokeStyle = "#171717";
         ctx.lineWidth = 1;
         for (let i = 1; i < GRID_SIZE; i++) {
@@ -673,7 +675,6 @@
           ctx.stroke();
         }
 
-        // Magic sphere target: centered on (circle.x, circle.y) with a pulsing light magenta glow
         if (circle) {
           const cx = (circle.x + 0.5) * cell;
           const cy = (circle.y + 0.5) * cell;
@@ -722,11 +723,9 @@
           ctx.restore();
         }
 
-        // Centipede segments: head.png at index 0, body.png for middle segments, tail.png at the end
         if (snake.length > 0) {
           const points = snake.map((seg, idx) => {
             const prev = prevSnake[idx] || seg;
-            // Avoid lerping across a newly grown tail segment's initial spawn jump
             const isNewlyGrown = idx >= prevSnake.length;
             const gx = isNewlyGrown ? seg.x : prev.x + (seg.x - prev.x) * stepProgress;
             const gy = isNewlyGrown ? seg.y : prev.y + (seg.y - prev.y) * stepProgress;
@@ -742,7 +741,6 @@
 
           if (allSpritesReady) {
             const spritePx = cell * CENTIPEDE_SPRITE_SCALE;
-            // Draw from tail to head so the head and front segments overlap cleanly on corners
             for (let idx = snake.length - 1; idx >= 0; idx--) {
               const pt = points[idx];
               const angle = getSegmentAngle(idx, pt.gx, pt.gy);
@@ -755,7 +753,6 @@
               drawCentipedeSprite(spriteState, pt.cx, pt.cy, angle, spritePx);
             }
           } else {
-            // Fallback line rendering while sprites are loading or if an asset is missing
             ctx.save();
             ctx.lineCap = "round";
             ctx.lineJoin = "round";
@@ -800,34 +797,64 @@
 
       padButtons.forEach((btn) => {
         const dirName = btn.dataset.dir;
-        let lastTouchTimestamp = 0;
+        let touchedRecently = false;
+        let touchResetTimer = null;
 
-        const pressButton = (e) => {
-          e.preventDefault();
+        const markTouched = () => {
+          touchedRecently = true;
+          clearTimeout(touchResetTimer);
+          touchResetTimer = setTimeout(() => {
+            touchedRecently = false;
+          }, 350);
+        };
+
+        // Dedicated mobile touchstart path so the first tap always fires immediately
+        btn.addEventListener("touchstart", (e) => {
+          markTouched();
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
           btn.classList.add("is-pressed");
           queueDirection(dirName);
-        };
-
-        const releaseButton = () => {
-          btn.classList.remove("is-pressed");
-        };
-
-        // Direct touchstart fires instantaneously inside embedded Twine iframes
-        btn.addEventListener("touchstart", (e) => {
-          lastTouchTimestamp = performance.now();
-          pressButton(e);
         }, { passive: false });
 
-        btn.addEventListener("touchend", releaseButton, { passive: true });
-        btn.addEventListener("touchcancel", releaseButton, { passive: true });
+        btn.addEventListener("touchend", (e) => {
+          if (e.cancelable) e.preventDefault();
+          e.stopPropagation();
+          btn.classList.remove("is-pressed");
+        }, { passive: false });
 
+        btn.addEventListener("touchcancel", () => {
+          btn.classList.remove("is-pressed");
+        }, { passive: true });
+
+        // Desktop / mouse / non-touch pointer & click handlers
         btn.addEventListener("pointerdown", (e) => {
-          if (e.pointerType === "touch" || performance.now() - lastTouchTimestamp < 400) return;
-          pressButton(e);
+          if (touchedRecently || e.pointerType === "touch") return;
+          btn.classList.add("is-pressed");
+          queueDirection(dirName);
         });
-        btn.addEventListener("pointerup", releaseButton);
-        btn.addEventListener("pointercancel", releaseButton);
-        btn.addEventListener("pointerleave", releaseButton);
+
+        btn.addEventListener("pointerup", (e) => {
+          if (e.pointerType === "touch") return;
+          btn.classList.remove("is-pressed");
+        });
+
+        btn.addEventListener("pointercancel", () => {
+          btn.classList.remove("is-pressed");
+        });
+
+        btn.addEventListener("pointerleave", () => {
+          btn.classList.remove("is-pressed");
+        });
+
+        btn.addEventListener("click", (e) => {
+          if (touchedRecently) {
+            e.preventDefault();
+            return;
+          }
+          e.preventDefault();
+          queueDirection(dirName);
+        });
       });
 
       window.addEventListener("keydown", (e) => {
