@@ -1070,20 +1070,26 @@
     }
 
     /* =========================================================================
-       MOBILE LANDSCAPE CONSOLE LAYOUT
-       - Narrower centered HUD + Arena column
-       - No bottom banner box
-       - Left flank: Xbox-style unified cross D-pad centered vertically
-       - Right flank: Separated Z / X / C / V cross + ESPACIO slightly below
+       MOBILE LANDSCAPE CONSOLE LAYOUT (SYMMETRIC & PROPORTIONATE)
+       - Equal outer gap from left border -> D-pad and right border -> Z/X/C/V
+       - Equal inner gap from D-pad -> game screen and game screen -> Z/X/C/V
+       - Game screen + HUD centered cleanly with zero overlap on X button
        ========================================================================= */
     @media (max-width: 960px), (hover: none) and (pointer: coarse) {
+      :root {
+        --flank-outer-gap: 14px;   /* border <-> controller */
+        --flank-inner-gap: 14px;   /* controller <-> game screen */
+        --ctrl-slot-width: 150px;  /* unified width for both flanks */
+        --side-gutter: calc(var(--flank-outer-gap) + var(--ctrl-slot-width) + var(--flank-inner-gap));
+      }
+
       .game-shell {
-        padding: 6px 8px max(6px, env(safe-area-inset-bottom));
+        padding: 6px 0 max(6px, env(safe-area-inset-bottom));
         gap: 6px;
       }
 
       .top-banner {
-        width: min(740px, calc(100% - 280px));
+        width: calc(100% - var(--side-gutter) * 2);
         align-self: center;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         min-height: auto;
@@ -1157,7 +1163,7 @@
       }
 
       .arena-wrap {
-        width: min(740px, calc(100% - 280px));
+        width: calc(100% - var(--side-gutter) * 2);
         align-self: center;
         flex: 1 1 0;
         min-height: 0;
@@ -1215,22 +1221,26 @@
         pointer-events: none;
       }
 
-      /* ===== LEFT FLANK: VERTICALLY CENTERED XBOX-STYLE CROSS D-PAD ===== */
+      /* ===== LEFT FLANK: SYMMETRIC SLOT WITH XBOX-STYLE CROSS D-PAD ===== */
       .banner-right {
-        position: fixed;
-        left: max(34px, calc(env(safe-area-inset-left) + 22px));
+        position: absolute;
+        left: var(--flank-outer-gap);
         top: 50%;
         transform: translateY(-50%);
+        width: var(--ctrl-slot-width);
         z-index: 6;
         padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         pointer-events: auto;
       }
 
       .arrow-cluster {
         position: relative;
         display: grid;
-        grid-template-columns: repeat(3, 40px);
-        grid-template-rows: repeat(3, 40px);
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(3, 46px);
         gap: 0;
         align-items: stretch;
         justify-items: stretch;
@@ -1256,8 +1266,8 @@
       }
 
       .dir-btn {
-        width: 40px;
-        height: 40px;
+        width: 46px;
+        height: 46px;
         padding: 0;
         box-shadow: none;
         border: 2px solid #574a2c;
@@ -1305,14 +1315,18 @@
         display: none;
       }
 
-      /* ===== RIGHT FLANK: VERTICALLY CENTERED Z/X/C/V CROSS + ESPACIO BELOW ===== */
+      /* ===== RIGHT FLANK: SYMMETRIC SLOT WITH Z/X/C/V CROSS + ESPACIO BELOW ===== */
       .banner-left {
-        position: fixed;
-        right: max(26px, calc(env(safe-area-inset-right) + 16px));
+        position: absolute;
+        right: var(--flank-outer-gap);
         top: 50%;
         transform: translateY(-50%);
+        width: var(--ctrl-slot-width);
         z-index: 6;
         padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         pointer-events: auto;
       }
 
@@ -1361,12 +1375,12 @@
 
       /* ESPACIO tucked slightly below the Z/X/C/V cross */
       .banner-center {
-        position: fixed;
-        right: max(26px, calc(env(safe-area-inset-right) + 16px));
-        top: calc(50% + 94px);
+        position: absolute;
+        right: var(--flank-outer-gap);
+        top: calc(50% + 92px);
+        width: var(--ctrl-slot-width);
         z-index: 6;
         pointer-events: auto;
-        width: 150px;
         display: flex;
         justify-content: center;
       }
