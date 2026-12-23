@@ -365,18 +365,18 @@
       left: 50%;
       transform: translate(-50%, -50%) scale(1);
       z-index: 4;
-      width: min(540px, calc(100% - 36px));
+      width: min(640px, calc(100% - 28px));
       background: linear-gradient(180deg, #161616 0%, var(--panel-surface) 100%);
       border: 2px solid var(--gold-border);
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 16px 20px;
       box-shadow:
         0 0 28px var(--card-glow),
         0 12px 30px rgba(0, 0, 0, 0.9);
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
-      gap: 14px;
+      gap: 18px;
       opacity: 1;
       transition: opacity 280ms ease, transform 280ms ease;
       cursor: pointer;
@@ -400,8 +400,8 @@
     }
 
     .evaluator-avatar-wrap {
-      width: 74px;
-      height: 74px;
+      width: 108px;
+      height: 108px;
       border-radius: 8px;
       background: #17140e;
       border: 2px solid var(--gold-border);
@@ -422,7 +422,7 @@
     .evaluator-center {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
     }
 
@@ -431,7 +431,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 7px;
+      font-size: 8px;
       color: var(--accent-orange);
     }
 
@@ -445,8 +445,8 @@
     }
 
     .evaluator-message {
-      font-size: clamp(9px, 1.25vh, 11px);
-      line-height: 1.5;
+      font-size: clamp(9.5px, 1.35vh, 11.5px);
+      line-height: 1.55;
       color: var(--ink-cream);
       text-shadow: var(--text-shadow-arcade);
     }
@@ -456,7 +456,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding-left: 12px;
+      padding-left: 14px;
       border-left: 1.5px solid var(--subtle-border);
       flex-shrink: 0;
     }
@@ -1166,9 +1166,9 @@
 
       .evaluator-banner {
         top: 50%;
-        width: calc(100% - 16px);
-        padding: 7px 9px;
-        gap: 8px;
+        width: calc(100% - 10px);
+        padding: 12px 12px;
+        gap: 10px;
         grid-template-columns: auto minmax(0, 1fr) auto;
       }
 
@@ -1185,13 +1185,13 @@
       }
 
       .evaluator-avatar-wrap {
-        width: 44px;
-        height: 44px;
+        width: 76px;
+        height: 76px;
       }
 
       .evaluator-message {
-        font-size: 7.5px;
-        line-height: 1.4;
+        font-size: 8.5px;
+        line-height: 1.45;
       }
 
       .demo-key-cap {
@@ -1218,7 +1218,7 @@
       /* ===== LEFT FLANK: VERTICALLY CENTERED XBOX-STYLE CROSS D-PAD ===== */
       .banner-right {
         position: fixed;
-        left: max(12px, env(safe-area-inset-left));
+        left: max(34px, calc(env(safe-area-inset-left) + 22px));
         top: 50%;
         transform: translateY(-50%);
         z-index: 6;
@@ -1308,7 +1308,7 @@
       /* ===== RIGHT FLANK: VERTICALLY CENTERED Z/X/C/V CROSS + ESPACIO BELOW ===== */
       .banner-left {
         position: fixed;
-        right: max(12px, env(safe-area-inset-right));
+        right: max(26px, calc(env(safe-area-inset-right) + 16px));
         top: 50%;
         transform: translateY(-50%);
         z-index: 6;
@@ -1318,24 +1318,24 @@
 
       .combat-cluster {
         display: grid;
-        grid-template-columns: repeat(3, 38px);
-        grid-template-rows: repeat(3, 38px);
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(3, 46px);
         gap: 6px;
         align-items: center;
         justify-items: center;
       }
 
       .key-btn {
-        width: 38px;
-        height: 38px;
+        width: 46px;
+        height: 46px;
         padding: 0;
         border-radius: 11px;
-        font-size: 9px;
+        font-size: 11px;
         touch-action: none;
       }
 
       .key-btn small {
-        font-size: 4px;
+        font-size: 5px;
       }
 
       /* Separated cross (+) arrangement for Z / X / C / V */
@@ -1362,22 +1362,26 @@
       /* ESPACIO tucked slightly below the Z/X/C/V cross */
       .banner-center {
         position: fixed;
-        right: max(12px, env(safe-area-inset-right));
-        top: calc(50% + 86px);
+        right: max(26px, calc(env(safe-area-inset-right) + 16px));
+        top: calc(50% + 94px);
         z-index: 6;
         pointer-events: auto;
-        width: 126px;
+        width: 150px;
         display: flex;
         justify-content: center;
       }
 
       .space-btn {
-        min-width: 108px;
-        min-height: 34px;
-        padding: 4px 10px;
+        min-width: 128px;
+        min-height: 40px;
+        padding: 6px 12px;
         border-radius: 999px;
-        font-size: 7.5px;
+        font-size: 9px;
         touch-action: none;
+      }
+
+      .space-btn small {
+        font-size: 6px;
       }
 
       /* ===== MOBILE SHOOT MODE: TWO-THUMB HORIZONTAL SPLIT ===== */
