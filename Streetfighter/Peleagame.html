@@ -518,7 +518,7 @@
       box-shadow: 0 1px 0 var(--accent-shadow);
     }
 
-    /* LOWER CONTROL BANNER */
+    /* LOWER CONTROL BANNER (DESKTOP) */
     .bottom-banner {
       position: relative;
       z-index: 3;
@@ -575,12 +575,16 @@
       gap: 6px;
     }
 
-    /* KEYBOARD INVERTED-T ARROW CLUSTER */
+    /* KEYBOARD INVERTED-T ARROW CLUSTER (DESKTOP) */
     .arrow-cluster {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 5px;
+    }
+
+    .dpad-hub {
+      display: none;
     }
 
     .arrow-row-top {
@@ -1065,8 +1069,14 @@
       vertical-align: middle;
     }
 
+    /* =========================================================================
+       MOBILE LANDSCAPE CONSOLE LAYOUT
+       - Narrower centered HUD + Arena column
+       - No bottom banner box
+       - Left flank: Xbox-style unified cross D-pad centered vertically
+       - Right flank: Separated Z / X / C / V cross + ESPACIO slightly below
+       ========================================================================= */
     @media (max-width: 960px), (hover: none) and (pointer: coarse) {
-      /* Console-style centered screen with side controller flanks and no bottom banner */
       .game-shell {
         padding: 6px 8px max(6px, env(safe-area-inset-bottom));
         gap: 6px;
@@ -1190,89 +1200,42 @@
         font-size: 8px;
       }
 
-      /* Remove the lower banner container on mobile so controls float on the sides */
+      /* Remove bottom banner box on mobile */
       .bottom-banner {
         position: static;
-        width: 100%;
+        width: 0;
+        height: 0;
         min-height: 0;
         padding: 0;
-        margin-top: calc(-1 * clamp(120px, 28vh, 176px));
+        margin: 0;
         background: transparent;
         border: none;
         border-radius: 0;
         box-shadow: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
         pointer-events: none;
-        z-index: 4;
       }
 
-      .banner-left,
-      .banner-center,
+      /* ===== LEFT FLANK: VERTICALLY CENTERED XBOX-STYLE CROSS D-PAD ===== */
       .banner-right {
+        position: fixed;
+        left: max(12px, env(safe-area-inset-left));
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 6;
+        padding: 0;
         pointer-events: auto;
       }
 
-      /* Center-left: Cross (+) directional pad */
-      .banner-right {
-        order: 1;
-        justify-content: flex-start;
-        padding-left: 2px;
-      }
-
-      /* Center-right: Z X C V + ESPACIO console cluster */
-      .banner-left {
-        order: 3;
-        justify-content: flex-end;
-        padding-right: 2px;
-      }
-
-      .banner-center {
-        order: 2;
-        position: fixed;
-        right: max(12px, env(safe-area-inset-right));
-        bottom: max(8px, env(safe-area-inset-bottom));
-        z-index: 6;
-      }
-
-      .combat-cluster {
-        display: grid;
-        grid-template-columns: repeat(2, 46px);
-        gap: 6px;
-      }
-
-      .key-btn {
-        width: 46px;
-        height: 40px;
-        border-radius: 14px;
-        font-size: 10px;
-        touch-action: none;
-      }
-
-      .key-btn small {
-        font-size: 4.5px;
-      }
-
-      /* Pill-shaped ESPACIO button */
-      .space-btn {
-        min-width: 98px;
-        min-height: 36px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        font-size: 8px;
-        touch-action: none;
-      }
-
-      /* True Cross (+) D-pad: top = ↑, middle = ← [ ] →, bottom = ↓ */
       .arrow-cluster {
+        position: relative;
         display: grid;
-        grid-template-columns: repeat(3, 42px);
+        grid-template-columns: repeat(3, 40px);
         grid-template-rows: repeat(3, 40px);
-        gap: 4px;
-        align-items: center;
-        justify-items: center;
+        gap: 0;
+        align-items: stretch;
+        justify-items: stretch;
         touch-action: none;
+        filter: drop-shadow(0 5px 0 #090806);
       }
 
       .arrow-row-top,
@@ -1280,41 +1243,148 @@
         display: contents;
       }
 
+      /* Center hub connecting the 4 arms into a single Xbox-style cross */
+      .dpad-hub {
+        display: block;
+        grid-column: 2;
+        grid-row: 2;
+        background: linear-gradient(135deg, #24211b 0%, #171511 100%);
+        border: none;
+        z-index: 1;
+        pointer-events: none;
+        box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
+      }
+
       .dir-btn {
-        width: 42px;
+        width: 40px;
         height: 40px;
-        border-radius: 12px;
+        padding: 0;
+        box-shadow: none;
+        border: 2px solid #574a2c;
+        background: #191713;
         touch-action: none;
+        z-index: 2;
       }
 
       .dir-btn[data-control="ArrowUp"] {
         grid-column: 2;
         grid-row: 1;
+        border-radius: 10px 10px 0 0;
+        border-bottom: none;
       }
 
       .dir-btn[data-control="ArrowLeft"] {
         grid-column: 1;
         grid-row: 2;
+        border-radius: 10px 0 0 10px;
+        border-right: none;
       }
 
       .dir-btn[data-control="ArrowRight"] {
         grid-column: 3;
         grid-row: 2;
+        border-radius: 0 10px 10px 0;
+        border-left: none;
       }
 
       .dir-btn[data-control="ArrowDown"] {
         grid-column: 2;
         grid-row: 3;
+        border-radius: 0 0 10px 10px;
+        border-top: none;
+      }
+
+      .dir-btn.is-active,
+      .dir-btn:active {
+        transform: none;
+        border-color: var(--gold-border);
+        box-shadow: 0 0 12px rgba(255, 157, 46, 0.65);
       }
 
       .dir-btn small {
         display: none;
       }
 
+      /* ===== RIGHT FLANK: VERTICALLY CENTERED Z/X/C/V CROSS + ESPACIO BELOW ===== */
+      .banner-left {
+        position: fixed;
+        right: max(12px, env(safe-area-inset-right));
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 6;
+        padding: 0;
+        pointer-events: auto;
+      }
+
+      .combat-cluster {
+        display: grid;
+        grid-template-columns: repeat(3, 38px);
+        grid-template-rows: repeat(3, 38px);
+        gap: 6px;
+        align-items: center;
+        justify-items: center;
+      }
+
+      .key-btn {
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 11px;
+        font-size: 9px;
+        touch-action: none;
+      }
+
+      .key-btn small {
+        font-size: 4px;
+      }
+
+      /* Separated cross (+) arrangement for Z / X / C / V */
+      .key-btn[data-control="KeyZ"] {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .key-btn[data-control="KeyX"] {
+        grid-column: 1;
+        grid-row: 2;
+      }
+
+      .key-btn[data-control="KeyC"] {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
+      .key-btn[data-control="KeyV"] {
+        grid-column: 2;
+        grid-row: 3;
+      }
+
+      /* ESPACIO tucked slightly below the Z/X/C/V cross */
+      .banner-center {
+        position: fixed;
+        right: max(12px, env(safe-area-inset-right));
+        top: calc(50% + 86px);
+        z-index: 6;
+        pointer-events: auto;
+        width: 126px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .space-btn {
+        min-width: 108px;
+        min-height: 34px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 7.5px;
+        touch-action: none;
+      }
+
       /* ===== MOBILE SHOOT MODE: TWO-THUMB HORIZONTAL SPLIT ===== */
       .bottom-banner.is-shoot-mode {
         position: static;
         width: 100%;
+        height: auto;
         min-height: 0;
         margin-top: 0;
         padding: 4px 10px max(4px, env(safe-area-inset-bottom));
@@ -1324,6 +1394,7 @@
         background: transparent;
         border: none;
         box-shadow: none;
+        pointer-events: none;
       }
 
       .bottom-banner.is-shoot-mode .banner-left,
@@ -1332,10 +1403,16 @@
       }
 
       .bottom-banner.is-shoot-mode .banner-right {
-        order: 1;
+        position: static;
+        transform: none;
         width: 100%;
         padding-left: 0;
         justify-content: space-between;
+        pointer-events: auto;
+      }
+
+      .bottom-banner.is-shoot-mode .dpad-hub {
+        display: none;
       }
 
       .bottom-banner.is-shoot-mode .arrow-cluster {
@@ -1345,6 +1422,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 14px;
+        filter: none;
       }
 
       .bottom-banner.is-shoot-mode .dir-btn[data-control="ArrowLeft"],
@@ -1366,6 +1444,8 @@
         max-width: 210px;
         height: 54px;
         border-radius: 999px;
+        border: 2px solid #574a2c;
+        box-shadow: 0 3px 0 #090806;
         font-size: 14px;
         gap: 3px;
       }
@@ -1493,7 +1573,7 @@
       </aside>
     </section>
 
-    <!-- LOWER CONTROL BANNER -->
+    <!-- LOWER CONTROL BANNER (DESKTOP) / SIDE CONSOLE FLANKS (MOBILE) -->
     <footer class="bottom-banner" aria-label="Control guides">
 
       <div class="banner-left" aria-label="Dodge, guard, kick, and punch controls">
@@ -1515,6 +1595,7 @@
 
       <div class="banner-right" aria-label="Movement and reflex controls">
         <div class="arrow-cluster" role="group" aria-label="Directional arrow pad">
+          <div class="dpad-hub" aria-hidden="true"></div>
           <div class="arrow-row-top">
             <button type="button" class="key-btn dir-btn" data-control="ArrowUp" aria-label="Salto">
               <span class="arrow-glyph" aria-hidden="true">↑</span>
@@ -1544,18 +1625,8 @@
 
   <!-- INTRO SLIDES MODAL -->
   <div class="modal-overlay" id="introOverlay">
-    <section
-      class="modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="introTitle"
-    >
-      <img
-        id="introVisualImg"
-        src="icons/phoenix.png"
-        alt="Fénix"
-        class="modal-visual-img"
-      />
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <img id="introVisualImg" src="icons/phoenix.png" alt="Fénix" class="modal-visual-img" />
 
       <div id="introSpriteDemoStage" class="intro-demo-stage" hidden>
         <canvas id="introSpriteCanvas" width="152" height="128" aria-hidden="true"></canvas>
@@ -1603,37 +1674,12 @@
       <canvas id="introRobotArenaCanvas" width="360" height="132" aria-hidden="true" hidden></canvas>
 
       <h1 id="introTitle" class="modal-title">¡Hola, amigo!</h1>
-
       <p id="introContent" class="modal-text readable-text"></p>
 
       <div class="intro-controls">
-        <button
-          id="previousPage"
-          class="nav-btn"
-          type="button"
-          aria-label="Página anterior"
-          disabled
-        >
-          ←
-        </button>
-
-        <button
-          id="nextPage"
-          class="nav-btn"
-          type="button"
-          aria-label="Página siguiente"
-        >
-          →
-        </button>
-
-        <button
-          id="startButton"
-          class="cta-btn"
-          type="button"
-          hidden
-        >
-          ¡Comenzar!
-        </button>
+        <button id="previousPage" class="nav-btn" type="button" aria-label="Página anterior" disabled>←</button>
+        <button id="nextPage" class="nav-btn" type="button" aria-label="Página siguiente">→</button>
+        <button id="startButton" class="cta-btn" type="button" hidden>¡Comenzar!</button>
       </div>
 
       <span class="step-indicator" id="pageIndicator">1 / 6</span>
@@ -1642,79 +1688,35 @@
 
   <!-- FAIL MODAL -->
   <div class="modal-overlay" id="failOverlay" hidden>
-    <section
-      class="modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="failTitle"
-    >
-      <img
-        src="icons/phoenix.png"
-        alt="Fénix"
-        class="modal-visual-img"
-      />
-
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="failTitle">
+      <img src="icons/phoenix.png" alt="Fénix" class="modal-visual-img" />
       <div class="modal-header">
         <span class="modal-icon fail-icon" aria-hidden="true">✕</span>
         <h2 id="failTitle" class="modal-title fail-title">¡Fallaste!</h2>
       </div>
-
       <p id="failText" class="modal-text readable-text">
         No has alcanzado los puntos necesarios para continuar al siguiente reto.
       </p>
-
       <div class="result-stats fail-stats">
         <span><strong id="failStatValue">0 / 100</strong><span id="failStatLabel">Puntos de daño</span></span>
       </div>
-
-      <button
-        type="button"
-        class="cta-btn full-width"
-        id="retryFailButton"
-      >
-        Intentar de nuevo
-      </button>
+      <button type="button" class="cta-btn full-width" id="retryFailButton">Intentar de nuevo</button>
     </section>
   </div>
 
   <!-- WIN MODAL -->
   <div class="modal-overlay" id="winOverlay" hidden>
-    <section
-      class="modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="winTitle"
-    >
-      <img
-        src="icons/phoenix.png"
-        alt="Fénix"
-        class="modal-visual-img"
-      />
-
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <img src="icons/phoenix.png" alt="Fénix" class="modal-visual-img" />
       <div class="modal-header">
         <span class="modal-icon" aria-hidden="true">★</span>
         <h2 id="winTitle" class="modal-title">¡Logrado, amigo!</h2>
       </div>
-
       <p id="winText" class="modal-text readable-text">
         Gracias por ayudar a Voldy a enfrentarse al robot de evaluación, amigo. Ahora tenemos que esperar los resultados.
       </p>
-
-      <button
-        type="button"
-        class="cta-btn full-width"
-        id="continueReadingButton"
-      >
-        Continuar leyendo
-      </button>
-
-      <button
-        type="button"
-        class="cta-btn full-width"
-        id="playAgainButton"
-      >
-        Jugar de nuevo
-      </button>
+      <button type="button" class="cta-btn full-width" id="continueReadingButton">Continuar leyendo</button>
+      <button type="button" class="cta-btn full-width" id="playAgainButton">Jugar de nuevo</button>
     </section>
   </div>
 
@@ -1722,72 +1724,32 @@
   <div class="modal-overlay" id="helpOverlay" hidden>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
       <h2 id="helpTitle" class="modal-title">CONTROLES</h2>
-
       <table class="controls-table">
         <thead>
-          <tr>
-            <th>TECLA</th>
-            <th>ACCIÓN</th>
-            <th>MODO</th>
-          </tr>
+          <tr><th>TECLA</th><th>ACCIÓN</th><th>MODO</th></tr>
         </thead>
         <tbody>
+          <tr><td>Z</td><td>Esquivar<br>(rompe el combo)</td><td>Pelea</td></tr>
+          <tr><td>X<br>(Mantener)</td><td>Bloquear ataques<br>(rompe el combo)</td><td>Pelea</td></tr>
+          <tr><td>C (2×)</td><td>Patada alta<br>Patada circular</td><td>Pelea</td></tr>
+          <tr><td>V (2×)</td><td>Puño directo<br>Puño cruzado</td><td>Pelea</td></tr>
+          <tr><td>ESPACIO <br>(ENF 10s)</td><td>Usar energía mágica <br>+30 HP · 2× DAÑO<br>INMUNIDAD (3s)</td><td>Pelea</td></tr>
+          <tr><td>↑</td><td>Saltar para esquivar disparos</td><td>Disparo</td></tr>
+          <tr><td>↓</td><td>Agacharse para esquivar disparos</td><td>Disparo</td></tr>
           <tr>
-            <td>Z</td>
-            <td>Esquivar<br>(rompe el combo)</td>
-            <td>Pelea</td>
-          </tr>
-          <tr>
-            <td>X<br>(Mantener)</td>
-            <td>Bloquear ataques<br>(rompe el combo)</td>
-            <td>Pelea</td>
-          </tr>
-          <tr>
-            <td>C (2×)</td>
-            <td>Patada alta<br>Patada circular</td>
-            <td>Pelea</td>
-          </tr>
-          <tr>
-            <td>V (2×)</td>
-            <td>Puño directo<br>Puño cruzado</td>
-            <td>Pelea</td>
-          </tr>
-          <tr>
-            <td>ESPACIO <br>(ENF 10s)</td>
-            <td>Usar energía mágica <br>+30 HP · 2× DAÑO<br>INMUNIDAD (3s)</td>
-            <td>Pelea</td>
-          </tr>
-          <tr>
-            <td>↑</td>
-            <td>Saltar para esquivar disparos</td>
-            <td>Disparo</td>
-          </tr>
-          <tr>
-            <td>↓</td>
-            <td>Agacharse para esquivar disparos</td>
-            <td>Disparo</td>
-          </tr>
-          <tr>
-            <td>
-              <span class="arrow-glyph arrow-glyph--left" aria-hidden="true">↑</span> /
-              <span class="arrow-glyph arrow-glyph--right" aria-hidden="true">↑</span>
-            </td>
+            <td><span class="arrow-glyph arrow-glyph--left" aria-hidden="true">↑</span> / <span class="arrow-glyph arrow-glyph--right" aria-hidden="true">↑</span></td>
             <td>Correr hacia la izquierda/derecha<br>(rompe el combo)</td>
             <td>Ambos</td>
           </tr>
         </tbody>
       </table>
-
       <button type="button" class="cta-btn" id="closeHelpBtn">BACK TO ARENA</button>
     </section>
   </div>
 
   <script>
     function playerWins() {
-      window.parent.postMessage(
-        "GAME_WON",
-        "*"
-      );
+      window.parent.postMessage("GAME_WON", "*");
     }
 
     function decodeBase64Utf8(value) {
@@ -1806,9 +1768,6 @@
     }
 
     (() => {
-      // =========================================================================
-      // 0. INTRO SLIDES, FAIL/WIN WINDOWS, AUDIO & URL PARAMETER DECODING
-      // =========================================================================
       const rawU = new URLSearchParams(window.location.search).get("u");
       const decodedU = decodeBase64Utf8(rawU);
       const introGreetingName = decodedU || "amigo";
@@ -1857,9 +1816,7 @@
         sfx.preload = "auto";
         sfx.volume = volume;
         const promise = sfx.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => {});
-        }
+        if (promise && typeof promise.catch === "function") promise.catch(() => {});
       }
 
       function syncRunSound() {
@@ -1877,9 +1834,7 @@
             isRunLoopPlaying = true;
             const promise = runLoopAudio.play();
             if (promise && typeof promise.catch === "function") {
-              promise.catch(() => {
-                isRunLoopPlaying = false;
-              });
+              promise.catch(() => { isRunLoopPlaying = false; });
             }
           }
         } else if (isRunLoopPlaying || !runLoopAudio.paused) {
@@ -1913,9 +1868,7 @@
         audio.pause();
         audio.currentTime = 0;
         const promise = audio.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => {});
-        }
+        if (promise && typeof promise.catch === "function") promise.catch(() => {});
       }
 
       function maybeStartShootModeMusic() {
@@ -1931,9 +1884,7 @@
         sfx.loop = false;
         sfx.volume = 0.7;
         const promise = sfx.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => {});
-        }
+        if (promise && typeof promise.catch === "function") sfx.play().catch(() => {});
       }
 
       const failOverlay = document.getElementById("failOverlay");
@@ -1951,12 +1902,8 @@
       const playAgainButton = document.getElementById("playAgainButton");
       let victorySent = false;
 
-      if (winTitleEl) {
-        winTitleEl.textContent = `¡Prueba culminada!`;
-      }
-      if (winTextEl) {
-        winTextEl.textContent = `Gracias por ayudar a Voldy a enfrentarse al robot de evaluación, ${introGreetingName}. Ahora tenemos que esperar los resultados.`;
-      }
+      if (winTitleEl) winTitleEl.textContent = `¡Prueba culminada!`;
+      if (winTextEl) winTextEl.textContent = `Gracias por ayudar a Voldy a enfrentarse al robot de evaluación, ${introGreetingName}. Ahora tenemos que esperar los resultados.`;
 
       const instructionPages = [
         {
@@ -1968,7 +1915,7 @@
         {
           mode: "sprite-arrows",
           title: "¿Cómo moverte?",
-          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en el pad inferior para guiar a Voldy corriendo, saltando, o agachándose."
+          text: "Usa <strong>A S W D / ← ↓ ↑ →</strong> en tu computadora, o desliza el dedo en la cruz direccional para guiar a Voldy corriendo, saltando, o agachándose."
         },
         {
           mode: "sprite-attack",
@@ -1996,17 +1943,10 @@
       let introOpen = true;
       let introPage = 0;
 
-      // =========================================================================
-      // 1. VOLDY & TRAINING ROBOT SPRITESHEET METADATA
-      // =========================================================================
       const DEFAULT_VOLDY_SPEC = {
-        character: {
-          name: "Idle",
-          size: { width: 48, height: 48 },
-          directions: 8
-        },
+        character: { name: "Idle", size: { width: 48, height: 48 }, directions: 8 },
         spritesheet: {
-          path: "sprites/Voldy-idle.png",
+          path: "sprites/Voldy-Idle.png",
           cell_size: { width: 80, height: 80 },
           sheet_size: { width: 720, height: 2160 },
           columns: 9,
@@ -2044,11 +1984,7 @@
       };
 
       const DEFAULT_BOT_SPEC = {
-        character: {
-          name: "Idle",
-          size: { width: 48, height: 48 },
-          directions: 8
-        },
+        character: { name: "Idle", size: { width: 48, height: 48 }, directions: 8 },
         spritesheet: {
           path: "sprites/TrainingRobot-Idle.png",
           cell_size: { width: 80, height: 80 },
@@ -2107,14 +2043,8 @@
       };
 
       let BOT_ANIMS = {
-        idle: {
-          east: { row: 0, col: 2, frames: 1, fps: 4, loop: true },
-          west: { row: 0, col: 6, frames: 1, fps: 4, loop: true }
-        },
-        run: {
-          east: { row: 3, col: 0, frames: 6, fps: 12, loop: true },
-          west: { row: 4, col: 0, frames: 6, fps: 12, loop: true }
-        },
+        idle: { east: { row: 0, col: 2, frames: 1, fps: 4, loop: true }, west: { row: 0, col: 6, frames: 1, fps: 4, loop: true } },
+        run: { east: { row: 3, col: 0, frames: 6, fps: 12, loop: true }, west: { row: 4, col: 0, frames: 6, fps: 12, loop: true } },
         surpriseUppercut: {
           east: { row: 1, col: 0, frames: 7, fps: 14, loop: false, hitFrame: 4, damage: 16, label: "SURPRISE UPPERCUT!" },
           west: { row: 2, col: 0, frames: 7, fps: 14, loop: false, hitFrame: 4, damage: 16, label: "SURPRISE UPPERCUT!" }
@@ -2135,12 +2065,7 @@
         const regRow = rotRow ? rotRow.row : 0;
 
         const findAnim = (keyword, dir, fallbackRow, fallbackFrames) => {
-          const found = rows.find(
-            (r) => r.type === "animation" &&
-              r.direction === dir &&
-              typeof r.animation === "string" &&
-              r.animation.toLowerCase().includes(keyword)
-          );
+          const found = rows.find((r) => r.type === "animation" && r.direction === dir && typeof r.animation === "string" && r.animation.toLowerCase().includes(keyword));
           return found ? { row: found.row, frames: found.frame_count } : { row: fallbackRow, frames: fallbackFrames };
         };
 
@@ -2200,12 +2125,7 @@
         const westIdx = rotRow && Array.isArray(rotRow.directions) ? Math.max(0, rotRow.directions.indexOf("west")) : 6;
 
         const findAnim = (keyword, dir, fallbackRow, fallbackFrames) => {
-          const found = rows.find(
-            (r) => r.type === "animation" &&
-              r.direction === dir &&
-              typeof r.animation === "string" &&
-              r.animation.toLowerCase().includes(keyword)
-          );
+          const found = rows.find((r) => r.type === "animation" && r.direction === dir && typeof r.animation === "string" && r.animation.toLowerCase().includes(keyword));
           return found ? { row: found.row, frames: found.frame_count } : { row: fallbackRow, frames: fallbackFrames };
         };
 
@@ -2217,14 +2137,8 @@
         const kickW = findAnim("flying kick", "west", 6, 6);
 
         BOT_ANIMS = {
-          idle: {
-            east: { row: rotRow ? rotRow.row : 0, col: eastIdx, frames: 1, fps: 4, loop: true },
-            west: { row: rotRow ? rotRow.row : 0, col: westIdx, frames: 1, fps: 4, loop: true }
-          },
-          run: {
-            east: { row: runE.row, col: 0, frames: runE.frames, fps: 12, loop: true },
-            west: { row: runW.row, col: 0, frames: runW.frames, fps: 12, loop: true }
-          },
+          idle: { east: { row: rotRow ? rotRow.row : 0, col: eastIdx, frames: 1, fps: 4, loop: true }, west: { row: rotRow ? rotRow.row : 0, col: westIdx, frames: 1, fps: 4, loop: true } },
+          run: { east: { row: runE.row, col: 0, frames: runE.frames, fps: 12, loop: true }, west: { row: runW.row, col: 0, frames: runW.frames, fps: 12, loop: true } },
           surpriseUppercut: {
             east: { row: uppercutE.row, col: 0, frames: uppercutE.frames, fps: 14, loop: false, hitFrame: Math.min(4, uppercutE.frames - 1), damage: 16, label: "SURPRISE UPPERCUT!" },
             west: { row: uppercutW.row, col: 0, frames: uppercutW.frames, fps: 14, loop: false, hitFrame: Math.min(4, uppercutW.frames - 1), damage: 16, label: "SURPRISE UPPERCUT!" }
@@ -2236,9 +2150,6 @@
         };
       }
 
-      // =========================================================================
-      // 2. SPRITESHEET & BACKGROUND LOADER
-      // =========================================================================
       let spriteSheetImage = null;
       let usingExternalSheet = false;
       let botSpriteSheetImage = null;
@@ -2271,15 +2182,12 @@
       function ensureHologramSquareGrid(width, height) {
         const cols = Math.ceil(width / HOLOGRAM_TILE_SIZE);
         const rows = Math.ceil(height / HOLOGRAM_TILE_SIZE);
-        if (hologramTileSeeds && cols === hologramGridCols && rows === hologramGridRows) {
-          return;
-        }
+        if (hologramTileSeeds && cols === hologramGridCols && rows === hologramGridRows) return;
         hologramGridCols = cols;
         hologramGridRows = rows;
         hologramLayerCanvas.width = width;
         hologramLayerCanvas.height = height;
         hologramTileSeeds = new Float32Array(cols * rows);
-
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const idx = r * cols + c;
@@ -2294,21 +2202,13 @@
       async function loadVoldyResources() {
         try {
           const jsonRes = await fetch("sprites/Voldy-Idle.json");
-          if (jsonRes.ok) {
-            applySpecFromJson(await jsonRes.json());
-          }
-        } catch {
-          // Keep embedded spec
-        }
+          if (jsonRes.ok) applySpecFromJson(await jsonRes.json());
+        } catch {}
 
         try {
           const botJsonRes = await fetch("sprites/TrainingRobot-Idle.json");
-          if (botJsonRes.ok) {
-            applyBotSpecFromJson(await botJsonRes.json());
-          }
-        } catch {
-          // Keep embedded bot spec
-        }
+          if (botJsonRes.ok) applyBotSpecFromJson(await botJsonRes.json());
+        } catch {}
 
         const img = new Image();
         img.onload = () => {
@@ -2335,29 +2235,16 @@
         botImg.src = "sprites/TrainingRobot-Idle.png";
 
         const bgImg = new Image();
-        bgImg.onload = () => {
-          dojoBgImage = bgImg;
-          usingDojoBg = true;
-        };
-        bgImg.onerror = () => {
-          usingDojoBg = false;
-        };
+        bgImg.onload = () => { dojoBgImage = bgImg; usingDojoBg = true; };
+        bgImg.onerror = () => { usingDojoBg = false; };
         bgImg.src = "backgrounds/dojo.jpeg";
 
         const holoImg = new Image();
-        holoImg.onload = () => {
-          hologramBgImage = holoImg;
-          usingHologramBg = true;
-        };
-        holoImg.onerror = () => {
-          usingHologramBg = false;
-        };
+        holoImg.onload = () => { hologramBgImage = holoImg; usingHologramBg = true; };
+        holoImg.onerror = () => { usingHologramBg = false; };
         holoImg.src = "backgrounds/hologram-room.jpeg";
       }
 
-      // =========================================================================
-      // 3. GAME STATE, MODES (FIGHT -> BANNER -> SHOOT), COMBOS & LASERS
-      // =========================================================================
       const STAGE_WIDTH = 960;
       const STAGE_HEIGHT = 460;
       const BOTTOM_COVER_HEIGHT = Math.round(STAGE_HEIGHT * 0.14);
@@ -2404,56 +2291,18 @@
       let evaluatorNextKeyIsUp = true;
 
       const voldy = {
-        x: 280,
-        y: CHARACTER_FLOOR_Y,
-        jumpOffsetY: 0,
-        jumpVy: 0,
-        isJumping: false,
-        isKneeling: false,
-        facing: "east",
-        state: "idle",
-        frameIndex: 0,
-        frameTimer: 0,
-        hp: 100,
-        maxHp: 100,
-        regenAccum: 0,
-        runSpeed: 290,
-        dodgeSpeed: 430,
-        attackHasHit: false,
-        spaceCooldownLeft: 0,
-        surgeActiveTimer: 0,
-        punchStep: 0,
-        kickStep: 0,
-        comboCount: 0,
-        comboTimer: 0,
-        downHoldTimer: 0,
-        consecutiveUndefendedHits: 0
+        x: 280, y: CHARACTER_FLOOR_Y, jumpOffsetY: 0, jumpVy: 0, isJumping: false, isKneeling: false,
+        facing: "east", state: "idle", frameIndex: 0, frameTimer: 0, hp: 100, maxHp: 100, regenAccum: 0,
+        runSpeed: 290, dodgeSpeed: 430, attackHasHit: false, spaceCooldownLeft: 0, surgeActiveTimer: 0,
+        punchStep: 0, kickStep: 0, comboCount: 0, comboTimer: 0, downHoldTimer: 0, consecutiveUndefendedHits: 0
       };
 
       const trainingBot = {
-        x: 680,
-        y: CHARACTER_FLOOR_Y,
-        facing: "west",
-        state: "idle",
-        frameIndex: 0,
-        frameTimer: 0,
-        runSpeed: 195,
-        hp: 100,
-        totalDamageTaken: 0,
-        hitsTaken: 0,
-        shotsDodged: 0,
-        shotsFired: 0,
-        hurtTimer: 0,
-        recoilX: 0,
-        attackCooldown: 1.6,
-        attackHasHit: false,
-        nextAttackType: "surpriseUppercut",
-        shootCooldown: 0.85,
-        botUnlockedByVoldy: false,
-        steppingBack: false,
-        stepTargetX: null,
-        stepCooldown: 0,
-        returningToStart: false
+        x: 680, y: CHARACTER_FLOOR_Y, facing: "west", state: "idle", frameIndex: 0, frameTimer: 0,
+        runSpeed: 195, hp: 100, totalDamageTaken: 0, hitsTaken: 0, shotsDodged: 0, shotsFired: 0,
+        hurtTimer: 0, recoilX: 0, attackCooldown: 1.6, attackHasHit: false, nextAttackType: "surpriseUppercut",
+        shootCooldown: 0.85, botUnlockedByVoldy: false, steppingBack: false, stepTargetX: null,
+        stepCooldown: 0, returningToStart: false
       };
 
       const projectiles = [];
@@ -2462,9 +2311,6 @@
       const dodgeAfterimages = [];
       const heldKeys = new Set();
 
-      // =========================================================================
-      // 4. DOM REFERENCES & HUD SYNC
-      // =========================================================================
       const arenaCanvas = document.getElementById("arenaCanvas");
       const ctx = arenaCanvas.getContext("2d");
       const voldyPortraitCtx = document.getElementById("voldyPortrait").getContext("2d");
@@ -2523,10 +2369,7 @@
         heldKeys.clear();
         crouchSfxPlayedThisHold = false;
         projectiles.length = 0;
-        if (!isKnockdownState(voldy.state)) {
-          voldy.state = "idle";
-          voldy.frameIndex = 0;
-        }
+        if (!isKnockdownState(voldy.state)) { voldy.state = "idle"; voldy.frameIndex = 0; }
         trainingBot.state = "idle";
         trainingBot.frameIndex = 0;
         trainingBot.steppingBack = false;
@@ -2551,10 +2394,7 @@
         heldKeys.clear();
         crouchSfxPlayedThisHold = false;
         projectiles.length = 0;
-        if (!isKnockdownState(voldy.state)) {
-          voldy.state = "idle";
-          voldy.frameIndex = 0;
-        }
+        if (!isKnockdownState(voldy.state)) { voldy.state = "idle"; voldy.frameIndex = 0; }
         trainingBot.state = "idle";
         trainingBot.frameIndex = 0;
         trainingBot.steppingBack = false;
@@ -2574,10 +2414,7 @@
         dominiqueBannerEl.classList.add("is-hiding");
         heldKeys.clear();
         crouchSfxPlayedThisHold = false;
-        if (!isKnockdownState(voldy.state)) {
-          voldy.state = "idle";
-          voldy.frameIndex = 0;
-        }
+        if (!isKnockdownState(voldy.state)) { voldy.state = "idle"; voldy.frameIndex = 0; }
         trainingBot.state = "idle";
         trainingBot.frameIndex = 0;
         trainingBot.steppingBack = false;
@@ -2595,15 +2432,11 @@
       });
 
       function getIdleAnimConfig(facing = voldy.facing) {
-        if (voldy.hp < 50) {
-          return (ANIMS.breathingIdle && ANIMS.breathingIdle[facing]) || ANIMS.regularIdle[facing];
-        }
+        if (voldy.hp < 50) return (ANIMS.breathingIdle && ANIMS.breathingIdle[facing]) || ANIMS.regularIdle[facing];
         return (ANIMS.regularIdle && ANIMS.regularIdle[facing]) || ANIMS.idle[facing];
       }
 
-      function isKnockdownState(state) {
-        return state === "fallBack" || state === "getUp";
-      }
+      function isKnockdownState(state) { return state === "fallBack" || state === "getUp"; }
 
       function isVoldyLastFallFrame() {
         if (voldy.state !== "fallBack") return false;
@@ -2611,9 +2444,7 @@
         return voldy.frameIndex >= animCfg.frames - 1;
       }
 
-      function getBotInitialX() {
-        return gameMode === "shoot" ? 760 : 680;
-      }
+      function getBotInitialX() { return gameMode === "shoot" ? 760 : 680; }
 
       function resetBotToInitialIdle() {
         trainingBot.x = getBotInitialX();
@@ -2659,7 +2490,7 @@
         }
       }
 
-      function triggerVoldyKnockdown(reasonLabel = "FALLING BACK") {
+      function triggerVoldyKnockdown() {
         breakCombo();
         voldy.consecutiveUndefendedHits = 0;
         voldy.isJumping = false;
@@ -2700,53 +2531,23 @@
 
       function applyVoldyDamage(rawDmg, hitLabel, options = {}) {
         const { isFullDamage = false, isDefended = false } = options;
-
-        if (voldy.surgeActiveTimer > 0) {
-          voldy.consecutiveUndefendedHits = 0;
-          return;
-        }
-
-        if (isDefended) {
-          playSfx(SFX_PATHS.guard, 0.72);
-        }
-
+        if (voldy.surgeActiveTimer > 0) { voldy.consecutiveUndefendedHits = 0; return; }
+        if (isDefended) playSfx(SFX_PATHS.guard, 0.72);
         voldy.hp = Math.max(0, voldy.hp - rawDmg);
-
-        if (isDefended) {
-          voldy.consecutiveUndefendedHits = 0;
-        } else {
-          voldy.consecutiveUndefendedHits += 1;
-        }
-
-        if (voldy.hp <= 0) {
-          triggerVoldyKnockdown("FALLING BACK");
-          return;
-        }
-
-        if (!isDefended && voldy.consecutiveUndefendedHits >= 3) {
-          triggerVoldyKnockdown("3 HITS DOWN!");
-          return;
-        }
-
-        if (isFullDamage && !isKnockdownState(voldy.state)) {
-          triggerVoldyTakingPunch();
-        }
+        if (isDefended) voldy.consecutiveUndefendedHits = 0;
+        else voldy.consecutiveUndefendedHits += 1;
+        if (voldy.hp <= 0) { triggerVoldyKnockdown(); return; }
+        if (!isDefended && voldy.consecutiveUndefendedHits >= 3) { triggerVoldyKnockdown(); return; }
+        if (isFullDamage && !isKnockdownState(voldy.state)) triggerVoldyTakingPunch();
       }
 
-      function isEvaluatorBannerSettledGone() {
-        return evaluatorBannerTimer <= 0 && evaluatorBannerExitDelay <= 0;
-      }
-
-      function isActiveRoundTimerRunning() {
-        if (roundOver) return false;
-        return gameMode === "fight" ? fightTimerStarted : shootTimerStarted;
-      }
+      function isEvaluatorBannerSettledGone() { return evaluatorBannerTimer <= 0 && evaluatorBannerExitDelay <= 0; }
+      function isActiveRoundTimerRunning() { return roundOver ? false : (gameMode === "fight" ? fightTimerStarted : shootTimerStarted); }
 
       function showEvaluatorBannerForShootMode() {
         stopTrack(fightModeMusic);
         stopTrack(shootModeMusic);
         shootMusicPlayedForRun = false;
-
         evaluatorBannerTimer = EVALUATOR_BANNER_DURATION_SEC;
         evaluatorBannerExitDelay = 0;
         evaluatorKeyAnimTimer = 0.05;
@@ -2756,9 +2557,7 @@
       }
 
       function beginEvaluatorBannerExit() {
-        if (evaluatorBannerTimer > 0) {
-          evaluatorBannerTimer = 0;
-        }
+        if (evaluatorBannerTimer > 0) evaluatorBannerTimer = 0;
         maybeStartShootModeMusic();
         if (!evaluatorBannerEl.classList.contains("is-hiding")) {
           evaluatorBannerEl.classList.add("is-hiding");
@@ -2779,48 +2578,26 @@
         demoDownKeyEl.classList.remove("is-pressed");
       }
 
-      evaluatorBannerEl.addEventListener("click", () => {
-        beginEvaluatorBannerExit();
-      });
+      evaluatorBannerEl.addEventListener("click", () => beginEvaluatorBannerExit());
 
       function formatClock(seconds) {
         const total = Math.max(0, Math.ceil(seconds));
-        const mins = Math.floor(total / 60);
-        const secs = total % 60;
-        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
       }
 
-      function getComboMultiplier(comboCount) {
-        if (comboCount <= 1) return 1.0;
-        return Math.min(2.0, 1.0 + (comboCount - 1) * 0.25);
-      }
-
-      function breakCombo() {
-        voldy.comboCount = 0;
-        voldy.comboTimer = 0;
-        voldy.punchStep = 0;
-        voldy.kickStep = 0;
-      }
-
-      function getShootTier() {
-        return Math.min(MAX_SHOOT_TIER, Math.floor(shootElapsedSec / 10));
-      }
+      function getComboMultiplier(comboCount) { return comboCount <= 1 ? 1.0 : Math.min(2.0, 1.0 + (comboCount - 1) * 0.25); }
+      function breakCombo() { voldy.comboCount = 0; voldy.comboTimer = 0; voldy.punchStep = 0; voldy.kickStep = 0; }
+      function getShootTier() { return Math.min(MAX_SHOOT_TIER, Math.floor(shootElapsedSec / 10)); }
 
       function getCurrentShootInterval() {
         const tier = getShootTier();
-        const baseInterval = Math.max(
-          MIN_SHOOT_INTERVAL_SEC,
-          BASE_SHOOT_INTERVAL_SEC * Math.pow(0.88, tier)
-        );
-        const jitter = 0.85 + Math.random() * 0.4;
-        return Math.max(MIN_SHOOT_INTERVAL_SEC, baseInterval * jitter);
+        const baseInterval = Math.max(MIN_SHOOT_INTERVAL_SEC, BASE_SHOOT_INTERVAL_SEC * Math.pow(0.88, tier));
+        return Math.max(MIN_SHOOT_INTERVAL_SEC, baseInterval * (0.85 + Math.random() * 0.4));
       }
 
       function getCurrentLaserSpeed() {
         const tier = getShootTier();
-        const speed = BASE_LASER_SPEED + tier * LASER_SPEED_PER_10S;
-        const jitter = 0.92 + Math.random() * 0.16;
-        return speed * jitter;
+        return (BASE_LASER_SPEED + tier * LASER_SPEED_PER_10S) * (0.92 + Math.random() * 0.16);
       }
 
       function activateSpaceSurge() {
@@ -2834,23 +2611,15 @@
 
         roundStatusEl.textContent = "¡ENERGÍA MÁGICA!";
         floatingNumbers.push({
-          x: voldy.x,
-          y: voldy.y - 125 - voldy.jumpOffsetY,
+          x: voldy.x, y: voldy.y - 125 - voldy.jumpOffsetY,
           value: healed > 0 ? `+${healed} HP` : "+30 HP",
-          label: "2× DAÑO · INMUNIDAD (3s)",
-          life: 1.15
+          label: "2× DAÑO · INMUNIDAD (3s)", life: 1.15
         });
 
         for (let i = 0; i < 16; i++) {
           const angle = (Math.PI * 2 * i) / 16;
           const speed = 90 + Math.random() * 140;
-          hitSparks.push({
-            x: voldy.x,
-            y: voldy.y - 55 - voldy.jumpOffsetY,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed - 30,
-            life: 0.42
-          });
+          hitSparks.push({ x: voldy.x, y: voldy.y - 55 - voldy.jumpOffsetY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 30, life: 0.42 });
         }
         return true;
       }
@@ -2859,7 +2628,6 @@
         const hpPct = Math.max(0, Math.min(100, (voldy.hp / voldy.maxHp) * 100));
         voldyHpFill.style.width = `${hpPct}%`;
         voldyHpText.textContent = `${voldy.hp} / ${voldy.maxHp} HP`;
-
         botBarText.textContent = "INMORTAL";
         if (gameMode === "shoot") {
           botStatLabel.textContent = "ESQUIVADOS:";
@@ -2876,22 +2644,19 @@
 
         const isUnlocked = !roundOver && !isKnockdownState(voldy.state) && voldy.spaceCooldownLeft <= 0;
         const isSurging = voldy.surgeActiveTimer > 0;
-
         spaceMoveBtn.classList.toggle("is-unlocked", isUnlocked);
 
         if (isSurging) {
-          const secs = voldy.surgeActiveTimer.toFixed(1);
           spaceBtnSub.textContent = "Activo";
-          spaceBtnTimer.textContent = `${secs}s`;
+          spaceBtnTimer.textContent = `${voldy.surgeActiveTimer.toFixed(1)}s`;
           spaceBtnTimer.hidden = false;
         } else if (isUnlocked) {
           spaceBtnSub.textContent = "¡Listo!";
           spaceBtnTimer.textContent = "";
           spaceBtnTimer.hidden = true;
         } else {
-          const cd = voldy.spaceCooldownLeft.toFixed(1);
           spaceBtnSub.textContent = "Enfriamiento";
-          spaceBtnTimer.textContent = `${cd}s`;
+          spaceBtnTimer.textContent = `${voldy.spaceCooldownLeft.toFixed(1)}s`;
           spaceBtnTimer.hidden = false;
         }
       }
@@ -2901,7 +2666,6 @@
         dominiqueBannerEl.classList.add("is-hiding");
         stopAllModeMusic();
         shootMusicPlayedForRun = false;
-
         gameMode = "shoot";
         bottomBannerEl.classList.add("is-shoot-mode");
         roundTimeLeft = ROUND_DURATION_SEC;
@@ -2916,7 +2680,6 @@
         hitSparks.length = 0;
         dodgeAfterimages.length = 0;
         breakCombo();
-
         trainingBot.x = getBotInitialX();
         trainingBot.facing = "west";
         trainingBot.state = "idle";
@@ -2931,7 +2694,6 @@
         trainingBot.returningToStart = false;
         trainingBot.stepCooldown = 0;
         trainingBot.recoilX = 0;
-
         voldy.hp = voldy.maxHp;
         voldy.regenAccum = 0;
         voldy.consecutiveUndefendedHits = 0;
@@ -2948,7 +2710,6 @@
         voldy.downHoldTimer = 0;
         heldKeys.clear();
         syncRunSound();
-
         showEvaluatorBannerForShootMode();
         roundStatusEl.textContent = "ESQUIVA";
         updateHud();
@@ -2961,7 +2722,6 @@
         stopAllModeMusic();
         fightMusicPlayedForRun = false;
         shootMusicPlayedForRun = false;
-
         victorySent = false;
         gameMode = "fight";
         bottomBannerEl.classList.remove("is-shoot-mode");
@@ -2976,7 +2736,6 @@
         hitSparks.length = 0;
         dodgeAfterimages.length = 0;
         breakCombo();
-
         trainingBot.totalDamageTaken = 0;
         trainingBot.hitsTaken = 0;
         trainingBot.shotsDodged = 0;
@@ -2995,7 +2754,6 @@
         trainingBot.stepTargetX = null;
         trainingBot.returningToStart = false;
         trainingBot.stepCooldown = 0;
-
         voldy.hp = voldy.maxHp;
         voldy.regenAccum = 0;
         voldy.consecutiveUndefendedHits = 0;
@@ -3014,27 +2772,19 @@
         voldy.downHoldTimer = 0;
         heldKeys.clear();
         syncRunSound();
-
         resetEvaluatorBannerState();
         roundStatusEl.textContent = "COMIENZA VOLDY";
         updateHud();
       }
 
-      // =========================================================================
-      // 5. INPUT HANDLING & 2-TAP COMBO TRIGGER
-      // =========================================================================
       function isAttackState(state) {
         return state === "punch" || state === "kick" || state === "leadJab" || state === "roundhouseKick";
       }
 
       function startAction(newState, explicitDir = null) {
         if (roundOver || isKnockdownState(voldy.state)) return;
-        if (explicitDir === "east" || explicitDir === "west") {
-          voldy.facing = explicitDir;
-        }
-        if (newState !== "crouch" && voldy.state === "crouch") {
-          crouchSfxPlayedThisHold = false;
-        }
+        if (explicitDir === "east" || explicitDir === "west") voldy.facing = explicitDir;
+        if (newState !== "crouch" && voldy.state === "crouch") crouchSfxPlayedThisHold = false;
         if (voldy.state === newState && (newState === "guard" || newState === "run" || newState === "crouch")) {
           syncRunSound();
           return;
@@ -3048,13 +2798,7 @@
 
       function triggerComboAttack(family) {
         if (roundOver || isKnockdownState(voldy.state) || voldy.state === "takingPunch" || isAttackState(voldy.state) || voldy.state === "dodge") return;
-
-        if (voldy.comboTimer <= 0) {
-          voldy.comboCount = 0;
-          voldy.punchStep = 0;
-          voldy.kickStep = 0;
-        }
-
+        if (voldy.comboTimer <= 0) { voldy.comboCount = 0; voldy.punchStep = 0; voldy.kickStep = 0; }
         voldy.comboCount += 1;
         voldy.comboTimer = COMBO_WINDOW_SEC;
         voldy.isKneeling = false;
@@ -3062,16 +2806,14 @@
 
         if (family === "punch") {
           const isSecond = voldy.punchStep === 1;
-          const moveState = isSecond ? "punch" : "leadJab";
           voldy.punchStep = isSecond ? 0 : 1;
           playSfx(isSecond ? SFX_PATHS.crossPunch : SFX_PATHS.leadJab, 0.72);
-          startAction(moveState, voldy.facing);
+          startAction(isSecond ? "punch" : "leadJab", voldy.facing);
         } else {
           const isSecond = voldy.kickStep === 1;
-          const moveState = isSecond ? "roundhouseKick" : "kick";
           voldy.kickStep = isSecond ? 0 : 1;
           playSfx(isSecond ? SFX_PATHS.roundhouseKick : SFX_PATHS.highKick, 0.75);
-          startAction(moveState, voldy.facing);
+          startAction(isSecond ? "roundhouseKick" : "kick", voldy.facing);
         }
       }
 
@@ -3081,20 +2823,12 @@
 
         if (isDown) {
           if (isAnyModalOpen() || roundOver) return;
-          if (gameMode === "shoot" && ["KeyZ", "KeyX", "KeyC", "KeyV", "Space"].includes(code)) {
-            return;
-          }
+          if (gameMode === "shoot" && ["KeyZ", "KeyX", "KeyC", "KeyV", "Space"].includes(code)) return;
           const wasAlreadyHeld = heldKeys.has(code);
           heldKeys.add(code);
-
           if (isKnockdownState(voldy.state)) return;
 
-          if (code === "Space") {
-            activateSpaceSurge();
-            updateHud();
-            return;
-          }
-
+          if (code === "Space") { activateSpaceSurge(); updateHud(); return; }
           if (voldy.state === "takingPunch") return;
 
           if (code === "ArrowUp") {
@@ -3124,24 +2858,15 @@
             return;
           }
 
-          if (code === "KeyV") {
-            triggerComboAttack("punch");
-            return;
-          }
-
-          if (code === "KeyC") {
-            triggerComboAttack("kick");
-            return;
-          }
+          if (code === "KeyV") { triggerComboAttack("punch"); return; }
+          if (code === "KeyC") { triggerComboAttack("kick"); return; }
 
           if (code === "KeyX") {
             breakCombo();
             voldy.consecutiveUndefendedHits = 0;
             voldy.isKneeling = false;
             crouchSfxPlayedThisHold = false;
-            if (!isAttackState(voldy.state) && voldy.state !== "dodge") {
-              startAction("guard", voldy.facing);
-            }
+            if (!isAttackState(voldy.state) && voldy.state !== "dodge") startAction("guard", voldy.facing);
             return;
           }
 
@@ -3161,68 +2886,31 @@
             breakCombo();
             voldy.isKneeling = false;
             crouchSfxPlayedThisHold = false;
-            if (voldy.state === "idle" || voldy.state === "run" || voldy.state === "crouch") {
-              startAction("run", "west");
-            }
+            if (voldy.state === "idle" || voldy.state === "run" || voldy.state === "crouch") startAction("run", "west");
           } else if (code === "ArrowRight") {
             breakCombo();
             voldy.isKneeling = false;
             crouchSfxPlayedThisHold = false;
-            if (voldy.state === "idle" || voldy.state === "run" || voldy.state === "crouch") {
-              startAction("run", "east");
-            }
+            if (voldy.state === "idle" || voldy.state === "run" || voldy.state === "crouch") startAction("run", "east");
           }
         } else {
           heldKeys.delete(code);
-
           if (code === "ArrowDown") {
             voldy.isKneeling = false;
             crouchSfxPlayedThisHold = false;
-            if (voldy.state === "crouch" && !isKnockdownState(voldy.state)) {
-              resolveSustainedInput();
-            }
+            if (voldy.state === "crouch" && !isKnockdownState(voldy.state)) resolveSustainedInput();
           }
-
-          if (code === "KeyX" && voldy.state === "guard" && !isKnockdownState(voldy.state)) {
-            resolveSustainedInput();
-          } else if ((code === "ArrowLeft" || code === "ArrowRight") && voldy.state === "run" && !isKnockdownState(voldy.state)) {
-            resolveSustainedInput();
-          }
+          if (code === "KeyX" && voldy.state === "guard" && !isKnockdownState(voldy.state)) resolveSustainedInput();
+          else if ((code === "ArrowLeft" || code === "ArrowRight") && voldy.state === "run" && !isKnockdownState(voldy.state)) resolveSustainedInput();
         }
       }
 
       function resolveSustainedInput() {
-        if (roundOver) {
-          voldy.state = "idle";
-          voldy.frameIndex = 0;
-          voldy.frameTimer = 0;
-          crouchSfxPlayedThisHold = false;
-          syncRunSound();
-          return;
-        }
-        if (heldKeys.has("KeyX")) {
-          voldy.isKneeling = false;
-          crouchSfxPlayedThisHold = false;
-          startAction("guard", voldy.facing);
-          return;
-        }
-        if (heldKeys.has("ArrowDown") && !voldy.isJumping) {
-          voldy.isKneeling = true;
-          startAction("crouch", voldy.facing);
-          return;
-        }
-        if (heldKeys.has("ArrowLeft") && !heldKeys.has("ArrowRight")) {
-          voldy.isKneeling = false;
-          crouchSfxPlayedThisHold = false;
-          startAction("run", "west");
-          return;
-        }
-        if (heldKeys.has("ArrowRight") && !heldKeys.has("ArrowLeft")) {
-          voldy.isKneeling = false;
-          crouchSfxPlayedThisHold = false;
-          startAction("run", "east");
-          return;
-        }
+        if (roundOver) { voldy.state = "idle"; voldy.frameIndex = 0; voldy.frameTimer = 0; crouchSfxPlayedThisHold = false; syncRunSound(); return; }
+        if (heldKeys.has("KeyX")) { voldy.isKneeling = false; crouchSfxPlayedThisHold = false; startAction("guard", voldy.facing); return; }
+        if (heldKeys.has("ArrowDown") && !voldy.isJumping) { voldy.isKneeling = true; startAction("crouch", voldy.facing); return; }
+        if (heldKeys.has("ArrowLeft") && !heldKeys.has("ArrowRight")) { voldy.isKneeling = false; crouchSfxPlayedThisHold = false; startAction("run", "west"); return; }
+        if (heldKeys.has("ArrowRight") && !heldKeys.has("ArrowLeft")) { voldy.isKneeling = false; crouchSfxPlayedThisHold = false; startAction("run", "east"); return; }
         voldy.isKneeling = false;
         crouchSfxPlayedThisHold = false;
         voldy.state = "idle";
@@ -3231,27 +2919,11 @@
         syncRunSound();
       }
 
-      // =========================================================================
-      // 5B. INTRO DEMO CONTROLLER (SLIDES 2, 3, 4, 5, 6)
-      // =========================================================================
       const slideDemoState = {
-        arrowIdx: 0,
-        arrowTimer: 0,
-        arrowCycleSec: 0.95,
-        attackChoice: "kick",
-        attackCycleTimer: 0,
-        defendPhase: "dodge",
-        defendStepTimer: 0,
-        defendDodgeFrame: 0,
-        defendDodgeX: 0,
-        defendGhosts: [],
-        powerupActiveTimer: 1.5,
-        powerupCycleTimer: 0,
-        animTimer: 0,
-        frameIndex: 0,
-        robotKickTimer: 0,
-        robotKickFrame: 0,
-        robotHurtTimer: 0
+        arrowIdx: 0, arrowTimer: 0, arrowCycleSec: 0.95, attackChoice: "kick", attackCycleTimer: 0,
+        defendPhase: "dodge", defendStepTimer: 0, defendDodgeFrame: 0, defendDodgeX: 0, defendGhosts: [],
+        powerupActiveTimer: 1.5, powerupCycleTimer: 0, animTimer: 0, frameIndex: 0,
+        robotKickTimer: 0, robotKickFrame: 0, robotHurtTimer: 0
       };
 
       const ARROW_DEMO_ORDER = ["east", "west", "north", "south"];
@@ -3266,7 +2938,7 @@
       }
 
       function selectIntroMove(keyOrAction) {
-        if (keyOrAction === "north" || keyOrAction === "south" || keyOrAction === "east" || keyOrAction === "west") {
+        if (["north", "south", "east", "west"].includes(keyOrAction)) {
           slideDemoState.arrowIdx = ARROW_DEMO_ORDER.indexOf(keyOrAction);
           slideDemoState.arrowTimer = 0.05;
           slideDemoState.animTimer = 0;
@@ -3301,7 +2973,6 @@
           btn.classList.toggle("is-active", hit);
           btn.classList.toggle("is-pressed", hit);
         });
-
         document.querySelectorAll(".demo-action-btn").forEach((btn) => {
           const act = btn.dataset.demoAction;
           let hit = false;
@@ -3309,9 +2980,7 @@
           else if (mode === "sprite-defend") {
             if (act === "dodge") hit = slideDemoState.defendPhase === "dodge";
             else if (act === "guard") hit = slideDemoState.defendPhase === "guard";
-          } else if (mode === "sprite-powerup") {
-            hit = act === "powerup" && slideDemoState.powerupActiveTimer > 0;
-          }
+          } else if (mode === "sprite-powerup") hit = act === "powerup" && slideDemoState.powerupActiveTimer > 0;
           btn.classList.toggle("is-active", hit);
           btn.classList.toggle("is-pressed", hit);
         });
@@ -3321,15 +2990,10 @@
         if (!introOpen) return;
         const mode = instructionPages[introPage]?.mode;
         if (!mode) return;
-
         if (mode !== "sprite-with-robot") {
           slideDemoState.animTimer += dt;
-          if (slideDemoState.animTimer >= 0.09) {
-            slideDemoState.animTimer = 0;
-            slideDemoState.frameIndex += 1;
-          }
+          if (slideDemoState.animTimer >= 0.09) { slideDemoState.animTimer = 0; slideDemoState.frameIndex += 1; }
         }
-
         if (mode === "sprite-arrows") {
           slideDemoState.arrowTimer += dt;
           if (slideDemoState.arrowTimer >= slideDemoState.arrowCycleSec) {
@@ -3351,29 +3015,19 @@
         } else if (mode === "sprite-defend") {
           const dodgeCfg = ANIMS.dodge.east;
           const dodgeFrameDur = 1 / dodgeCfg.fps;
-
           for (let i = slideDemoState.defendGhosts.length - 1; i >= 0; i--) {
             slideDemoState.defendGhosts[i].alpha -= 2.0 * dt;
-            if (slideDemoState.defendGhosts[i].alpha <= 0) {
-              slideDemoState.defendGhosts.splice(i, 1);
-            }
+            if (slideDemoState.defendGhosts[i].alpha <= 0) slideDemoState.defendGhosts.splice(i, 1);
           }
-
           if (slideDemoState.defendPhase === "dodge") {
             const stepIdx = Math.min(slideDemoState.defendDodgeFrame, dodgeCfg.frames - 1);
             const fSpec = dodgeCfg.sequence[stepIdx];
-            const moveSpeed = fSpec && fSpec.moving ? 235 : 55;
-            slideDemoState.defendDodgeX = Math.max(-44, slideDemoState.defendDodgeX - moveSpeed * dt);
-
+            slideDemoState.defendDodgeX = Math.max(-44, slideDemoState.defendDodgeX - (fSpec && fSpec.moving ? 235 : 55) * dt);
             slideDemoState.defendStepTimer += dt;
             while (slideDemoState.defendStepTimer >= dodgeFrameDur && slideDemoState.defendPhase === "dodge") {
               slideDemoState.defendStepTimer -= dodgeFrameDur;
               const activeSpec = dodgeCfg.sequence[Math.min(slideDemoState.defendDodgeFrame, dodgeCfg.frames - 1)];
-              slideDemoState.defendGhosts.push({
-                x: slideDemoState.defendDodgeX,
-                frameSpec: activeSpec,
-                alpha: 0.42
-              });
+              slideDemoState.defendGhosts.push({ x: slideDemoState.defendDodgeX, frameSpec: activeSpec, alpha: 0.42 });
               slideDemoState.defendDodgeFrame += 1;
               if (slideDemoState.defendDodgeFrame >= dodgeCfg.frames) {
                 slideDemoState.defendPhase = "idleWait";
@@ -3383,49 +3037,29 @@
             }
           } else if (slideDemoState.defendPhase === "idleWait") {
             slideDemoState.defendStepTimer += dt;
-            if (slideDemoState.defendStepTimer >= 1.0) {
-              slideDemoState.defendPhase = "guard";
-              slideDemoState.defendStepTimer = 0;
-              slideDemoState.frameIndex = 0;
-            }
+            if (slideDemoState.defendStepTimer >= 1.0) { slideDemoState.defendPhase = "guard"; slideDemoState.defendStepTimer = 0; slideDemoState.frameIndex = 0; }
           } else if (slideDemoState.defendPhase === "guard") {
             slideDemoState.defendStepTimer += dt;
-            if (slideDemoState.defendStepTimer >= 1.35) {
-              resetDefendDemoSequence("dodge");
-            }
+            if (slideDemoState.defendStepTimer >= 1.35) resetDefendDemoSequence("dodge");
           }
-
           syncIntroDemoButtons();
           renderDefendSequenceDemo();
         } else if (mode === "sprite-powerup") {
           slideDemoState.powerupCycleTimer += dt;
-          if (slideDemoState.powerupActiveTimer > 0) {
-            slideDemoState.powerupActiveTimer = Math.max(0, slideDemoState.powerupActiveTimer - dt);
-          } else if (slideDemoState.powerupCycleTimer >= 2.2) {
-            slideDemoState.powerupCycleTimer = 0;
-            slideDemoState.powerupActiveTimer = 1.6;
-          }
+          if (slideDemoState.powerupActiveTimer > 0) slideDemoState.powerupActiveTimer = Math.max(0, slideDemoState.powerupActiveTimer - dt);
+          else if (slideDemoState.powerupCycleTimer >= 2.2) { slideDemoState.powerupCycleTimer = 0; slideDemoState.powerupActiveTimer = 1.6; }
           syncIntroDemoButtons();
           renderSpriteCardDemo("powerup", slideDemoState.powerupActiveTimer > 0);
         } else if (mode === "sprite-with-robot") {
           const kCfg = ANIMS.kick.east;
-          const kickFrameDur = 1 / 10;
           slideDemoState.robotKickTimer += dt;
-
-          if (slideDemoState.robotHurtTimer > 0) {
-            slideDemoState.robotHurtTimer = Math.max(0, slideDemoState.robotHurtTimer - dt);
-          }
-
-          while (slideDemoState.robotKickTimer >= kickFrameDur) {
-            slideDemoState.robotKickTimer -= kickFrameDur;
+          if (slideDemoState.robotHurtTimer > 0) slideDemoState.robotHurtTimer = Math.max(0, slideDemoState.robotHurtTimer - dt);
+          while (slideDemoState.robotKickTimer >= 0.1) {
+            slideDemoState.robotKickTimer -= 0.1;
             const nextIdx = (slideDemoState.robotKickFrame + 1) % kCfg.frames;
             slideDemoState.robotKickFrame = nextIdx;
-
-            if (nextIdx === kCfg.hitFrame) {
-              slideDemoState.robotHurtTimer = 0.28;
-            }
+            if (nextIdx === kCfg.hitFrame) slideDemoState.robotHurtTimer = 0.28;
           }
-
           renderRobotKickDemo();
         }
       }
@@ -3434,42 +3068,20 @@
         if (!usingExternalSheet || !spriteSheetImage) return;
         const cellW = VOLDY_SPEC.spritesheet.cell_size.width;
         const cellH = VOLDY_SPEC.spritesheet.cell_size.height;
-        const cw = introSpriteCanvas.width;
-        const ch = introSpriteCanvas.height;
+        const cw = introSpriteCanvas.width, ch = introSpriteCanvas.height;
         introSpriteCtx.clearRect(0, 0, cw, ch);
-
-        const baseCenterX = cw * 0.63;
-        const footY = ch - 18;
-        const scale = 1.45;
-        const drawW = cellW * scale;
-        const drawH = cellH * scale;
-
+        const baseCenterX = cw * 0.63, footY = ch - 18, scale = 1.45, drawW = cellW * scale, drawH = cellH * scale;
         for (const ghost of slideDemoState.defendGhosts) {
           introSpriteCtx.save();
           introSpriteCtx.globalAlpha = ghost.alpha;
           introSpriteCtx.imageSmoothingEnabled = false;
-          introSpriteCtx.drawImage(
-            spriteSheetImage,
-            ghost.frameSpec.col * cellW,
-            ghost.frameSpec.row * cellH,
-            cellW,
-            cellH,
-            Math.round(baseCenterX + ghost.x - drawW * 0.5),
-            Math.round(footY - drawH + 10),
-            drawW,
-            drawH
-          );
+          introSpriteCtx.drawImage(spriteSheetImage, ghost.frameSpec.col * cellW, ghost.frameSpec.row * cellH, cellW, cellH, Math.round(baseCenterX + ghost.x - drawW * 0.5), Math.round(footY - drawH + 10), drawW, drawH);
           introSpriteCtx.restore();
         }
-
-        let frameSpec;
-        let showGuardArc = false;
-        let renderX = baseCenterX;
-
+        let frameSpec, showGuardArc = false, renderX = baseCenterX;
         if (slideDemoState.defendPhase === "dodge") {
           const dodgeCfg = ANIMS.dodge.east;
-          const idx = Math.min(slideDemoState.defendDodgeFrame, dodgeCfg.frames - 1);
-          frameSpec = dodgeCfg.sequence[idx];
+          frameSpec = dodgeCfg.sequence[Math.min(slideDemoState.defendDodgeFrame, dodgeCfg.frames - 1)];
           renderX = baseCenterX + slideDemoState.defendDodgeX;
           showGuardArc = Boolean(frameSpec && !frameSpec.moving);
         } else if (slideDemoState.defendPhase === "idleWait") {
@@ -3478,40 +3090,19 @@
           renderX = baseCenterX + slideDemoState.defendDodgeX;
         } else {
           const guardCfg = ANIMS.guard.east;
-          const gIdx = Math.min(slideDemoState.frameIndex, guardCfg.holdFrame ?? guardCfg.frames - 1);
-          frameSpec = { row: guardCfg.row, col: (guardCfg.col || 0) + gIdx };
+          frameSpec = { row: guardCfg.row, col: (guardCfg.col || 0) + Math.min(slideDemoState.frameIndex, guardCfg.holdFrame ?? guardCfg.frames - 1) };
           renderX = baseCenterX + slideDemoState.defendDodgeX;
           showGuardArc = true;
         }
-
-        const dx = Math.round(renderX - drawW * 0.5);
-        const dy = Math.round(footY - drawH + 10);
-
         introSpriteCtx.imageSmoothingEnabled = false;
-        introSpriteCtx.drawImage(
-          spriteSheetImage,
-          frameSpec.col * cellW,
-          frameSpec.row * cellH,
-          cellW,
-          cellH,
-          dx,
-          dy,
-          drawW,
-          drawH
-        );
-
-        if (showGuardArc) {
-          drawFullBodyBlockArc(introSpriteCtx, renderX, footY, "east", slideDemoState.defendPhase === "dodge", 1.35);
-        }
+        introSpriteCtx.drawImage(spriteSheetImage, frameSpec.col * cellW, frameSpec.row * cellH, cellW, cellH, Math.round(renderX - drawW * 0.5), Math.round(footY - drawH + 10), drawW, drawH);
+        if (showGuardArc) drawFullBodyBlockArc(introSpriteCtx, renderX, footY, "east", slideDemoState.defendPhase === "dodge", 1.35);
       }
 
       function renderSpriteCardDemo(actionName, showSurgeAura) {
         if (!usingExternalSheet || !spriteSheetImage) return;
-        const cellW = VOLDY_SPEC.spritesheet.cell_size.width;
-        const cellH = VOLDY_SPEC.spritesheet.cell_size.height;
-
-        let stateKey = "run";
-        let facing = "east";
+        const cellW = VOLDY_SPEC.spritesheet.cell_size.width, cellH = VOLDY_SPEC.spritesheet.cell_size.height;
+        let stateKey = "run", facing = "east";
         if (actionName === "west") { stateKey = "run"; facing = "west"; }
         else if (actionName === "east") { stateKey = "run"; facing = "east"; }
         else if (actionName === "north") { stateKey = "jump"; facing = "east"; }
@@ -3524,136 +3115,56 @@
 
         const animCfg = (ANIMS[stateKey] && ANIMS[stateKey][facing]) || ANIMS.idle.east;
         const idx = slideDemoState.frameIndex % animCfg.frames;
-        let frameSpec;
-        if (Array.isArray(animCfg.sequence)) {
-          frameSpec = animCfg.sequence[idx];
-        } else {
-          frameSpec = { row: animCfg.row, col: (animCfg.col || 0) + idx };
-        }
-
-        const cw = introSpriteCanvas.width;
-        const ch = introSpriteCanvas.height;
+        const frameSpec = Array.isArray(animCfg.sequence) ? animCfg.sequence[idx] : { row: animCfg.row, col: (animCfg.col || 0) + idx };
+        const cw = introSpriteCanvas.width, ch = introSpriteCanvas.height;
         introSpriteCtx.clearRect(0, 0, cw, ch);
-
-        if (showSurgeAura) {
-          drawYellowSurgeAura(introSpriteCtx, cw * 0.5, ch - 18, 1.5);
-        }
-
-        const scale = 1.45;
-        const drawW = cellW * scale;
-        const drawH = cellH * scale;
+        if (showSurgeAura) drawYellowSurgeAura(introSpriteCtx, cw * 0.5, ch - 18, 1.5);
+        const scale = 1.45, drawW = cellW * scale, drawH = cellH * scale;
         const jumpLift = stateKey === "jump" ? -Math.sin((idx / Math.max(1, animCfg.frames - 1)) * Math.PI) * 18 : 0;
-        const dx = Math.round(cw * 0.5 - drawW * 0.5);
-        const dy = Math.round(ch - drawH + 10 + jumpLift);
-
         introSpriteCtx.imageSmoothingEnabled = false;
-        introSpriteCtx.drawImage(
-          spriteSheetImage,
-          frameSpec.col * cellW,
-          frameSpec.row * cellH,
-          cellW,
-          cellH,
-          dx,
-          dy,
-          drawW,
-          drawH
-        );
-
+        introSpriteCtx.drawImage(spriteSheetImage, frameSpec.col * cellW, frameSpec.row * cellH, cellW, cellH, Math.round(cw * 0.5 - drawW * 0.5), Math.round(ch - drawH + 10 + jumpLift), drawW, drawH);
         if (stateKey === "guard" || (stateKey === "dodge" && frameSpec && !frameSpec.moving)) {
           drawFullBodyBlockArc(introSpriteCtx, cw * 0.5, ch - 18 + jumpLift, facing, stateKey === "dodge", 1.35);
         }
       }
 
       function renderRobotKickDemo() {
-        const w = introRobotArenaCanvas.width;
-        const h = introRobotArenaCanvas.height;
-        const floorY = h - 18;
-
+        const w = introRobotArenaCanvas.width, h = introRobotArenaCanvas.height, floorY = h - 18;
         introRobotArenaCtx.clearRect(0, 0, w, h);
-
-        const vScale = 1.15;
-        const bScale = vScale * (BOT_SCALE / VOLDY_SCALE);
-        const botX = 186;
-        const voldyX = 148;
-
+        const vScale = 1.15, bScale = vScale * (BOT_SCALE / VOLDY_SCALE), botX = 186, voldyX = 148;
         if (usingBotExternalSheet && botSpriteSheetImage) {
-          const bCellW = BOT_SPEC.spritesheet.cell_size.width;
-          const bCellH = BOT_SPEC.spritesheet.cell_size.height;
-          const bCfg = BOT_ANIMS.idle.west;
-          const bFrameSpec = { row: bCfg.row, col: bCfg.col };
-          const bDrawW = bCellW * bScale;
-          const bDrawH = bCellH * bScale;
-          const recoil = slideDemoState.robotHurtTimer > 0 ? 10 : 0;
-          const bx = Math.round(botX + recoil - bDrawW * 0.5);
+          const bCellW = BOT_SPEC.spritesheet.cell_size.width, bCellH = BOT_SPEC.spritesheet.cell_size.height;
+          const bCfg = BOT_ANIMS.idle.west, bFrameSpec = { row: bCfg.row, col: bCfg.col };
+          const bDrawW = bCellW * bScale, bDrawH = bCellH * bScale;
+          const bx = Math.round(botX + (slideDemoState.robotHurtTimer > 0 ? 10 : 0) - bDrawW * 0.5);
           const by = Math.round(floorY - bDrawH + 14 * bScale);
-
-          if (slideDemoState.robotHurtTimer > 0) {
-            drawOpaqueRedShapeGlow(introRobotArenaCtx, bx, by, bDrawW, bDrawH, bFrameSpec);
-          }
-
+          if (slideDemoState.robotHurtTimer > 0) drawOpaqueRedShapeGlow(introRobotArenaCtx, bx, by, bDrawW, bDrawH, bFrameSpec);
           introRobotArenaCtx.imageSmoothingEnabled = false;
-          introRobotArenaCtx.drawImage(
-            botSpriteSheetImage,
-            bFrameSpec.col * bCellW,
-            bFrameSpec.row * bCellH,
-            bCellW,
-            bCellH,
-            bx,
-            by,
-            bDrawW,
-            bDrawH
-          );
+          introRobotArenaCtx.drawImage(botSpriteSheetImage, bFrameSpec.col * bCellW, bFrameSpec.row * bCellH, bCellW, bCellH, bx, by, bDrawW, bDrawH);
         }
-
         if (usingExternalSheet && spriteSheetImage) {
-          const vCellW = VOLDY_SPEC.spritesheet.cell_size.width;
-          const vCellH = VOLDY_SPEC.spritesheet.cell_size.height;
-          const kCfg = ANIMS.kick.east;
-          const kIdx = slideDemoState.robotKickFrame % kCfg.frames;
-          const vDrawW = vCellW * vScale;
-          const vDrawH = vCellH * vScale;
-          const vx = Math.round(voldyX - vDrawW * 0.5);
-          const vy = Math.round(floorY - vDrawH + 14 * vScale);
-
+          const vCellW = VOLDY_SPEC.spritesheet.cell_size.width, vCellH = VOLDY_SPEC.spritesheet.cell_size.height;
+          const kCfg = ANIMS.kick.east, kIdx = slideDemoState.robotKickFrame % kCfg.frames;
+          const vDrawW = vCellW * vScale, vDrawH = vCellH * vScale;
           introRobotArenaCtx.imageSmoothingEnabled = false;
-          introRobotArenaCtx.drawImage(
-            spriteSheetImage,
-            ((kCfg.col || 0) + kIdx) * vCellW,
-            kCfg.row * vCellH,
-            vCellW,
-            vCellH,
-            vx,
-            vy,
-            vDrawW,
-            vDrawH
-          );
+          introRobotArenaCtx.drawImage(spriteSheetImage, ((kCfg.col || 0) + kIdx) * vCellW, kCfg.row * vCellH, vCellW, vCellH, Math.round(voldyX - vDrawW * 0.5), Math.round(floorY - vDrawH + 14 * vScale), vDrawW, vDrawH);
         }
       }
 
       function renderIntroSlideDemo() {
         const mode = instructionPages[introPage]?.mode;
-        if (mode === "sprite-arrows") {
-          renderSpriteCardDemo(ARROW_DEMO_ORDER[slideDemoState.arrowIdx], false);
-        } else if (mode === "sprite-attack") {
-          renderSpriteCardDemo(slideDemoState.attackChoice, false);
-        } else if (mode === "sprite-defend") {
-          renderDefendSequenceDemo();
-        } else if (mode === "sprite-powerup") {
-          renderSpriteCardDemo("powerup", slideDemoState.powerupActiveTimer > 0);
-        } else if (mode === "sprite-with-robot") {
-          renderRobotKickDemo();
-        }
+        if (mode === "sprite-arrows") renderSpriteCardDemo(ARROW_DEMO_ORDER[slideDemoState.arrowIdx], false);
+        else if (mode === "sprite-attack") renderSpriteCardDemo(slideDemoState.attackChoice, false);
+        else if (mode === "sprite-defend") renderDefendSequenceDemo();
+        else if (mode === "sprite-powerup") renderSpriteCardDemo("powerup", slideDemoState.powerupActiveTimer > 0);
+        else if (mode === "sprite-with-robot") renderRobotKickDemo();
       }
 
       function showIntroPage() {
         const page = instructionPages[introPage];
         const isLast = introPage === instructionPages.length - 1;
         const mode = page.mode || "";
-        const isSpriteSlide =
-          mode === "sprite-arrows" ||
-          mode === "sprite-attack" ||
-          mode === "sprite-defend" ||
-          mode === "sprite-powerup";
+        const isSpriteSlide = ["sprite-arrows", "sprite-attack", "sprite-defend", "sprite-powerup"].includes(mode);
 
         introVisualImg.hidden = Boolean(mode);
         introSpriteDemoStage.hidden = !isSpriteSlide;
@@ -3669,22 +3180,11 @@
         } else {
           slideDemoState.frameIndex = 0;
           slideDemoState.animTimer = 0;
-          if (mode === "sprite-arrows") {
-            slideDemoState.arrowIdx = 0;
-            slideDemoState.arrowTimer = 0;
-          } else if (mode === "sprite-attack") {
-            slideDemoState.attackChoice = "kick";
-            slideDemoState.attackCycleTimer = 0;
-          } else if (mode === "sprite-defend") {
-            resetDefendDemoSequence("dodge");
-          } else if (mode === "sprite-powerup") {
-            slideDemoState.powerupActiveTimer = 1.6;
-            slideDemoState.powerupCycleTimer = 0;
-          } else if (mode === "sprite-with-robot") {
-            slideDemoState.robotKickTimer = 0;
-            slideDemoState.robotKickFrame = 0;
-            slideDemoState.robotHurtTimer = 0;
-          }
+          if (mode === "sprite-arrows") { slideDemoState.arrowIdx = 0; slideDemoState.arrowTimer = 0; }
+          else if (mode === "sprite-attack") { slideDemoState.attackChoice = "kick"; slideDemoState.attackCycleTimer = 0; }
+          else if (mode === "sprite-defend") resetDefendDemoSequence("dodge");
+          else if (mode === "sprite-powerup") { slideDemoState.powerupActiveTimer = 1.6; slideDemoState.powerupCycleTimer = 0; }
+          else if (mode === "sprite-with-robot") { slideDemoState.robotKickTimer = 0; slideDemoState.robotKickFrame = 0; slideDemoState.robotHurtTimer = 0; }
           syncIntroDemoButtons();
           renderIntroSlideDemo();
         }
@@ -3697,55 +3197,14 @@
         startButton.hidden = !isLast;
       }
 
-      document.querySelectorAll(".demo-key-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectIntroMove(btn.dataset.dir);
-        });
-      });
-
-      document.querySelectorAll(".demo-action-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectIntroMove(btn.dataset.demoAction);
-        });
-      });
-
-      previousPageButton.addEventListener("click", () => {
-        if (introPage > 0) {
-          introPage -= 1;
-          showIntroPage();
-        }
-      });
-
-      nextPageButton.addEventListener("click", () => {
-        if (introPage < instructionPages.length - 1) {
-          introPage += 1;
-          showIntroPage();
-        }
-      });
-
-      startButton.addEventListener("click", () => {
-        introOpen = false;
-        introOverlay.hidden = true;
-        resetRound();
-      });
-
-      retryFailButton.addEventListener("click", () => {
-        if (failRetryAction === "retryShoot") {
-          startShootModeTransition();
-        } else {
-          resetRound();
-        }
-      });
-
-      continueReadingButton.addEventListener("click", () => {
-        if (winOverlay.hidden || victorySent) return;
-        victorySent = true;
-        playerWins();
-      });
-
-      playAgainButton.addEventListener("click", () => {
-        resetRound();
-      });
+      document.querySelectorAll(".demo-key-btn").forEach((btn) => btn.addEventListener("click", () => selectIntroMove(btn.dataset.dir)));
+      document.querySelectorAll(".demo-action-btn").forEach((btn) => btn.addEventListener("click", () => selectIntroMove(btn.dataset.demoAction)));
+      previousPageButton.addEventListener("click", () => { if (introPage > 0) { introPage -= 1; showIntroPage(); } });
+      nextPageButton.addEventListener("click", () => { if (introPage < instructionPages.length - 1) { introPage += 1; showIntroPage(); } });
+      startButton.addEventListener("click", () => { introOpen = false; introOverlay.hidden = true; resetRound(); });
+      retryFailButton.addEventListener("click", () => { if (failRetryAction === "retryShoot") startShootModeTransition(); else resetRound(); });
+      continueReadingButton.addEventListener("click", () => { if (winOverlay.hidden || victorySent) return; victorySent = true; playerWins(); });
+      playAgainButton.addEventListener("click", () => resetRound());
 
       window.addEventListener("keydown", (e) => {
         if (introOpen) {
@@ -3761,35 +3220,21 @@
           } else if (mode === "sprite-defend") {
             if (e.code === "KeyZ") selectIntroMove("dodge");
             else if (e.code === "KeyX") selectIntroMove("guard");
-          } else if (mode === "sprite-powerup") {
-            if (e.code === "Space") {
-              e.preventDefault();
-              selectIntroMove("powerup");
-            }
+          } else if (mode === "sprite-powerup" && e.code === "Space") {
+            e.preventDefault();
+            selectIntroMove("powerup");
           }
           return;
         }
-
-        if (!failOverlay.hidden || !winOverlay.hidden || !helpOverlay.hidden) {
-          return;
-        }
-
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) {
-          e.preventDefault();
-        }
-        if (e.repeat && ["KeyZ", "KeyC", "KeyV", "Space", "ArrowUp", "ArrowDown"].includes(e.code)) {
-          return;
-        }
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyZ", "KeyX", "KeyC", "KeyV", "Space"].includes(e.code)) {
-          triggerCommand(e.code, true);
-        }
+        if (!failOverlay.hidden || !winOverlay.hidden || !helpOverlay.hidden) return;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
+        if (e.repeat && ["KeyZ", "KeyC", "KeyV", "Space", "ArrowUp", "ArrowDown"].includes(e.code)) return;
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyZ", "KeyX", "KeyC", "KeyV", "Space"].includes(e.code)) triggerCommand(e.code, true);
       });
 
       window.addEventListener("keyup", (e) => {
         if (isAnyModalOpen()) return;
-        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyZ", "KeyX", "KeyC", "KeyV", "Space"].includes(e.code)) {
-          triggerCommand(e.code, false);
-        }
+        if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyZ", "KeyX", "KeyC", "KeyV", "Space"].includes(e.code)) triggerCommand(e.code, false);
       });
 
       window.addEventListener("blur", () => {
@@ -3798,10 +3243,7 @@
         crouchSfxPlayedThisHold = false;
         syncRunSound();
         document.querySelectorAll(".key-btn").forEach((b) => b.classList.remove("is-active"));
-        if (voldy.state === "run" || voldy.state === "guard" || voldy.state === "crouch") {
-          voldy.state = "idle";
-          voldy.frameIndex = 0;
-        }
+        if (["run", "guard", "crouch"].includes(voldy.state)) { voldy.state = "idle"; voldy.frameIndex = 0; }
       });
 
       // Action buttons (Z, X, C, V, Space) stay as direct tap/hold targets
@@ -3812,35 +3254,45 @@
           btn.setPointerCapture(e.pointerId);
           triggerCommand(code, true);
         });
-        const release = (e) => {
-          e.preventDefault();
-          triggerCommand(code, false);
-        };
+        const release = (e) => { e.preventDefault(); triggerCommand(code, false); };
         btn.addEventListener("pointerup", release);
         btn.addEventListener("pointercancel", release);
       });
 
-      // Directional pad: supports sliding between ← / → / ↑ / ↓ in Fight Mode
-      // and clean dedicated two-thumb hold/tap in Shoot Mode
+      // Xbox-style unified cross D-pad: tap, hold, or slide anywhere inside the cross
       const arrowCluster = document.querySelector(".arrow-cluster");
       if (arrowCluster) {
         let activeSlideControl = null;
 
         const setActiveDir = (nextCode) => {
           if (nextCode === activeSlideControl) return;
-          if (activeSlideControl) {
-            triggerCommand(activeSlideControl, false);
-          }
+          if (activeSlideControl) triggerCommand(activeSlideControl, false);
           activeSlideControl = nextCode;
-          if (activeSlideControl) {
-            triggerCommand(activeSlideControl, true);
-          }
+          if (activeSlideControl) triggerCommand(activeSlideControl, true);
         };
 
         const resolveDirFromPoint = (clientX, clientY) => {
-          const el = document.elementFromPoint(clientX, clientY);
-          const dirBtn = el ? el.closest(".dir-btn") : null;
-          return dirBtn ? dirBtn.getAttribute("data-control") : null;
+          if (gameMode === "shoot") {
+            const el = document.elementFromPoint(clientX, clientY);
+            const dirBtn = el ? el.closest(".dir-btn") : null;
+            return dirBtn ? dirBtn.getAttribute("data-control") : null;
+          }
+
+          // Vector-based Xbox D-pad resolution relative to cross center
+          const rect = arrowCluster.getBoundingClientRect();
+          const cx = rect.left + rect.width * 0.5;
+          const cy = rect.top + rect.height * 0.5;
+          const dx = clientX - cx;
+          const dy = clientY - cy;
+          const dist = Math.hypot(dx, dy);
+
+          // Small deadzone in the very center hub keeps previous direction when sliding through
+          if (dist < 10) return activeSlideControl;
+
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            return dx < 0 ? "ArrowLeft" : "ArrowRight";
+          }
+          return dy < 0 ? "ArrowUp" : "ArrowDown";
         };
 
         arrowCluster.addEventListener("pointerdown", (e) => {
@@ -3869,89 +3321,51 @@
         arrowCluster.addEventListener("pointercancel", releaseDir);
       }
 
-      document.getElementById("resetStatsBtn").addEventListener("click", () => {
-        resetRound();
-      });
+      document.getElementById("resetStatsBtn").addEventListener("click", () => resetRound());
+      document.getElementById("helpBtn").addEventListener("click", () => { syncRunSound(); helpOverlay.hidden = false; });
+      document.getElementById("closeHelpBtn").addEventListener("click", () => { helpOverlay.hidden = true; syncRunSound(); });
 
-      document.getElementById("helpBtn").addEventListener("click", () => {
-        syncRunSound();
-        helpOverlay.hidden = false;
-      });
-      document.getElementById("closeHelpBtn").addEventListener("click", () => {
-        helpOverlay.hidden = true;
-        syncRunSound();
-      });
-
-      // =========================================================================
-      // 6. SIMULATION UPDATE (FIGHT -> BANNER -> SHOOT)
-      // =========================================================================
       function getAnimConfigForState(state, facing) {
-        if (state === "idle") {
-          return getIdleAnimConfig(facing);
-        }
+        if (state === "idle") return getIdleAnimConfig(facing);
         return (ANIMS[state] && ANIMS[state][facing]) || getIdleAnimConfig(facing);
       }
 
       function getResolvedFrameSpec(state, facing, frameIndex) {
         const animCfg = getAnimConfigForState(state, facing);
         const step = Math.min(frameIndex, animCfg.frames - 1);
-
-        if (Array.isArray(animCfg.sequence)) {
-          return animCfg.sequence[step];
-        }
-
-        const resolvedCol = (animCfg.col || 0) + (animCfg.reverse ? (animCfg.frames - 1) - step : step);
-        return {
-          row: animCfg.row,
-          col: resolvedCol,
-          moving: state === "run"
-        };
+        if (Array.isArray(animCfg.sequence)) return animCfg.sequence[step];
+        return { row: animCfg.row, col: (animCfg.col || 0) + (animCfg.reverse ? (animCfg.frames - 1) - step : step), moving: state === "run" };
       }
 
       function getBotFrameSpec(state, facing, frameIndex) {
         const animCfg = (BOT_ANIMS[state] && BOT_ANIMS[state][facing]) || BOT_ANIMS.idle[facing];
-        const step = frameIndex % animCfg.frames;
-        const resolvedCol = (animCfg.col || 0) + step;
-        return {
-          row: animCfg.row,
-          col: resolvedCol
-        };
+        return { row: animCfg.row, col: (animCfg.col || 0) + (frameIndex % animCfg.frames) };
       }
 
       function moveBotWithoutCrowding(deltaX) {
         const nextX = Math.max(MIN_X, Math.min(MAX_X, trainingBot.x + deltaX));
         const currDist = Math.abs(trainingBot.x - voldy.x);
         const nextDist = Math.abs(nextX - voldy.x);
-
         if (nextDist < BOT_MIN_SEPARATION && nextDist < currDist) {
           const dirFromVoldy = trainingBot.x >= voldy.x ? 1 : -1;
-          trainingBot.x = Math.max(
-            MIN_X,
-            Math.min(MAX_X, voldy.x + dirFromVoldy * Math.max(BOT_MIN_SEPARATION, currDist))
-          );
+          trainingBot.x = Math.max(MIN_X, Math.min(MAX_X, voldy.x + dirFromVoldy * Math.max(BOT_MIN_SEPARATION, currDist)));
           return;
         }
-
         trainingBot.x = nextX;
       }
 
       function updateBotReturnRun(dt) {
         const startX = getBotInitialX();
         const diff = startX - trainingBot.x;
-
         if (Math.abs(diff) > 2) {
           trainingBot.state = "run";
           trainingBot.facing = diff >= 0 ? "east" : "west";
           const step = Math.sign(diff) * trainingBot.runSpeed * 1.15 * dt;
-          trainingBot.x = Math.abs(step) >= Math.abs(diff)
-            ? startX
-            : trainingBot.x + step;
-
+          trainingBot.x = Math.abs(step) >= Math.abs(diff) ? startX : trainingBot.x + step;
           const botRunCfg = BOT_ANIMS.run[trainingBot.facing];
           trainingBot.frameTimer += dt;
-          const runFrameDur = 1 / botRunCfg.fps;
-          while (trainingBot.frameTimer >= runFrameDur) {
-            trainingBot.frameTimer -= runFrameDur;
+          while (trainingBot.frameTimer >= 1 / botRunCfg.fps) {
+            trainingBot.frameTimer -= 1 / botRunCfg.fps;
             trainingBot.frameIndex = (trainingBot.frameIndex + 1) % botRunCfg.frames;
           }
         } else {
@@ -3966,21 +3380,13 @@
 
       function checkSmallStepRetreat() {
         if (gameMode !== "fight" || roundOver || isKnockdownState(voldy.state)) return;
-        if (!trainingBot.botUnlockedByVoldy) return;
-        if (trainingBot.steppingBack || trainingBot.stepCooldown > 0) return;
-
-        const isVoldyWalking = voldy.state === "run" && !voldy.isKneeling;
-        if (!isVoldyWalking) return;
-
+        if (!trainingBot.botUnlockedByVoldy || trainingBot.steppingBack || trainingBot.stepCooldown > 0) return;
+        if (!(voldy.state === "run" && !voldy.isKneeling)) return;
         const dist = Math.abs(voldy.x - trainingBot.x);
         const isAttacking = trainingBot.state === "flyingKick" || trainingBot.state === "surpriseUppercut";
-
         if (dist <= 64 && !isAttacking) {
           const stepDir = voldy.facing === "east" ? 1 : -1;
-          const desiredTarget = stepDir > 0
-            ? Math.min(MAX_X, trainingBot.x + BOT_STEP_DISTANCE)
-            : Math.max(MIN_X, trainingBot.x - BOT_STEP_DISTANCE);
-
+          const desiredTarget = stepDir > 0 ? Math.min(MAX_X, trainingBot.x + BOT_STEP_DISTANCE) : Math.max(MIN_X, trainingBot.x - BOT_STEP_DISTANCE);
           if (Math.abs(desiredTarget - trainingBot.x) > 4) {
             trainingBot.steppingBack = true;
             trainingBot.stepTargetX = desiredTarget;
@@ -4000,120 +3406,59 @@
         const bannerGone = isEvaluatorBannerSettledGone();
         const shotType = Math.random() < 0.5 ? "eye" : "knee";
         const dirSign = trainingBot.facing === "east" ? 1 : -1;
-        const originX = trainingBot.x + dirSign * 30;
-        const originY = shotType === "eye"
-          ? CHARACTER_FLOOR_Y - BOT_EYE_OFFSET_Y
-          : CHARACTER_FLOOR_Y - BOT_KNEE_OFFSET_Y;
-        const speed = getCurrentLaserSpeed();
-        const tier = getShootTier();
-
-        if (bannerGone && !shootTimerStarted) {
-          shootTimerStarted = true;
-        }
-
+        if (bannerGone && !shootTimerStarted) shootTimerStarted = true;
         projectiles.push({
-          type: shotType,
-          x: originX,
-          y: originY,
-          vx: dirSign * speed,
-          length: LASER_LENGTH,
-          resolved: false
+          type: shotType, x: trainingBot.x + dirSign * 30,
+          y: shotType === "eye" ? CHARACTER_FLOOR_Y - BOT_EYE_OFFSET_Y : CHARACTER_FLOOR_Y - BOT_KNEE_OFFSET_Y,
+          vx: dirSign * getCurrentLaserSpeed(), length: LASER_LENGTH, resolved: false
         });
         trainingBot.shotsFired += 1;
         playLaserShootSound();
-        roundStatusEl.textContent = `LASER LV.${tier + 1}!`;
+        roundStatusEl.textContent = `LASER LV.${getShootTier() + 1}!`;
       }
 
       function checkAttackCollision(animCfg) {
-        if (voldy.attackHasHit) return;
-        if (voldy.frameIndex < animCfg.hitFrame) return;
-
+        if (voldy.attackHasHit || voldy.frameIndex < animCfg.hitFrame) return;
         const dirSign = voldy.facing === "east" ? 1 : -1;
         const isKickMove = voldy.state === "kick" || voldy.state === "roundhouseKick";
-        const reach = isKickMove ? 64 : 52;
-        const strikeX = voldy.x + dirSign * reach;
-        const dist = Math.abs(strikeX - trainingBot.x);
+        const strikeX = voldy.x + dirSign * (isKickMove ? 64 : 52);
         const signedDelta = (trainingBot.x - voldy.x) * dirSign;
-        const facingTarget = signedDelta >= -24 && signedDelta <= 108;
-
-        if (facingTarget && dist <= 46) {
+        if (signedDelta >= -24 && signedDelta <= 108 && Math.abs(strikeX - trainingBot.x) <= 46) {
           voldy.attackHasHit = true;
           if (!fightTimerStarted) {
             fightTimerStarted = true;
-            if (!fightMusicPlayedForRun) {
-              fightMusicPlayedForRun = true;
-              playTrackFromStart(fightModeMusic);
-            }
+            if (!fightMusicPlayedForRun) { fightMusicPlayedForRun = true; playTrackFromStart(fightModeMusic); }
           }
           trainingBot.botUnlockedByVoldy = true;
           trainingBot.steppingBack = false;
           trainingBot.stepTargetX = null;
           voldy.comboTimer = COMBO_WINDOW_SEC;
-
-          const comboMult = getComboMultiplier(voldy.comboCount);
-          const surgeMult = voldy.surgeActiveTimer > 0 ? 2 : 1;
-          const dmg = Math.max(1, Math.round(animCfg.damage * comboMult * surgeMult));
-
+          const dmg = Math.max(1, Math.round(animCfg.damage * getComboMultiplier(voldy.comboCount) * (voldy.surgeActiveTimer > 0 ? 2 : 1)));
           trainingBot.totalDamageTaken += dmg;
           trainingBot.hitsTaken += 1;
           trainingBot.hurtTimer = 0.28;
           trainingBot.recoilX = dirSign * (isKickMove ? 14 : 9);
-
-          roundStatusEl.textContent = voldy.comboCount > 1
-            ? `COMBO ×${voldy.comboCount} (-${dmg})`
-            : `${trainingBot.hitsTaken} HIT! (-${dmg})`;
-
+          roundStatusEl.textContent = voldy.comboCount > 1 ? `COMBO ×${voldy.comboCount} (-${dmg})` : `${trainingBot.hitsTaken} HIT! (-${dmg})`;
           for (let i = 0; i < 10; i++) {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 70 + Math.random() * 170;
-            hitSparks.push({
-              x: (voldy.x + trainingBot.x) * 0.5 + dirSign * 14,
-              y: trainingBot.y - 75,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed - 40,
-              life: 0.28 + Math.random() * 0.14
-            });
+            const angle = Math.random() * Math.PI * 2, speed = 70 + Math.random() * 170;
+            hitSparks.push({ x: (voldy.x + trainingBot.x) * 0.5 + dirSign * 14, y: trainingBot.y - 75, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 40, life: 0.28 + Math.random() * 0.14 });
           }
         }
       }
 
       function checkBotAttackCollision(botCfg, attackType) {
-        if (trainingBot.attackHasHit || isKnockdownState(voldy.state)) return;
-        if (trainingBot.frameIndex < botCfg.hitFrame) return;
-
+        if (trainingBot.attackHasHit || isKnockdownState(voldy.state) || trainingBot.frameIndex < botCfg.hitFrame) return;
         const dirSign = trainingBot.facing === "east" ? 1 : -1;
-        const reach = attackType === "surpriseUppercut" ? 68 : 78;
-        const strikeX = trainingBot.x + dirSign * reach;
-        const dist = Math.abs(strikeX - voldy.x);
+        const strikeX = trainingBot.x + dirSign * (attackType === "surpriseUppercut" ? 68 : 78);
         const signedDelta = (voldy.x - trainingBot.x) * dirSign;
-        const facingTarget = signedDelta >= -24 && signedDelta <= 122;
-
-        if (facingTarget && dist <= 52) {
+        if (signedDelta >= -24 && signedDelta <= 122 && Math.abs(strikeX - voldy.x) <= 52) {
           trainingBot.attackHasHit = true;
-
-          const isRunningAway =
-            voldy.state === "run" &&
-            voldy.facing === trainingBot.facing &&
-            signedDelta >= -6;
-
-          if (isRunningAway) {
+          if ((voldy.state === "run" && voldy.facing === trainingBot.facing && signedDelta >= -6) || voldy.state === "dodge") {
             voldy.consecutiveUndefendedHits = 0;
             return;
           }
-
-          if (voldy.state === "dodge") {
-            voldy.consecutiveUndefendedHits = 0;
-            return;
-          }
-
           const isGuarding = voldy.state === "guard";
-          const guardScale = isGuarding ? 0.2 : 1;
-          const rawDmg = Math.max(1, Math.round(botCfg.damage * guardScale));
-
-          applyVoldyDamage(rawDmg, isGuarding ? "GUARDED!" : (botCfg.label || "BOT HIT!"), {
-            isFullDamage: !isGuarding,
-            isDefended: isGuarding
-          });
+          applyVoldyDamage(Math.max(1, Math.round(botCfg.damage * (isGuarding ? 0.2 : 1))), isGuarding ? "GUARDED!" : (botCfg.label || "BOT HIT!"), { isFullDamage: !isGuarding, isDefended: isGuarding });
         }
       }
 
@@ -4124,7 +3469,6 @@
           evaluatorBannerTimer = Math.max(0, evaluatorBannerTimer - dt);
           evaluatorCountdownEl.textContent = `${Math.ceil(evaluatorBannerTimer)}s`;
           maybeStartShootModeMusic();
-
           evaluatorKeyAnimTimer -= dt;
           if (evaluatorKeyAnimTimer <= 0) {
             evaluatorKeyAnimTimer = 0.65;
@@ -4132,40 +3476,22 @@
             demoDownKeyEl.classList.toggle("is-pressed", !evaluatorNextKeyIsUp);
             evaluatorNextKeyIsUp = !evaluatorNextKeyIsUp;
           }
-
-          if (evaluatorBannerTimer === 0) {
-            beginEvaluatorBannerExit();
-          }
+          if (evaluatorBannerTimer === 0) beginEvaluatorBannerExit();
         } else if (evaluatorBannerExitDelay > 0) {
           evaluatorBannerExitDelay = Math.max(0, evaluatorBannerExitDelay - dt);
-          if (evaluatorBannerExitDelay === 0 && !roundOver && gameMode === "shoot") {
-            roundStatusEl.textContent = shootTimerStarted ? "LASER" : "LASER LISTO";
-          }
+          if (evaluatorBannerExitDelay === 0 && !roundOver && gameMode === "shoot") roundStatusEl.textContent = shootTimerStarted ? "LASER" : "LASER LISTO";
         }
       }
 
       function update(dt) {
-        if (introOpen) {
-          syncRunSound();
-          updateIntroSlideDemo(dt);
-          return;
-        }
-
-        if (isAnyModalOpen()) {
-          syncRunSound();
-          return;
-        }
-
+        if (introOpen) { syncRunSound(); updateIntroSlideDemo(dt); return; }
+        if (isAnyModalOpen()) { syncRunSound(); return; }
         const fadeLockActive = isHologramFadeActive();
 
         if (hologramAlpha > 0) {
           hologramElapsed += dt;
-          if (hologramElapsed <= HOLOGRAM_HOLD_SEC) {
-            hologramAlpha = 1;
-          } else {
-            const fadeProgress = Math.min(1, (hologramElapsed - HOLOGRAM_HOLD_SEC) / HOLOGRAM_FADE_SEC);
-            hologramAlpha = 1 - fadeProgress;
-          }
+          if (hologramElapsed <= HOLOGRAM_HOLD_SEC) hologramAlpha = 1;
+          else hologramAlpha = 1 - Math.min(1, (hologramElapsed - HOLOGRAM_HOLD_SEC) / HOLOGRAM_FADE_SEC);
         }
 
         updateEvaluatorBanner(dt);
@@ -4176,27 +3502,14 @@
             if (roundTimeLeft === 0) {
               if (gameMode === "fight") {
                 if (trainingBot.totalDamageTaken < FIGHT_MIN_DMG_REQUIRED) {
-                  triggerFailModal({
-                    message: "No has alcanzado los puntos necesarios para continuar el siguiente reto",
-                    statValue: `${trainingBot.totalDamageTaken} / ${FIGHT_MIN_DMG_REQUIRED} DMG`,
-                    statLabel: "Puntos de daño",
-                    retryAction: "resetAll"
-                  });
+                  triggerFailModal({ message: "No has alcanzado los puntos necesarios para continuar el siguiente reto", statValue: `${trainingBot.totalDamageTaken} / ${FIGHT_MIN_DMG_REQUIRED} DMG`, statLabel: "Puntos de daño", retryAction: "resetAll" });
                   return;
                 }
                 startShootModeTransition();
                 return;
               } else {
-                const dodgedHalfOrMore =
-                  trainingBot.shotsFired === 0 ||
-                  trainingBot.shotsDodged >= trainingBot.shotsFired / 2;
-                if (!dodgedHalfOrMore) {
-                  triggerFailModal({
-                    message: "No has alcanzado los puntos necesarios para superar este reto",
-                    statValue: `${trainingBot.shotsDodged} / ${trainingBot.shotsFired} esquivados`,
-                    statLabel: "Disparos esquivados",
-                    retryAction: "retryShoot"
-                  });
+                if (!(trainingBot.shotsFired === 0 || trainingBot.shotsDodged >= trainingBot.shotsFired / 2)) {
+                  triggerFailModal({ message: "No has alcanzado los puntos necesarios para superar este reto", statValue: `${trainingBot.shotsDodged} / ${trainingBot.shotsFired} esquivados`, statLabel: "Disparos esquivados", retryAction: "retryShoot" });
                   return;
                 }
                 showDominiqueBanner();
@@ -4213,56 +3526,34 @@
                 voldy.regenAccum -= healAmt;
                 voldy.hp = Math.min(voldy.maxHp, voldy.hp + healAmt);
               }
-            } else {
-              voldy.regenAccum = 0;
-            }
+            } else voldy.regenAccum = 0;
           }
         }
 
         if (!roundOver && voldy.comboTimer > 0 && !isAttackState(voldy.state)) {
           voldy.comboTimer = Math.max(0, voldy.comboTimer - dt);
-          if (voldy.comboTimer === 0 && voldy.comboCount > 0) {
-            breakCombo();
-          }
+          if (voldy.comboTimer === 0 && voldy.comboCount > 0) breakCombo();
         }
-
-        if (!roundOver && voldy.spaceCooldownLeft > 0) {
-          voldy.spaceCooldownLeft = Math.max(0, voldy.spaceCooldownLeft - dt);
-        }
-
-        if (trainingBot.stepCooldown > 0) {
-          trainingBot.stepCooldown = Math.max(0, trainingBot.stepCooldown - dt);
-        }
+        if (!roundOver && voldy.spaceCooldownLeft > 0) voldy.spaceCooldownLeft = Math.max(0, voldy.spaceCooldownLeft - dt);
+        if (trainingBot.stepCooldown > 0) trainingBot.stepCooldown = Math.max(0, trainingBot.stepCooldown - dt);
 
         if (voldy.surgeActiveTimer > 0) {
           voldy.surgeActiveTimer = Math.max(0, voldy.surgeActiveTimer - dt);
           if (voldy.surgeActiveTimer === 0) {
             playSfx(SFX_PATHS.debuff, 0.72);
             if (roundStatusEl.textContent === "¡ENERGÍA MÁGICA!") {
-              roundStatusEl.textContent = roundOver
-                ? "¡LOGRADO!"
-                : (gameMode === "shoot"
-                  ? (shootTimerStarted ? "MODO DISPARO" : "¡ESQUIVA!")
-                  : (fightTimerStarted ? "MODO PELEA" : "¡PELEA!"));
+              roundStatusEl.textContent = roundOver ? "¡LOGRADO!" : (gameMode === "shoot" ? (shootTimerStarted ? "MODO DISPARO" : "¡ESQUIVA!") : (fightTimerStarted ? "MODO PELEA" : "¡PELEA!"));
             }
           }
         }
 
         if (voldy.isJumping) {
-          const gravity = gameMode === "shoot" ? 2750 : 1550;
           voldy.jumpOffsetY += voldy.jumpVy * dt;
-          voldy.jumpVy -= gravity * dt;
+          voldy.jumpVy -= (gameMode === "shoot" ? 2750 : 1550) * dt;
           if (voldy.jumpOffsetY <= 0) {
-            voldy.jumpOffsetY = 0;
-            voldy.jumpVy = 0;
-            voldy.isJumping = false;
-            if (voldy.state === "jump") {
-              resolveSustainedInput();
-            }
-            if (heldKeys.has("ArrowDown") && !isKnockdownState(voldy.state)) {
-              voldy.isKneeling = true;
-              startAction("crouch", voldy.facing);
-            }
+            voldy.jumpOffsetY = 0; voldy.jumpVy = 0; voldy.isJumping = false;
+            if (voldy.state === "jump") resolveSustainedInput();
+            if (heldKeys.has("ArrowDown") && !isKnockdownState(voldy.state)) { voldy.isKneeling = true; startAction("crouch", voldy.facing); }
           }
         }
 
@@ -4271,99 +3562,52 @@
 
         if (!fadeLockActive && !roundOver && !isKnockdownState(voldy.state)) {
           if (voldy.state === "run" && !voldy.isKneeling) {
-            const dirSign = voldy.facing === "east" ? 1 : -1;
-            voldy.x += dirSign * voldy.runSpeed * dt;
-            voldy.x = Math.max(MIN_X, Math.min(MAX_X, voldy.x));
+            voldy.x = Math.max(MIN_X, Math.min(MAX_X, voldy.x + (voldy.facing === "east" ? 1 : -1) * voldy.runSpeed * dt));
           } else if (voldy.state === "dodge") {
-            const backSign = voldy.facing === "east" ? -1 : 1;
-            const stepSpeed = currentFrameSpec.moving ? voldy.dodgeSpeed : voldy.dodgeSpeed * 0.22;
-            voldy.x += backSign * stepSpeed * dt;
-            voldy.x = Math.max(MIN_X, Math.min(MAX_X, voldy.x));
-
+            voldy.x = Math.max(MIN_X, Math.min(MAX_X, voldy.x + (voldy.facing === "east" ? -1 : 1) * (currentFrameSpec.moving ? voldy.dodgeSpeed : voldy.dodgeSpeed * 0.22) * dt));
             afterimageAccum += dt;
-            if (afterimageAccum >= 0.05) {
-              afterimageAccum = 0;
-              dodgeAfterimages.push({
-                x: voldy.x,
-                facing: voldy.facing,
-                frameSpec: currentFrameSpec,
-                alpha: 0.42
-              });
-            }
+            if (afterimageAccum >= 0.05) { afterimageAccum = 0; dodgeAfterimages.push({ x: voldy.x, facing: voldy.facing, frameSpec: currentFrameSpec, alpha: 0.42 }); }
           }
         }
 
         voldy.frameTimer += dt;
-        const isShootFastAnim =
-          gameMode === "shoot" && (voldy.state === "jump" || voldy.state === "crouch");
-        const effectiveFps = isShootFastAnim ? animCfg.fps * 1.85 : animCfg.fps;
+        const effectiveFps = (gameMode === "shoot" && (voldy.state === "jump" || voldy.state === "crouch")) ? animCfg.fps * 1.85 : animCfg.fps;
         const frameDuration = 1 / effectiveFps;
 
         while (voldy.frameTimer >= frameDuration) {
           voldy.frameTimer -= frameDuration;
-
           if (voldy.state === "fallBack") {
-            if (voldy.frameIndex < animCfg.frames - 1) {
-              voldy.frameIndex += 1;
-            } else if (voldy.hp <= 0) {
-              const failedInShootMode = gameMode === "shoot";
-              triggerFailModal({
-                message: "Voldy ha caído ¡Pero aún no se rinde!",
-                statValue: `0 / ${voldy.maxHp} HP`,
-                statLabel: "HP restante",
-                retryAction: failedInShootMode ? "retryShoot" : "resetAll"
-              });
+            if (voldy.frameIndex < animCfg.frames - 1) voldy.frameIndex += 1;
+            else if (voldy.hp <= 0) {
+              triggerFailModal({ message: "Voldy ha caído ¡Pero aún no se rinde!", statValue: `0 / ${voldy.maxHp} HP`, statLabel: "HP restante", retryAction: gameMode === "shoot" ? "retryShoot" : "resetAll" });
               break;
             } else {
               voldy.downHoldTimer -= frameDuration;
-              if (voldy.downHoldTimer <= 0) {
-                voldy.state = "getUp";
-                voldy.frameIndex = 0;
-                voldy.frameTimer = 0;
-                roundStatusEl.textContent = "¡ARRIBA, VOLDY!";
-                break;
-              }
+              if (voldy.downHoldTimer <= 0) { voldy.state = "getUp"; voldy.frameIndex = 0; voldy.frameTimer = 0; roundStatusEl.textContent = "¡ARRIBA, VOLDY!"; break; }
             }
           } else if (voldy.state === "getUp") {
             voldy.frameIndex += 1;
             if (voldy.frameIndex >= animCfg.frames) {
               resolveSustainedInput();
-              if (!roundOver) {
-                roundStatusEl.textContent = gameMode === "shoot"
-                  ? (shootTimerStarted ? "MODO DISPARO" : "¡ESQUIVA!")
-                  : (fightTimerStarted ? "MODO PELEA" : "¡PELEA!");
-              }
+              if (!roundOver) roundStatusEl.textContent = gameMode === "shoot" ? (shootTimerStarted ? "MODO DISPARO" : "¡ESQUIVA!") : (fightTimerStarted ? "MODO PELEA" : "¡PELEA!");
               break;
             }
           } else if (voldy.state === "guard" || voldy.state === "crouch") {
-            if (voldy.frameIndex < animCfg.holdFrame) {
-              voldy.frameIndex += 1;
-            }
+            if (voldy.frameIndex < animCfg.holdFrame) voldy.frameIndex += 1;
           } else if (voldy.state === "jump") {
-            if (voldy.frameIndex < animCfg.frames - 1) {
-              voldy.frameIndex += 1;
-            }
+            if (voldy.frameIndex < animCfg.frames - 1) voldy.frameIndex += 1;
           } else if (animCfg.loop) {
             voldy.frameIndex = (voldy.frameIndex + 1) % animCfg.frames;
           } else {
             voldy.frameIndex += 1;
-            if (voldy.frameIndex >= animCfg.frames) {
-              resolveSustainedInput();
-              break;
-            }
+            if (voldy.frameIndex >= animCfg.frames) { resolveSustainedInput(); break; }
           }
         }
 
         if (!fadeLockActive && !roundOver) {
           if (isKnockdownState(voldy.state)) {
-            if (voldy.hp > 0 && trainingBot.returningToStart) {
-              updateBotReturnRun(dt);
-            } else {
-              trainingBot.returningToStart = false;
-              trainingBot.state = "idle";
-              trainingBot.frameIndex = 0;
-              trainingBot.frameTimer = 0;
-            }
+            if (voldy.hp > 0 && trainingBot.returningToStart) updateBotReturnRun(dt);
+            else { trainingBot.returningToStart = false; trainingBot.state = "idle"; trainingBot.frameIndex = 0; trainingBot.frameTimer = 0; }
           } else if (trainingBot.returningToStart) {
             updateBotReturnRun(dt);
           } else if (gameMode === "shoot") {
@@ -4373,46 +3617,26 @@
               if (shootTimerStarted) {
                 shootElapsedSec += dt;
                 const currentTier = getShootTier();
-                if (currentTier > lastShootTier) {
-                  lastShootTier = currentTier;
-                  trainingBot.shootCooldown = Math.min(trainingBot.shootCooldown, getCurrentShootInterval());
-                }
+                if (currentTier > lastShootTier) { lastShootTier = currentTier; trainingBot.shootCooldown = Math.min(trainingBot.shootCooldown, getCurrentShootInterval()); }
               }
-
               trainingBot.shootCooldown -= dt;
-              if (trainingBot.shootCooldown <= 0) {
-                spawnLaserShot();
-                trainingBot.shootCooldown = getCurrentShootInterval();
-              }
+              if (trainingBot.shootCooldown <= 0) { spawnLaserShot(); trainingBot.shootCooldown = getCurrentShootInterval(); }
             }
           } else {
             checkSmallStepRetreat();
-
             if (trainingBot.steppingBack && trainingBot.stepTargetX !== null) {
               const diff = trainingBot.stepTargetX - trainingBot.x;
               if (Math.abs(diff) > 2) {
                 trainingBot.state = "run";
                 trainingBot.facing = diff >= 0 ? "east" : "west";
                 const step = Math.sign(diff) * trainingBot.runSpeed * dt;
-                trainingBot.x = Math.abs(step) >= Math.abs(diff)
-                  ? trainingBot.stepTargetX
-                  : trainingBot.x + step;
-
+                trainingBot.x = Math.abs(step) >= Math.abs(diff) ? trainingBot.stepTargetX : trainingBot.x + step;
                 const botRunCfg = BOT_ANIMS.run[trainingBot.facing];
                 trainingBot.frameTimer += dt;
-                const runFrameDur = 1 / botRunCfg.fps;
-                while (trainingBot.frameTimer >= runFrameDur) {
-                  trainingBot.frameTimer -= runFrameDur;
-                  trainingBot.frameIndex = (trainingBot.frameIndex + 1) % botRunCfg.frames;
-                }
+                while (trainingBot.frameTimer >= 1 / botRunCfg.fps) { trainingBot.frameTimer -= 1 / botRunCfg.fps; trainingBot.frameIndex = (trainingBot.frameIndex + 1) % botRunCfg.frames; }
               } else {
-                trainingBot.x = trainingBot.stepTargetX;
-                trainingBot.steppingBack = false;
-                trainingBot.stepTargetX = null;
-                trainingBot.stepCooldown = 0.22;
-                trainingBot.state = "idle";
-                trainingBot.frameIndex = 0;
-                trainingBot.frameTimer = 0;
+                trainingBot.x = trainingBot.stepTargetX; trainingBot.steppingBack = false; trainingBot.stepTargetX = null;
+                trainingBot.stepCooldown = 0.22; trainingBot.state = "idle"; trainingBot.frameIndex = 0; trainingBot.frameTimer = 0;
                 trainingBot.facing = voldy.x <= trainingBot.x ? "west" : "east";
               }
             } else if (trainingBot.botUnlockedByVoldy) {
@@ -4420,39 +3644,18 @@
                 trainingBot.facing = voldy.x <= trainingBot.x ? "west" : "east";
                 const distToVoldy = Math.abs(voldy.x - trainingBot.x);
                 trainingBot.attackCooldown -= dt;
-
                 if (distToVoldy > BOT_APPROACH_MIN_DIST) {
-                  if (trainingBot.state !== "run") {
-                    trainingBot.state = "run";
-                    trainingBot.frameIndex = 0;
-                    trainingBot.frameTimer = 0;
-                  }
-                  const botSign = trainingBot.facing === "east" ? 1 : -1;
-                  const maxStep = Math.max(0, distToVoldy - BOT_APPROACH_MIN_DIST);
-                  const stepDist = Math.min(trainingBot.runSpeed * dt, maxStep);
-                  moveBotWithoutCrowding(botSign * stepDist);
-
+                  if (trainingBot.state !== "run") { trainingBot.state = "run"; trainingBot.frameIndex = 0; trainingBot.frameTimer = 0; }
+                  moveBotWithoutCrowding((trainingBot.facing === "east" ? 1 : -1) * Math.min(trainingBot.runSpeed * dt, Math.max(0, distToVoldy - BOT_APPROACH_MIN_DIST)));
                   const botRunCfg = BOT_ANIMS.run[trainingBot.facing];
                   trainingBot.frameTimer += dt;
-                  const runFrameDur = 1 / botRunCfg.fps;
-                  while (trainingBot.frameTimer >= runFrameDur) {
-                    trainingBot.frameTimer -= runFrameDur;
-                    trainingBot.frameIndex = (trainingBot.frameIndex + 1) % botRunCfg.frames;
-                  }
+                  while (trainingBot.frameTimer >= 1 / botRunCfg.fps) { trainingBot.frameTimer -= 1 / botRunCfg.fps; trainingBot.frameIndex = (trainingBot.frameIndex + 1) % botRunCfg.frames; }
                 } else {
-                  if (trainingBot.state === "run") {
-                    trainingBot.state = "idle";
-                    trainingBot.frameIndex = 0;
-                    trainingBot.frameTimer = 0;
-                  }
+                  if (trainingBot.state === "run") { trainingBot.state = "idle"; trainingBot.frameIndex = 0; trainingBot.frameTimer = 0; }
                   if (trainingBot.attackCooldown <= 0) {
                     trainingBot.state = trainingBot.nextAttackType;
-                    trainingBot.nextAttackType =
-                      trainingBot.nextAttackType === "surpriseUppercut" ? "flyingKick" : "surpriseUppercut";
-                    trainingBot.frameIndex = 0;
-                    trainingBot.frameTimer = 0;
-                    trainingBot.attackHasHit = false;
-                    trainingBot.attackCooldown = 2.1;
+                    trainingBot.nextAttackType = trainingBot.nextAttackType === "surpriseUppercut" ? "flyingKick" : "surpriseUppercut";
+                    trainingBot.frameIndex = 0; trainingBot.frameTimer = 0; trainingBot.attackHasHit = false; trainingBot.attackCooldown = 2.1;
                   }
                 }
               } else if (trainingBot.state === "flyingKick" || trainingBot.state === "surpriseUppercut") {
@@ -4460,26 +3663,14 @@
                 const botAttackCfg = BOT_ANIMS[activeType][trainingBot.facing];
                 const botSign = trainingBot.facing === "east" ? 1 : -1;
                 const currentDist = Math.abs(trainingBot.x - voldy.x);
-
-                if (activeType === "flyingKick" && trainingBot.frameIndex >= 1 && trainingBot.frameIndex <= 4 && currentDist > BOT_MIN_SEPARATION) {
-                  moveBotWithoutCrowding(botSign * 120 * dt);
-                } else if (activeType === "surpriseUppercut" && trainingBot.frameIndex >= 2 && trainingBot.frameIndex <= 4 && currentDist > BOT_MIN_SEPARATION) {
-                  moveBotWithoutCrowding(botSign * 65 * dt);
-                }
-
+                if (activeType === "flyingKick" && trainingBot.frameIndex >= 1 && trainingBot.frameIndex <= 4 && currentDist > BOT_MIN_SEPARATION) moveBotWithoutCrowding(botSign * 120 * dt);
+                else if (activeType === "surpriseUppercut" && trainingBot.frameIndex >= 2 && trainingBot.frameIndex <= 4 && currentDist > BOT_MIN_SEPARATION) moveBotWithoutCrowding(botSign * 65 * dt);
                 trainingBot.frameTimer += dt;
-                const botFrameDur = 1 / botAttackCfg.fps;
-                while (trainingBot.frameTimer >= botFrameDur) {
-                  trainingBot.frameTimer -= botFrameDur;
+                while (trainingBot.frameTimer >= 1 / botAttackCfg.fps) {
+                  trainingBot.frameTimer -= 1 / botAttackCfg.fps;
                   trainingBot.frameIndex += 1;
-                  if (trainingBot.frameIndex >= botAttackCfg.frames) {
-                    trainingBot.state = "idle";
-                    trainingBot.frameIndex = 0;
-                    trainingBot.frameTimer = 0;
-                    break;
-                  }
+                  if (trainingBot.frameIndex >= botAttackCfg.frames) { trainingBot.state = "idle"; trainingBot.frameIndex = 0; trainingBot.frameTimer = 0; break; }
                 }
-
                 checkBotAttackCollision(botAttackCfg, activeType);
               }
             } else {
@@ -4492,117 +3683,63 @@
         for (let i = projectiles.length - 1; i >= 0; i--) {
           const p = projectiles[i];
           p.x += p.vx * dt;
-
           if (!p.resolved && !isKnockdownState(voldy.state) && Math.abs(p.x - voldy.x) <= 28) {
             p.resolved = true;
-            const evaded =
-              (p.type === "eye" && (voldy.isKneeling || voldy.state === "crouch")) ||
-              (p.type === "knee" && voldy.jumpOffsetY > 24);
-
-            if (evaded) {
+            if ((p.type === "eye" && (voldy.isKneeling || voldy.state === "crouch")) || (p.type === "knee" && voldy.jumpOffsetY > 24)) {
               voldy.consecutiveUndefendedHits = 0;
               trainingBot.shotsDodged += 1;
             } else {
-              applyVoldyDamage(LASER_DAMAGE, "LASER!", {
-                isFullDamage: true,
-                isDefended: false
-              });
+              applyVoldyDamage(LASER_DAMAGE, "LASER!", { isFullDamage: true, isDefended: false });
               projectiles.splice(i, 1);
               continue;
             }
           }
-
-          if (p.x < -80 || p.x > STAGE_WIDTH + 80) {
-            projectiles.splice(i, 1);
-          }
+          if (p.x < -80 || p.x > STAGE_WIDTH + 80) projectiles.splice(i, 1);
         }
 
-        if (!roundOver && gameMode === "fight" && isAttackState(voldy.state)) {
-          checkAttackCollision(animCfg);
-        }
-
-        if (trainingBot.hurtTimer > 0) {
-          trainingBot.hurtTimer = Math.max(0, trainingBot.hurtTimer - dt);
-        }
+        if (!roundOver && gameMode === "fight" && isAttackState(voldy.state)) checkAttackCollision(animCfg);
+        if (trainingBot.hurtTimer > 0) trainingBot.hurtTimer = Math.max(0, trainingBot.hurtTimer - dt);
         trainingBot.recoilX *= Math.pow(0.001, dt);
 
-        for (let i = dodgeAfterimages.length - 1; i >= 0; i--) {
-          dodgeAfterimages[i].alpha -= 1.85 * dt;
-          if (dodgeAfterimages[i].alpha <= 0) dodgeAfterimages.splice(i, 1);
-        }
-
-        for (let i = floatingNumbers.length - 1; i >= 0; i--) {
-          floatingNumbers[i].y -= 42 * dt;
-          floatingNumbers[i].life -= dt;
-          if (floatingNumbers[i].life <= 0) floatingNumbers.splice(i, 1);
-        }
-
-        for (let i = hitSparks.length - 1; i >= 0; i--) {
-          const s = hitSparks[i];
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-          s.vy += 320 * dt;
-          s.life -= dt;
-          if (s.life <= 0) hitSparks.splice(i, 1);
-        }
+        for (let i = dodgeAfterimages.length - 1; i >= 0; i--) { dodgeAfterimages[i].alpha -= 1.85 * dt; if (dodgeAfterimages[i].alpha <= 0) dodgeAfterimages.splice(i, 1); }
+        for (let i = floatingNumbers.length - 1; i >= 0; i--) { floatingNumbers[i].y -= 42 * dt; floatingNumbers[i].life -= dt; if (floatingNumbers[i].life <= 0) floatingNumbers.splice(i, 1); }
+        for (let i = hitSparks.length - 1; i >= 0; i--) { const s = hitSparks[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 320 * dt; s.life -= dt; if (s.life <= 0) hitSparks.splice(i, 1); }
 
         syncRunSound();
         updateHud();
       }
 
-      // =========================================================================
-      // 7. RENDERING
-      // =========================================================================
       function drawAnchoredBackgroundImage(targetCtx, img) {
         const scale = Math.max(STAGE_WIDTH / img.width, CANVAS_HEIGHT / img.height);
-        const drawW = img.width * scale;
-        const drawH = img.height * scale;
-        const drawX = (STAGE_WIDTH - drawW) * 0.5;
-        const bgFloorY = drawH * 0.60;
-        const drawY = FLOOR_Y - bgFloorY;
-
-        targetCtx.drawImage(img, drawX, drawY, drawW, drawH);
+        const drawW = img.width * scale, drawH = img.height * scale;
+        targetCtx.drawImage(img, (STAGE_WIDTH - drawW) * 0.5, FLOOR_Y - drawH * 0.60, drawW, drawH);
       }
 
       function drawHologramSquareDissolve() {
         if (!isHologramFadeActive()) return;
-
         if (hologramAlpha >= 0.999) {
           drawAnchoredBackgroundImage(ctx, hologramBgImage);
           ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
           ctx.fillRect(0, 0, STAGE_WIDTH, CANVAS_HEIGHT);
           return;
         }
-
         ensureHologramSquareGrid(STAGE_WIDTH, CANVAS_HEIGHT);
-
         hologramLayerCtx.clearRect(0, 0, STAGE_WIDTH, CANVAS_HEIGHT);
         drawAnchoredBackgroundImage(hologramLayerCtx, hologramBgImage);
         hologramLayerCtx.fillStyle = "rgba(0, 0, 0, 0.16)";
         hologramLayerCtx.fillRect(0, 0, STAGE_WIDTH, CANVAS_HEIGHT);
-
-        const dissolveProgress = 1 - hologramAlpha;
-        const edgeBand = 0.16;
-
+        const dissolveProgress = 1 - hologramAlpha, edgeBand = 0.16;
         for (let r = 0; r < hologramGridRows; r++) {
           const y = r * HOLOGRAM_TILE_SIZE;
           for (let c = 0; c < hologramGridCols; c++) {
-            const x = c * HOLOGRAM_TILE_SIZE;
-            const threshold = hologramTileSeeds[r * hologramGridCols + c];
-
-            if (dissolveProgress >= threshold + edgeBand) {
-              hologramLayerCtx.clearRect(x, y, HOLOGRAM_TILE_SIZE, HOLOGRAM_TILE_SIZE);
-            } else if (dissolveProgress > threshold) {
+            const x = c * HOLOGRAM_TILE_SIZE, threshold = hologramTileSeeds[r * hologramGridCols + c];
+            if (dissolveProgress >= threshold + edgeBand) hologramLayerCtx.clearRect(x, y, HOLOGRAM_TILE_SIZE, HOLOGRAM_TILE_SIZE);
+            else if (dissolveProgress > threshold) {
               const t = (dissolveProgress - threshold) / edgeBand;
               const size = Math.max(6, Math.round(HOLOGRAM_TILE_SIZE * (1 - t * 0.55)));
               const pad = Math.floor((HOLOGRAM_TILE_SIZE - size) * 0.5);
-
               hologramLayerCtx.clearRect(x, y, HOLOGRAM_TILE_SIZE, HOLOGRAM_TILE_SIZE);
-              hologramLayerCtx.drawImage(
-                hologramLayerCanvas,
-                x, y, HOLOGRAM_TILE_SIZE, HOLOGRAM_TILE_SIZE,
-                x + pad, y + pad, size, size
-              );
+              hologramLayerCtx.drawImage(hologramLayerCanvas, x, y, HOLOGRAM_TILE_SIZE, HOLOGRAM_TILE_SIZE, x + pad, y + pad, size, size);
               hologramLayerCtx.globalAlpha = Math.max(0, (1 - t) * 0.95);
               hologramLayerCtx.fillStyle = VOLDY_ORANGE;
               hologramLayerCtx.fillRect(x + pad, y + pad, size, size);
@@ -4610,7 +3747,6 @@
             }
           }
         }
-
         ctx.drawImage(hologramLayerCanvas, 0, 0);
       }
 
@@ -4620,7 +3756,6 @@
           ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
           ctx.fillRect(0, 0, STAGE_WIDTH, CANVAS_HEIGHT);
         }
-
         drawHologramSquareDissolve();
       }
 
@@ -4630,203 +3765,82 @@
         targetCtx.globalAlpha = 0.88 * pulse;
         targetCtx.shadowColor = "#ffe28a";
         targetCtx.shadowBlur = 32;
-
-        const auraGrad = targetCtx.createRadialGradient(
-          centerX,
-          footY - 46 * (scale / 1.85),
-          6,
-          centerX,
-          footY - 46 * (scale / 1.85),
-          62 * (scale / 1.85)
-        );
+        const auraGrad = targetCtx.createRadialGradient(centerX, footY - 46 * (scale / 1.85), 6, centerX, footY - 46 * (scale / 1.85), 62 * (scale / 1.85));
         auraGrad.addColorStop(0, "rgba(255, 246, 214, 0.72)");
         auraGrad.addColorStop(0.55, "rgba(255, 226, 138, 0.56)");
         auraGrad.addColorStop(1, "rgba(255, 226, 138, 0)");
-
         targetCtx.fillStyle = auraGrad;
         targetCtx.beginPath();
-        targetCtx.ellipse(
-          centerX,
-          footY - 46 * (scale / 1.85),
-          45 * (scale / 1.85),
-          58 * (scale / 1.85),
-          0,
-          0,
-          Math.PI * 2
-        );
+        targetCtx.ellipse(centerX, footY - 46 * (scale / 1.85), 45 * (scale / 1.85), 58 * (scale / 1.85), 0, 0, Math.PI * 2);
         targetCtx.fill();
         targetCtx.restore();
       }
 
       function drawFullBodyBlockArc(targetCtx, centerX, footY, facing, isDodgeFinish, scale = VOLDY_SCALE) {
-        const isEast = facing === "east";
-        const sRatio = scale / 1.85;
-        const arcCenterX = centerX + (isEast ? 10 * sRatio : -10 * sRatio);
-        const arcCenterY = footY - 48 * sRatio;
-        const radiusX = 36 * sRatio;
-        const radiusY = 74 * sRatio;
-        const startAngle = isEast ? -0.64 : Math.PI - 0.64;
-        const endAngle = isEast ? 0.64 : Math.PI + 0.64;
-
+        const isEast = facing === "east", sRatio = scale / 1.85;
+        const arcCenterX = centerX + (isEast ? 10 * sRatio : -10 * sRatio), arcCenterY = footY - 48 * sRatio;
+        const startAngle = isEast ? -0.64 : Math.PI - 0.64, endAngle = isEast ? 0.64 : Math.PI + 0.64;
         targetCtx.save();
         targetCtx.lineCap = "round";
-        targetCtx.strokeStyle = "#ff2a2a";
-        targetCtx.shadowColor = "#ff1e1e";
-        targetCtx.shadowBlur = isDodgeFinish ? 42 : 52;
-        targetCtx.lineWidth = (isDodgeFinish ? 7 : 9) * sRatio;
-        targetCtx.globalAlpha = 0.96;
-        targetCtx.beginPath();
-        targetCtx.ellipse(arcCenterX, arcCenterY, radiusX, radiusY, 0, startAngle, endAngle, false);
-        targetCtx.stroke();
-
-        targetCtx.shadowColor = "#ff9d2e";
-        targetCtx.shadowBlur = isDodgeFinish ? 34 : 44;
-        targetCtx.lineWidth = (isDodgeFinish ? 4.5 : 5.5) * sRatio;
-        targetCtx.strokeStyle = "#ff5e2e";
-        targetCtx.globalAlpha = 1;
-        targetCtx.beginPath();
-        targetCtx.ellipse(arcCenterX, arcCenterY, radiusX, radiusY, 0, startAngle, endAngle, false);
-        targetCtx.stroke();
-
-        targetCtx.shadowBlur = 18;
-        targetCtx.shadowColor = "#ffe28a";
-        targetCtx.strokeStyle = "#ffe28a";
-        targetCtx.lineWidth = (isDodgeFinish ? 2.4 : 3) * sRatio;
-        targetCtx.beginPath();
-        targetCtx.ellipse(arcCenterX, arcCenterY, radiusX, radiusY, 0, startAngle, endAngle, false);
-        targetCtx.stroke();
+        targetCtx.strokeStyle = "#ff2a2a"; targetCtx.shadowColor = "#ff1e1e"; targetCtx.shadowBlur = isDodgeFinish ? 42 : 52; targetCtx.lineWidth = (isDodgeFinish ? 7 : 9) * sRatio; targetCtx.globalAlpha = 0.96;
+        targetCtx.beginPath(); targetCtx.ellipse(arcCenterX, arcCenterY, 36 * sRatio, 74 * sRatio, 0, startAngle, endAngle, false); targetCtx.stroke();
+        targetCtx.shadowColor = "#ff9d2e"; targetCtx.shadowBlur = isDodgeFinish ? 34 : 44; targetCtx.lineWidth = (isDodgeFinish ? 4.5 : 5.5) * sRatio; targetCtx.strokeStyle = "#ff5e2e"; targetCtx.globalAlpha = 1;
+        targetCtx.beginPath(); targetCtx.ellipse(arcCenterX, arcCenterY, 36 * sRatio, 74 * sRatio, 0, startAngle, endAngle, false); targetCtx.stroke();
+        targetCtx.shadowBlur = 18; targetCtx.shadowColor = "#ffe28a"; targetCtx.strokeStyle = "#ffe28a"; targetCtx.lineWidth = (isDodgeFinish ? 2.4 : 3) * sRatio;
+        targetCtx.beginPath(); targetCtx.ellipse(arcCenterX, arcCenterY, 36 * sRatio, 74 * sRatio, 0, startAngle, endAngle, false); targetCtx.stroke();
         targetCtx.restore();
       }
 
       function drawVoldyFrameSpec(targetCtx, centerX, footY, scale, facing, frameSpec, floorDropPx = 0) {
         if (!usingExternalSheet || !spriteSheetImage) return;
-
-        const cellW = VOLDY_SPEC.spritesheet.cell_size.width;
-        const cellH = VOLDY_SPEC.spritesheet.cell_size.height;
-        const drawW = cellW * scale;
-        const drawH = cellH * scale;
-        const dx = Math.round(centerX - drawW * 0.5);
-        const dy = Math.round(footY - drawH + 14 * scale + floorDropPx);
-
+        const cellW = VOLDY_SPEC.spritesheet.cell_size.width, cellH = VOLDY_SPEC.spritesheet.cell_size.height;
+        const drawW = cellW * scale, drawH = cellH * scale;
         targetCtx.imageSmoothingEnabled = false;
-        targetCtx.drawImage(
-          spriteSheetImage,
-          frameSpec.col * cellW,
-          frameSpec.row * cellH,
-          cellW,
-          cellH,
-          dx,
-          dy,
-          drawW,
-          drawH
-        );
+        targetCtx.drawImage(spriteSheetImage, frameSpec.col * cellW, frameSpec.row * cellH, cellW, cellH, Math.round(centerX - drawW * 0.5), Math.round(footY - drawH + 14 * scale + floorDropPx), drawW, drawH);
       }
 
       function drawVoldySprite(targetCtx, centerX, footY, scale = VOLDY_SCALE) {
         if (!usingExternalSheet || !spriteSheetImage) return;
-
         const renderY = footY - voldy.jumpOffsetY;
-
-        if (voldy.surgeActiveTimer > 0) {
-          drawYellowSurgeAura(targetCtx, centerX, renderY, scale);
-        }
-
-        const isLastFallFrame = isVoldyLastFallFrame();
-        const floorDropPx = isLastFallFrame ? 16 : 0;
-
+        if (voldy.surgeActiveTimer > 0) drawYellowSurgeAura(targetCtx, centerX, renderY, scale);
         const frameSpec = getResolvedFrameSpec(voldy.state, voldy.facing, voldy.frameIndex);
-        drawVoldyFrameSpec(targetCtx, centerX, renderY, scale, voldy.facing, frameSpec, floorDropPx);
-
-        if (voldy.state === "guard" || (voldy.state === "dodge" && !frameSpec.moving)) {
-          drawFullBodyBlockArc(targetCtx, centerX, renderY, voldy.facing, voldy.state === "dodge", scale);
-        }
+        drawVoldyFrameSpec(targetCtx, centerX, renderY, scale, voldy.facing, frameSpec, isVoldyLastFallFrame() ? 16 : 0);
+        if (voldy.state === "guard" || (voldy.state === "dodge" && !frameSpec.moving)) drawFullBodyBlockArc(targetCtx, centerX, renderY, voldy.facing, voldy.state === "dodge", scale);
       }
 
       function drawOpaqueRedShapeGlow(targetCtx, dx, dy, drawW, drawH, frameSpec) {
         if (!usingBotExternalSheet || !botSpriteSheetImage) return;
-
-        const pad = 48;
-        const offW = Math.ceil(drawW + pad * 2);
-        const offH = Math.ceil(drawH + pad * 2);
-        if (botGlowCanvas.width !== offW || botGlowCanvas.height !== offH) {
-          botGlowCanvas.width = offW;
-          botGlowCanvas.height = offH;
-        }
-
+        const pad = 48, offW = Math.ceil(drawW + pad * 2), offH = Math.ceil(drawH + pad * 2);
+        if (botGlowCanvas.width !== offW || botGlowCanvas.height !== offH) { botGlowCanvas.width = offW; botGlowCanvas.height = offH; }
         botGlowCtx.clearRect(0, 0, offW, offH);
         botGlowCtx.save();
         botGlowCtx.imageSmoothingEnabled = false;
-
-        const cellW = BOT_SPEC.spritesheet.cell_size.width;
-        const cellH = BOT_SPEC.spritesheet.cell_size.height;
-        botGlowCtx.drawImage(
-          botSpriteSheetImage,
-          frameSpec.col * cellW,
-          frameSpec.row * cellH,
-          cellW,
-          cellH,
-          pad,
-          pad,
-          drawW,
-          drawH
-        );
-
+        const cellW = BOT_SPEC.spritesheet.cell_size.width, cellH = BOT_SPEC.spritesheet.cell_size.height;
+        botGlowCtx.drawImage(botSpriteSheetImage, frameSpec.col * cellW, frameSpec.row * cellH, cellW, cellH, pad, pad, drawW, drawH);
         botGlowCtx.globalCompositeOperation = "source-in";
         botGlowCtx.fillStyle = "rgba(255, 24, 24, 0.96)";
         botGlowCtx.fillRect(0, 0, offW, offH);
         botGlowCtx.restore();
-
         targetCtx.save();
         targetCtx.imageSmoothingEnabled = false;
-        targetCtx.globalAlpha = 0.96;
-        targetCtx.shadowColor = "#ff1414";
-        targetCtx.shadowBlur = 38;
-        targetCtx.drawImage(botGlowCanvas, dx - pad, dy - pad);
-
-        targetCtx.globalAlpha = 0.92;
-        targetCtx.shadowColor = "#ff3b3b";
-        targetCtx.shadowBlur = 24;
-        targetCtx.drawImage(botGlowCanvas, dx - pad, dy - pad);
+        targetCtx.globalAlpha = 0.96; targetCtx.shadowColor = "#ff1414"; targetCtx.shadowBlur = 38; targetCtx.drawImage(botGlowCanvas, dx - pad, dy - pad);
+        targetCtx.globalAlpha = 0.92; targetCtx.shadowColor = "#ff3b3b"; targetCtx.shadowBlur = 24; targetCtx.drawImage(botGlowCanvas, dx - pad, dy - pad);
         targetCtx.restore();
       }
 
       function drawTrainingRobot(targetCtx, centerX, footY, scale = BOT_SCALE) {
         if (!usingBotExternalSheet || !botSpriteSheetImage) return;
-
-        const rx = centerX + trainingBot.recoilX;
-        const isHurt = trainingBot.hurtTimer > 0;
+        const rx = centerX + trainingBot.recoilX, isHurt = trainingBot.hurtTimer > 0;
         const frameSpec = getBotFrameSpec(trainingBot.state, trainingBot.facing, trainingBot.frameIndex);
-
-        const cellW = BOT_SPEC.spritesheet.cell_size.width;
-        const cellH = BOT_SPEC.spritesheet.cell_size.height;
-        const drawW = cellW * scale;
-        const drawH = cellH * scale;
-        const dx = Math.round(rx - drawW * 0.5);
-        const dy = Math.round(footY - drawH + 14 * scale);
-
+        const cellW = BOT_SPEC.spritesheet.cell_size.width, cellH = BOT_SPEC.spritesheet.cell_size.height;
+        const drawW = cellW * scale, drawH = cellH * scale;
+        const dx = Math.round(rx - drawW * 0.5), dy = Math.round(footY - drawH + 14 * scale);
         targetCtx.save();
         targetCtx.fillStyle = "rgba(0,0,0,0.5)";
-        targetCtx.beginPath();
-        targetCtx.ellipse(rx, footY + 2, 42, 11, 0, 0, Math.PI * 2);
-        targetCtx.fill();
-
-        if (isHurt) {
-          drawOpaqueRedShapeGlow(targetCtx, dx, dy, drawW, drawH, frameSpec);
-        }
-
+        targetCtx.beginPath(); targetCtx.ellipse(rx, footY + 2, 42, 11, 0, 0, Math.PI * 2); targetCtx.fill();
+        if (isHurt) drawOpaqueRedShapeGlow(targetCtx, dx, dy, drawW, drawH, frameSpec);
         targetCtx.imageSmoothingEnabled = false;
-        targetCtx.drawImage(
-          botSpriteSheetImage,
-          frameSpec.col * cellW,
-          frameSpec.row * cellH,
-          cellW,
-          cellH,
-          dx,
-          dy,
-          drawW,
-          drawH
-        );
-
+        targetCtx.drawImage(botSpriteSheetImage, frameSpec.col * cellW, frameSpec.row * cellH, cellW, cellH, dx, dy, drawW, drawH);
         targetCtx.restore();
       }
 
@@ -4835,45 +3849,20 @@
           const half = p.length * 0.5;
           targetCtx.save();
           targetCtx.lineCap = "round";
-
-          targetCtx.strokeStyle = "#ff8c1a";
-          targetCtx.shadowColor = "#ff6a00";
-          targetCtx.shadowBlur = 18;
-          targetCtx.lineWidth = 7;
-          targetCtx.beginPath();
-          targetCtx.moveTo(p.x - half, p.y);
-          targetCtx.lineTo(p.x + half, p.y);
-          targetCtx.stroke();
-
-          targetCtx.shadowBlur = 6;
-          targetCtx.shadowColor = "#ff2a2a";
-          targetCtx.strokeStyle = "#ff1f1f";
-          targetCtx.lineWidth = 3;
-          targetCtx.beginPath();
-          targetCtx.moveTo(p.x - half, p.y);
-          targetCtx.lineTo(p.x + half, p.y);
-          targetCtx.stroke();
-
+          targetCtx.strokeStyle = "#ff8c1a"; targetCtx.shadowColor = "#ff6a00"; targetCtx.shadowBlur = 18; targetCtx.lineWidth = 7;
+          targetCtx.beginPath(); targetCtx.moveTo(p.x - half, p.y); targetCtx.lineTo(p.x + half, p.y); targetCtx.stroke();
+          targetCtx.shadowBlur = 6; targetCtx.shadowColor = "#ff2a2a"; targetCtx.strokeStyle = "#ff1f1f"; targetCtx.lineWidth = 3;
+          targetCtx.beginPath(); targetCtx.moveTo(p.x - half, p.y); targetCtx.lineTo(p.x + half, p.y); targetCtx.stroke();
           targetCtx.restore();
         });
       }
 
       function renderPortraits() {
         voldyPortraitCtx.clearRect(0, 0, 80, 80);
-        if (usingExternalSheet && spriteSheetImage) {
-          voldyPortraitCtx.imageSmoothingEnabled = false;
-          voldyPortraitCtx.drawImage(spriteSheetImage, 2 * 80, 0, 80, 80, 0, 0, 80, 80);
-        }
-
+        if (usingExternalSheet && spriteSheetImage) { voldyPortraitCtx.imageSmoothingEnabled = false; voldyPortraitCtx.drawImage(spriteSheetImage, 2 * 80, 0, 80, 80, 0, 0, 80, 80); }
         botPortraitCtx.clearRect(0, 0, 80, 80);
-        if (usingBotExternalSheet && botSpriteSheetImage) {
-          botPortraitCtx.imageSmoothingEnabled = false;
-          botPortraitCtx.drawImage(botSpriteSheetImage, 6 * 80, 0, 80, 80, 0, 0, 80, 80);
-        }
-
-        if (introOpen) {
-          renderIntroSlideDemo();
-        }
+        if (usingBotExternalSheet && botSpriteSheetImage) { botPortraitCtx.imageSmoothingEnabled = false; botPortraitCtx.drawImage(botSpriteSheetImage, 6 * 80, 0, 80, 80, 0, 0, 80, 80); }
+        if (introOpen) renderIntroSlideDemo();
       }
 
       function renderArena() {
@@ -4881,63 +3870,38 @@
           arenaCanvas.width = STAGE_WIDTH;
           arenaCanvas.height = CANVAS_HEIGHT;
         }
-
         ctx.clearRect(0, 0, STAGE_WIDTH, CANVAS_HEIGHT);
         drawArenaBackground();
-
         if (usingExternalSheet && spriteSheetImage) {
           const onLastFallFrame = isVoldyLastFallFrame();
-          const shadowY = CHARACTER_FLOOR_Y + (onLastFallFrame ? -10 : 2);
-          const shadowRadiusX = onLastFallFrame ? 54 : 26;
-          const shadowRadiusY = onLastFallFrame ? 9 : 7;
           ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
           ctx.beginPath();
-          ctx.ellipse(voldy.x, shadowY, shadowRadiusX, shadowRadiusY, 0, 0, Math.PI * 2);
+          ctx.ellipse(voldy.x, CHARACTER_FLOOR_Y + (onLastFallFrame ? -10 : 2), onLastFallFrame ? 54 : 26, onLastFallFrame ? 9 : 7, 0, 0, Math.PI * 2);
           ctx.fill();
         }
-
         drawTrainingRobot(ctx, trainingBot.x, CHARACTER_FLOOR_Y, BOT_SCALE);
-
         dodgeAfterimages.forEach((ghost) => {
-          ctx.save();
-          ctx.globalAlpha = ghost.alpha;
+          ctx.save(); ctx.globalAlpha = ghost.alpha;
           drawVoldyFrameSpec(ctx, ghost.x, CHARACTER_FLOOR_Y - voldy.jumpOffsetY, VOLDY_SCALE, ghost.facing, ghost.frameSpec);
           ctx.restore();
         });
-
         drawVoldySprite(ctx, voldy.x, CHARACTER_FLOOR_Y, VOLDY_SCALE);
         drawLaserProjectiles(ctx);
-
-        hitSparks.forEach((s) => {
-          ctx.fillStyle = "#ffe28a";
-          ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
-        });
-
+        hitSparks.forEach((s) => { ctx.fillStyle = "#ffe28a"; ctx.fillRect(s.x - 3, s.y - 3, 6, 6); });
         floatingNumbers.forEach((f) => {
           ctx.save();
-          ctx.font = 'bold 14px "Press Start 2P", monospace';
-          ctx.textAlign = "center";
-          ctx.fillStyle = "#000000";
-          ctx.fillText(f.value, f.x + 2, f.y + 2);
-          ctx.fillStyle = "#ff9d2e";
-          ctx.fillText(f.value, f.x, f.y);
-
-          ctx.font = '8px "Press Start 2P", monospace';
-          ctx.fillStyle = "#fff6d6";
-          ctx.fillText(f.label, f.x, f.y - 16);
+          ctx.font = 'bold 14px "Press Start 2P", monospace'; ctx.textAlign = "center";
+          ctx.fillStyle = "#000000"; ctx.fillText(f.value, f.x + 2, f.y + 2);
+          ctx.fillStyle = "#ff9d2e"; ctx.fillText(f.value, f.x, f.y);
+          ctx.font = '8px "Press Start 2P", monospace'; ctx.fillStyle = "#fff6d6"; ctx.fillText(f.label, f.x, f.y - 16);
           ctx.restore();
         });
       }
 
-      // =========================================================================
-      // 8. MAIN LOOP
-      // =========================================================================
       let lastTime = performance.now();
-
       function gameLoop(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
-
         update(dt);
         renderArena();
         requestAnimationFrame(gameLoop);
