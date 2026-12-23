@@ -1065,12 +1065,13 @@
       vertical-align: middle;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 960px), (hover: none) and (pointer: coarse) {
       .top-banner {
         grid-template-columns: 1fr 1fr;
         grid-template-rows: auto auto;
         min-height: auto;
-        gap: 8px;
+        gap: 6px 8px;
+        padding: 6px 10px;
       }
 
       .hud-center {
@@ -1082,13 +1083,13 @@
       }
 
       .avatar-stage {
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
       }
 
       .fighter-hud--rival .avatar-stage {
-        width: calc(44px * 1.595);
-        height: calc(44px * 1.595);
+        width: calc(40px * 1.595);
+        height: calc(40px * 1.595);
       }
 
       .evaluator-banner {
@@ -1128,13 +1129,13 @@
 
       /* ===== MOBILE CONTROL BANNER (FIGHT MODE) ===== */
       .bottom-banner {
-        min-height: 118px;
-        padding: 10px 10px max(10px, env(safe-area-inset-bottom));
+        min-height: 112px;
+        padding: 8px 12px max(8px, env(safe-area-inset-bottom));
         display: grid;
         grid-template-columns: auto 1fr auto;
         grid-template-rows: auto auto;
         align-items: center;
-        gap: 8px 10px;
+        gap: 8px 12px;
       }
 
       /* Movement touch pad on the LEFT */
@@ -1160,14 +1161,14 @@
 
       .combat-cluster {
         display: grid;
-        grid-template-columns: repeat(2, 52px);
-        gap: 7px;
+        grid-template-columns: repeat(2, 50px);
+        gap: 6px;
       }
 
       /* Rounder squircle buttons for thumb comfort */
       .key-btn {
-        width: 52px;
-        height: 46px;
+        width: 50px;
+        height: 44px;
         border-radius: 16px;
         font-size: 11px;
         touch-action: none;
@@ -1179,9 +1180,9 @@
 
       /* Pill-shaped ESPACIO button */
       .space-btn {
-        min-width: 82px;
-        min-height: 52px;
-        padding: 6px 10px;
+        min-width: 86px;
+        min-height: 50px;
+        padding: 6px 12px;
         border-radius: 999px;
         font-size: 8.5px;
         touch-action: none;
@@ -1198,8 +1199,8 @@
       }
 
       .dir-btn {
-        width: 48px;
-        height: 44px;
+        width: 46px;
+        height: 42px;
         border-radius: 999px;
         touch-action: none;
       }
@@ -1213,8 +1214,8 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 14px 18px max(14px, env(safe-area-inset-bottom));
-        min-height: 108px;
+        padding: 12px 18px max(12px, env(safe-area-inset-bottom));
+        min-height: 102px;
       }
 
       .bottom-banner.is-shoot-mode .banner-left,
@@ -1250,8 +1251,8 @@
 
       .bottom-banner.is-shoot-mode .dir-btn {
         width: 100%;
-        max-width: 190px;
-        height: 68px;
+        max-width: 210px;
+        height: 64px;
         border-radius: 999px;
         font-size: 16px;
         gap: 4px;
@@ -1829,7 +1830,7 @@
       const failStatValueEl = document.getElementById("failStatValue");
       const failStatLabelEl = document.getElementById("failStatLabel");
       const retryFailButton = document.getElementById("retryFailButton");
-      let failRetryAction = "resetAll"; // "resetAll" | "retryShoot"
+      let failRetryAction = "resetAll";
 
       const winOverlay = document.getElementById("winOverlay");
       const winTitleEl = document.getElementById("winTitle");
