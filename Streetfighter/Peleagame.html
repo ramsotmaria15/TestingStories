@@ -2293,7 +2293,7 @@
 
       async function loadVoldyResources() {
         try {
-          const jsonRes = await fetch("sprites/Voldy-idle.json");
+          const jsonRes = await fetch("sprites/Voldy-Idle.json");
           if (jsonRes.ok) {
             applySpecFromJson(await jsonRes.json());
           }
@@ -2320,7 +2320,7 @@
           usingExternalSheet = false;
           renderPortraits();
         };
-        img.src = "sprites/Voldy-idle.png";
+        img.src = "sprites/Voldy-Idle.png";
 
         const botImg = new Image();
         botImg.onload = () => {
