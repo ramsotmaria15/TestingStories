@@ -121,9 +121,9 @@
       min-height: clamp(88px, 12.5vh, 116px);
       padding: clamp(8px, 1.3vh, 12px) clamp(10px, 1.6vw, 18px);
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 0.92fr) auto minmax(0, 1.18fr);
       align-items: center;
-      gap: clamp(10px, 1.6vw, 18px);
+      gap: clamp(10px, 1.4vw, 16px);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
       flex-shrink: 0;
     }
@@ -138,6 +138,7 @@
     .fighter-hud--rival {
       flex-direction: row-reverse;
       text-align: right;
+      gap: clamp(6px, 0.9vw, 10px);
     }
 
     .fighter-hud--rival .hud-top-row {
@@ -159,8 +160,8 @@
     }
 
     .fighter-hud--rival .avatar-stage {
-      width: calc(clamp(56px, 8.4vh, 76px) * 1.595);
-      height: calc(clamp(56px, 8.4vh, 76px) * 1.595);
+      width: calc(clamp(56px, 8.4vh, 76px) * 1.18);
+      height: calc(clamp(56px, 8.4vh, 76px) * 1.18);
     }
 
     .avatar-stage canvas {
@@ -237,6 +238,62 @@
       pointer-events: none;
     }
 
+    /* POWER-UP (ESPACIO) BAR BELOW VOLDY HP */
+    .power-bar-outer {
+      position: relative;
+      width: 100%;
+      height: clamp(10px, 1.5vh, 13px);
+      background: #1a120b;
+      border: 1.5px solid var(--gold-border);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.85);
+      transition: box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    .power-bar-outer.is-ready {
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.5),
+        0 0 8px rgba(255, 226, 138, 0.55);
+    }
+
+    .power-bar-outer.is-active {
+      border-color: #fff6d6;
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.4),
+        0 0 10px rgba(255, 157, 46, 0.85);
+    }
+
+    .power-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(180deg, #ffe28a 0%, #ff9d2e 60%, #d97706 100%);
+      transition: width 120ms linear, background 180ms ease;
+    }
+
+    .power-bar-fill.is-active {
+      background: linear-gradient(180deg, #fff6d6 0%, #ffe28a 50%, #ff9d2e 100%);
+    }
+
+    .power-bar-fill.is-cooldown {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      opacity: 0.82;
+    }
+
+    .power-bar-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(5.5px, 0.78vh, 7px);
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000000, -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
     .hud-sub-row {
       display: flex;
       align-items: center;
@@ -244,10 +301,17 @@
       gap: 8px;
       font-size: clamp(7.5px, 0.95vh, 9px);
       color: var(--ink-muted);
+      white-space: nowrap;
     }
 
     .fighter-hud--rival .hud-sub-row {
       flex-direction: row-reverse;
+      flex-wrap: nowrap;
+    }
+
+    #botHitCount {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .damage-stat-pill {
@@ -260,6 +324,7 @@
       padding: 3px 8px;
       color: var(--ink-cream);
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .damage-stat-pill strong {
@@ -1091,7 +1156,7 @@
       .top-banner {
         width: calc(100% - var(--side-gutter) * 2);
         align-self: center;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 0.88fr) auto minmax(0, 1.22fr);
         min-height: auto;
         gap: 6px 8px;
         padding: 6px 8px;
@@ -1108,7 +1173,7 @@
       }
 
       .vs-badge {
-        min-width: 88px;
+        min-width: 84px;
         padding: 4px 6px;
       }
 
@@ -1118,7 +1183,7 @@
       }
 
       .vs-title {
-        font-size: 6.5px;
+        font-size: 6px;
       }
 
       .hud-actions {
@@ -1128,11 +1193,11 @@
       .mini-btn {
         height: 22px;
         padding: 0 6px;
-        font-size: 6.5px;
+        font-size: 6px;
       }
 
       .fighter-name {
-        font-size: 7.5px;
+        font-size: 7px;
       }
 
       .hp-bar-outer {
@@ -1140,26 +1205,41 @@
       }
 
       .hp-bar-text {
-        font-size: 6px;
+        font-size: 5.5px;
+      }
+
+      .power-bar-outer {
+        height: 9px;
+      }
+
+      .power-bar-text {
+        font-size: 4.8px;
+        letter-spacing: 0.1px;
       }
 
       .hud-sub-row {
-        font-size: 6px;
-        gap: 4px;
+        font-size: 5.5px;
+        gap: 5px;
+        white-space: nowrap;
       }
 
       .damage-stat-pill {
         padding: 2px 5px;
+        gap: 4px;
       }
 
       .avatar-stage {
-        width: 34px;
-        height: 34px;
+        width: 30px;
+        height: 30px;
+      }
+
+      .fighter-hud--rival {
+        gap: 5px;
       }
 
       .fighter-hud--rival .avatar-stage {
-        width: calc(34px * 1.595);
-        height: calc(34px * 1.595);
+        width: calc(30px * 1.15);
+        height: calc(30px * 1.15);
       }
 
       .arena-wrap {
@@ -1497,6 +1577,11 @@
           <div class="hp-bar-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
             <div class="hp-bar-fill" id="voldyHpFill" style="width: 100%;"></div>
             <div class="hp-bar-text" id="voldyHpText">100 / 100 HP</div>
+          </div>
+
+          <div class="power-bar-outer is-ready" id="voldyPowerBar" role="progressbar" aria-label="Energía mágica" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="power-bar-fill" id="voldyPowerFill" style="width: 100%;"></div>
+            <div class="power-bar-text" id="voldyPowerText">ESPACIO: ¡LISTO!</div>
           </div>
         </div>
       </div>
@@ -2338,6 +2423,9 @@
 
       const voldyHpFill = document.getElementById("voldyHpFill");
       const voldyHpText = document.getElementById("voldyHpText");
+      const voldyPowerBar = document.getElementById("voldyPowerBar");
+      const voldyPowerFill = document.getElementById("voldyPowerFill");
+      const voldyPowerText = document.getElementById("voldyPowerText");
       const botBarText = document.getElementById("botBarText");
       const botStatLabel = document.getElementById("botStatLabel");
       const botDamageTotalEl = document.getElementById("botDamageTotal");
@@ -2665,17 +2753,41 @@
         spaceMoveBtn.classList.toggle("is-unlocked", isUnlocked);
 
         if (isSurging) {
+          const pct = Math.max(0, Math.min(100, (voldy.surgeActiveTimer / SPECIAL_DURATION_SEC) * 100));
           spaceBtnSub.textContent = "Activo";
           spaceBtnTimer.textContent = `${voldy.surgeActiveTimer.toFixed(1)}s`;
           spaceBtnTimer.hidden = false;
+
+          voldyPowerFill.style.width = `${pct}%`;
+          voldyPowerText.textContent = `ACTIVO: ${voldy.surgeActiveTimer.toFixed(1)}s`;
+          voldyPowerBar.setAttribute("aria-valuenow", String(Math.round(pct)));
+          voldyPowerBar.classList.add("is-active");
+          voldyPowerBar.classList.remove("is-ready");
+          voldyPowerFill.classList.add("is-active");
+          voldyPowerFill.classList.remove("is-cooldown");
         } else if (isUnlocked) {
           spaceBtnSub.textContent = "¡Listo!";
           spaceBtnTimer.textContent = "";
           spaceBtnTimer.hidden = true;
+
+          voldyPowerFill.style.width = "100%";
+          voldyPowerText.textContent = "ESPACIO: ¡LISTO!";
+          voldyPowerBar.setAttribute("aria-valuenow", "100");
+          voldyPowerBar.classList.add("is-ready");
+          voldyPowerBar.classList.remove("is-active");
+          voldyPowerFill.classList.remove("is-active", "is-cooldown");
         } else {
+          const pct = Math.max(0, Math.min(100, ((SPACE_COOLDOWN_SEC - voldy.spaceCooldownLeft) / SPACE_COOLDOWN_SEC) * 100));
           spaceBtnSub.textContent = "Enfriamiento";
           spaceBtnTimer.textContent = `${voldy.spaceCooldownLeft.toFixed(1)}s`;
           spaceBtnTimer.hidden = false;
+
+          voldyPowerFill.style.width = `${pct}%`;
+          voldyPowerText.textContent = `ENF: ${voldy.spaceCooldownLeft.toFixed(1)}s`;
+          voldyPowerBar.setAttribute("aria-valuenow", String(Math.round(pct)));
+          voldyPowerBar.classList.remove("is-ready", "is-active");
+          voldyPowerFill.classList.add("is-cooldown");
+          voldyPowerFill.classList.remove("is-active");
         }
       }
 
