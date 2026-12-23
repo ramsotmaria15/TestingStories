@@ -318,6 +318,7 @@
 
     /* Player */
     .player {
+      --player-move-ms: 130ms;
       position: absolute;
       top: 0;
       left: 0;
@@ -329,7 +330,7 @@
         calc(var(--player-col, 0) * var(--tile-size)),
         calc(var(--player-row, 0) * var(--tile-size))
       );
-      transition: transform 130ms linear;
+      transition: transform var(--player-move-ms) linear;
       filter:
         drop-shadow(0 0 1.5px rgba(255, 215, 79, 0.95))
         drop-shadow(0 0 5px rgba(255, 193, 37, 0.55));
@@ -1441,7 +1442,8 @@
       dir: null,
       queuedDir: null,
       facingSpriteDir: "south",
-      animFrame: 0
+      animFrame: 0,
+      cornerBoostRemaining: 0
     };
 
     const DEFAULT_PLAYER_SHEET = {
@@ -1519,14 +1521,48 @@
 
     let gameOver = false;
     let playerTimer = null;
+    let currentPlayerIntervalMs = null;
     let animTimer = null;
     let enemyTimer = null;
 
     const PLAYER_STEP_MS = 145;
+    const CORNER_TURN_STEP_MS = 95;
+    const CORNER_BOOST_STEPS = 2;
     const ANIM_FRAME_MS = 95;
     const ENEMY_STEP_MS = 165;
     const FRIGHTENED_STEP_MS = 235;
+    const MOBILE_ENEMY_STEP_MS = 225;
+    const MOBILE_FRIGHTENED_STEP_MS = 295;
     const BANISH_DURATION_MS = 420;
+
+    function isMobileMode() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobileLandscape = vw > vh && vh <= 540;
+      const isCoarsePointer = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const hasTouch = navigator.maxTouchPoints && navigator.maxTouchPoints > 0;
+      return Boolean(isMobileLandscape || isCoarsePointer || hasTouch || vw < 600);
+    }
+
+    function getPlayerStepIntervalMs() {
+      return player.cornerBoostRemaining > 0 ? CORNER_TURN_STEP_MS : PLAYER_STEP_MS;
+    }
+
+    function syncPlayerTransitionDuration(intervalMs) {
+      if (!playerEl) return;
+      const visualMs = Math.max(65, intervalMs - 12);
+      playerEl.style.setProperty("--player-move-ms", `${visualMs}ms`);
+    }
+
+    function schedulePlayerLoop(force = false) {
+      if (!gameStarted || gameOver) return;
+      const nextInterval = getPlayerStepIntervalMs();
+      syncPlayerTransitionDuration(nextInterval);
+      if (!force && playerTimer && currentPlayerIntervalMs === nextInterval) return;
+      if (playerTimer) clearInterval(playerTimer);
+      currentPlayerIntervalMs = nextInterval;
+      playerTimer = setInterval(stepPlayer, nextInterval);
+    }
 
     function playerWins() {
       window.parent.postMessage(
@@ -1879,9 +1915,9 @@
 
     function startGameplayLoop() {
       if (!currentMapData) return;
-      if (playerTimer) clearInterval(playerTimer);
       if (animTimer) clearInterval(animTimer);
-      playerTimer = setInterval(stepPlayer, PLAYER_STEP_MS);
+      player.cornerBoostRemaining = 0;
+      schedulePlayerLoop(true);
       animTimer = setInterval(tickAnimations, ANIM_FRAME_MS);
       scheduleEnemyLoop();
       checkOutOfPowerups();
@@ -1984,7 +2020,9 @@
       gameOver = true;
       player.dir = null;
       player.queuedDir = null;
+      player.cornerBoostRemaining = 0;
       player.animFrame = 0;
+      syncPlayerTransitionDuration(130);
       syncPlayerVisual();
       stopBgMusic();
 
@@ -2192,7 +2230,10 @@
     function scheduleEnemyLoop() {
       if (enemyTimer) clearInterval(enemyTimer);
       if (!gameStarted || gameOver) return;
-      const interval = isFrightened() ? FRIGHTENED_STEP_MS : ENEMY_STEP_MS;
+      const mobile = isMobileMode();
+      const interval = isFrightened()
+        ? (mobile ? MOBILE_FRIGHTENED_STEP_MS : FRIGHTENED_STEP_MS)
+        : (mobile ? MOBILE_ENEMY_STEP_MS : ENEMY_STEP_MS);
       enemyTimer = setInterval(stepEnemies, interval);
     }
 
@@ -2308,18 +2349,28 @@
     function stepPlayer() {
       if (!gameStarted || gameOver) return;
 
+      if (player.cornerBoostRemaining > 0) {
+        player.cornerBoostRemaining = Math.max(0, player.cornerBoostRemaining - 1);
+      }
+
       if (player.queuedDir && DIRS[player.queuedDir]) {
         const q = DIRS[player.queuedDir];
         if (canMoveTo(player.row + q.dr, player.col + q.dc)) {
+          const isTurn = Boolean(player.dir) && player.dir !== player.queuedDir;
           player.dir = player.queuedDir;
           player.facingSpriteDir = DIRS[player.dir].spriteDir;
           player.queuedDir = null;
+          if (isTurn) {
+            player.cornerBoostRemaining = CORNER_BOOST_STEPS;
+          }
         }
       }
 
       if (!player.dir || !DIRS[player.dir]) {
+        player.cornerBoostRemaining = 0;
         player.animFrame = 0;
         syncPlayerVisual();
+        schedulePlayerLoop();
         return;
       }
 
@@ -2336,9 +2387,12 @@
         resolveEnemyCollisions();
       } else {
         player.dir = null;
+        player.cornerBoostRemaining = 0;
         player.animFrame = 0;
         syncPlayerVisual();
       }
+
+      schedulePlayerLoop();
     }
 
     function chooseEnemyDirection(enemy) {
@@ -2400,10 +2454,15 @@
 
       const { dr, dc, spriteDir } = DIRS[dirName];
       if (!player.dir || canMoveTo(player.row + dr, player.col + dc)) {
+        const isTurn = Boolean(player.dir) && player.dir !== dirName;
         player.dir = dirName;
         player.facingSpriteDir = spriteDir;
         player.queuedDir = null;
+        if (isTurn) {
+          player.cornerBoostRemaining = CORNER_BOOST_STEPS;
+        }
         syncPlayerVisual();
+        schedulePlayerLoop();
       } else {
         player.queuedDir = dirName;
       }
@@ -2436,7 +2495,8 @@
         dir: null,
         queuedDir: null,
         facingSpriteDir: "south",
-        animFrame: 0
+        animFrame: 0,
+        cornerBoostRemaining: 0
       };
 
       titleEl.textContent = name || "Observatorio";
@@ -2793,6 +2853,7 @@
     function handleViewportChange() {
       if (!currentMapData) return;
       updateResponsiveTileSize(gridRows, gridCols);
+      scheduleEnemyLoop();
     }
 
     window.addEventListener("resize", handleViewportChange);
