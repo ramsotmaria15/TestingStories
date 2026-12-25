@@ -365,7 +365,7 @@
 
     /* Player */
     .player {
-      --player-move-ms: 130ms;
+      --player-move-ms: 120ms;
       position: absolute;
       top: 0;
       left: 0;
@@ -377,7 +377,7 @@
         calc(var(--player-col, 0) * var(--tile-size)),
         calc(var(--player-row, 0) * var(--tile-size))
       );
-      transition: transform var(--player-move-ms) linear;
+      transition: transform var(--player-move-ms) ease-out;
       filter:
         drop-shadow(0 0 1.5px rgba(255, 215, 79, 0.95))
         drop-shadow(0 0 5px rgba(255, 193, 37, 0.55));
@@ -1380,12 +1380,14 @@
     let gameOver = false;
     let playerTimer = null;
     let currentPlayerIntervalMs = null;
+    let lastPlayerStepAt = 0;
     let animTimer = null;
     let enemyTimer = null;
 
     const PLAYER_STEP_MS = 145;
-    const CORNER_TURN_STEP_MS = 95;
+    const CORNER_TURN_STEP_MS = 92;
     const CORNER_BOOST_STEPS = 2;
+    const TURN_INSTANT_STEP_MIN_MS = 45;
     const ANIM_FRAME_MS = 95;
     const ENEMY_STEP_MS = 165;
     const FRIGHTENED_STEP_MS = 235;
@@ -1418,7 +1420,7 @@
 
     function syncPlayerTransitionDuration(intervalMs) {
       if (!playerEl) return;
-      const visualMs = Math.max(65, intervalMs - 12);
+      const visualMs = Math.max(52, intervalMs - 24);
       playerEl.style.setProperty("--player-move-ms", `${visualMs}ms`);
     }
 
@@ -1785,6 +1787,7 @@
       if (!currentMapData) return;
       if (animTimer) clearInterval(animTimer);
       player.cornerBoostRemaining = 0;
+      lastPlayerStepAt = 0;
       schedulePlayerLoop(true);
       animTimer = setInterval(tickAnimations, ANIM_FRAME_MS);
       scheduleEnemyLoop();
@@ -1908,7 +1911,7 @@
       player.queuedDir = null;
       player.cornerBoostRemaining = 0;
       player.animFrame = 0;
-      syncPlayerTransitionDuration(130);
+      syncPlayerTransitionDuration(120);
       syncPlayerVisual();
       stopBgMusic();
 
@@ -2234,6 +2237,7 @@
 
     function stepPlayer() {
       if (!gameStarted || gameOver) return;
+      lastPlayerStepAt = performance.now();
 
       if (player.cornerBoostRemaining > 0) {
         player.cornerBoostRemaining = Math.max(0, player.cornerBoostRemaining - 1);
@@ -2413,16 +2417,30 @@
       if (!gameStarted || !DIRS[dirName] || !playerEl || gameOver) return;
 
       const { dr, dc, spriteDir } = DIRS[dirName];
-      if (!player.dir || canMoveTo(player.row + dr, player.col + dc)) {
+      const canEnterNow = canMoveTo(player.row + dr, player.col + dc);
+
+      if (!player.dir || canEnterNow) {
         const isTurn = Boolean(player.dir) && player.dir !== dirName;
+        const isReversal = Boolean(player.dir) && OPPOSITE_DIR[player.dir] === dirName;
         player.dir = dirName;
         player.facingSpriteDir = spriteDir;
         player.queuedDir = null;
+
         if (isTurn) {
           player.cornerBoostRemaining = CORNER_BOOST_STEPS;
         }
+
         syncPlayerVisual();
-        schedulePlayerLoop();
+
+        const now = performance.now();
+        const canStepImmediately = canEnterNow && (isReversal || isTurn) && (now - lastPlayerStepAt >= TURN_INSTANT_STEP_MIN_MS);
+
+        if (canStepImmediately) {
+          stepPlayer();
+          schedulePlayerLoop(true);
+        } else {
+          schedulePlayerLoop();
+        }
       } else {
         player.queuedDir = dirName;
       }
@@ -2663,7 +2681,8 @@
     let touchAnchorX = 0;
     let touchAnchorY = 0;
     let activeTouchId = null;
-    const SWIPE_THRESHOLD = 18;
+    const SWIPE_THRESHOLD = 11;
+    const REVERSE_SWIPE_THRESHOLD = 8;
 
     window.addEventListener("touchstart", (e) => {
       if (!gameStarted || gameOver || !e.touches || e.touches.length === 0) return;
@@ -2684,14 +2703,19 @@
 
       const dx = touch.clientX - touchAnchorX;
       const dy = touch.clientY - touchAnchorY;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
 
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_THRESHOLD) return;
+      const candidateDir = absDx > absDy
+        ? (dx > 0 ? "right" : "left")
+        : (dy > 0 ? "down" : "up");
 
-      if (Math.abs(dx) > Math.abs(dy)) {
-        setDirection(dx > 0 ? "right" : "left");
-      } else {
-        setDirection(dy > 0 ? "down" : "up");
-      }
+      const isReversal = Boolean(player.dir) && OPPOSITE_DIR[player.dir] === candidateDir;
+      const neededThreshold = isReversal ? REVERSE_SWIPE_THRESHOLD : SWIPE_THRESHOLD;
+
+      if (Math.max(absDx, absDy) < neededThreshold) return;
+
+      setDirection(candidateDir);
 
       touchAnchorX = touch.clientX;
       touchAnchorY = touch.clientY;
