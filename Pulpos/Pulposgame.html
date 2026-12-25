@@ -2281,6 +2281,76 @@
       schedulePlayerLoop();
     }
 
+    function clampCoord(val, maxVal) {
+      return Math.max(0, Math.min(maxVal - 1, val));
+    }
+
+    function getRoleTargetForEnemy(enemy) {
+      const pDir = player.dir && DIRS[player.dir] ? DIRS[player.dir] : null;
+      const roleSlot = enemy.id % 4;
+
+      if (roleSlot === 0) {
+        // Direct chaser
+        return {
+          row: clampCoord(player.row, gridRows),
+          col: clampCoord(player.col, gridCols)
+        };
+      }
+
+      if (roleSlot === 1) {
+        // Interceptor ahead of Voldy's movement vector
+        const lead = 3;
+        const targetRow = player.row + (pDir ? pDir.dr * lead : 0);
+        const targetCol = player.col + (pDir ? pDir.dc * lead : 0);
+        return {
+          row: clampCoord(targetRow, gridRows),
+          col: clampCoord(targetCol, gridCols)
+        };
+      }
+
+      if (roleSlot === 2) {
+        // Lateral flanker perpendicular to Voldy's movement direction
+        const perpDr = pDir ? pDir.dc : 0;
+        const perpDc = pDir ? -pDir.dr : 1;
+        return {
+          row: clampCoord(player.row + perpDr * 3, gridRows),
+          col: clampCoord(player.col + perpDc * 3, gridCols)
+        };
+      }
+
+      // Wide flanker toward the opposite/angled side
+      const backDr = pDir ? -pDir.dr : -1;
+      const backDc = pDir ? -pDir.dc : 0;
+      const sideDr = pDir ? -pDir.dc : 1;
+      const sideDc = pDir ? pDir.dr : 0;
+      return {
+        row: clampCoord(player.row + backDr * 2 + sideDr * 2, gridRows),
+        col: clampCoord(player.col + backDc * 2 + sideDc * 2, gridCols)
+      };
+    }
+
+    function getCrowdingPenalty(enemy, nr, nc, frightened) {
+      let penalty = 0;
+      for (const other of enemies) {
+        if (other.id === enemy.id || other.defeated || other.banishing) continue;
+        const dist = Math.abs(other.row - nr) + Math.abs(other.col - nc);
+
+        if (frightened) {
+          if (dist <= 1) penalty += 1.5;
+        } else {
+          // Moderate penalty so brief pairs of 2 are allowed, while 3+ stacked octopi spread out
+          if (dist === 0) {
+            penalty += 3.2;
+          } else if (dist === 1) {
+            penalty += 1.75;
+          } else if (dist === 2) {
+            penalty += 0.75;
+          }
+        }
+      }
+      return penalty;
+    }
+
     function chooseEnemyDirection(enemy) {
       const options = [];
 
@@ -2299,20 +2369,24 @@
       const candidates = nonReverse.length > 0 ? nonReverse : options;
 
       const frightened = isFrightened();
-      const targetRow = player.row + (enemy.id % 2 === 0 ? 0 : 1);
-      const targetCol = player.col + (enemy.id % 2 === 0 ? 0 : -1);
+      const target = getRoleTargetForEnemy(enemy);
 
-      candidates.sort((a, b) => {
-        const distA = Math.abs(a.nr - targetRow) + Math.abs(a.nc - targetCol);
-        const distB = Math.abs(b.nr - targetRow) + Math.abs(b.nc - targetCol);
-        return frightened ? distB - distA : distA - distB;
+      const scored = candidates.map((opt) => {
+        const distToTarget = Math.abs(opt.nr - target.row) + Math.abs(opt.nc - target.col);
+        const crowdPenalty = getCrowdingPenalty(enemy, opt.nr, opt.nc, frightened);
+        const score = frightened
+          ? -distToTarget + crowdPenalty
+          : distToTarget + crowdPenalty;
+        return { ...opt, score };
       });
 
-      if (Math.random() < 0.25 && candidates.length > 1) {
-        return candidates[Math.floor(Math.random() * candidates.length)].name;
+      scored.sort((a, b) => a.score - b.score);
+
+      if (Math.random() < 0.25 && scored.length > 1) {
+        return scored[Math.floor(Math.random() * scored.length)].name;
       }
 
-      return candidates[0].name;
+      return scored[0].name;
     }
 
     function stepEnemies() {
