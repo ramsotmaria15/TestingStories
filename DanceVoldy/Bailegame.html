@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Baila con Voldy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #000000;
+      --panel-dark: #0d0d0d;
+      --panel-surface: #0b0b0b;
+      --modal-bg: #111111;
+      --ink-cream: #fff6d6;
+      --ink-muted: #d6c9a3;
+      --gold-border: #ffe28a;
+      --subtle-border: #2b2b2b;
+      --accent-orange: #ff9d2e;
+      --accent-rust: #c9510c;
+      --accent-deep: #8a2c04;
+      --accent-shadow: #4d1600;
+      --text-shadow-arcade: 2px 2px 0 #3d1200;
+      --card-glow: rgba(255, 157, 46, 0.28);
+      --pill-bg: #17140e;
+      --fail-red: #ff4d4d;
+      --power-blue: #7dd3fc;
+      --font-arcade: "Press Start 2P", monospace;
+      --font-readable: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding:
+        max(8px, 1.2vh)
+        max(10px, env(safe-area-inset-right, 1.4vw))
+        max(8px, 1.2vh)
+        max(10px, env(safe-area-inset-left, 1.4vw));
+      gap: clamp(8px, 1.2vw, 18px);
+    }
+
+    /* Vertical Information Banner */
+    .hud-banner {
+      width: clamp(168px, 19.5vw, 244px);
+      height: 100%;
+      background: linear-gradient(180deg, #141414 0%, var(--panel-surface) 100%);
+      color: var(--ink-cream);
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      box-shadow:
+        0 0 16px var(--card-glow),
+        0 4px 14px rgba(0, 0, 0, 0.75);
+      padding: clamp(8px, 1.2vh, 14px) clamp(8px, 1vw, 14px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-top {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    /* Character Dancing inside the Vertical Banner */
+    .character-banner {
+      width: 100%;
+      aspect-ratio: 1 / 0.96;
+      max-height: clamp(110px, 28vh, 268px);
+      background-color: #111822;
+      background-image: url('/backgrounds/background-character.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      font-size: clamp(10px, 1.4vh, 13px);
+      text-shadow: var(--text-shadow-arcade);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--gold-border);
+      border-radius: 8px;
+      box-shadow: 0 3px 0 var(--bg-void), 0 0 12px rgba(255, 157, 46, 0.18);
+      flex-shrink: 1;
+      transition: transform 0.12s ease-out;
+    }
+
+    .character-banner.dance-bump {
+      transform: scale(1.06) rotate(-2deg);
+    }
+
+    .character-banner.dance-bump-alt {
+      transform: scale(1.06) rotate(2deg);
+    }
+
+    /* No tilt during HOLD or victory */
+    .character-banner.no-tilt,
+    .character-banner.no-tilt.dance-bump,
+    .character-banner.no-tilt.dance-bump-alt {
+      transform: scale(1) rotate(0deg);
+    }
+
+    .character-banner img,
+    .character-banner canvas {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .hud-title-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .hud-label {
+      font-family: var(--font-arcade);
+      color: var(--accent-orange);
+      font-size: clamp(9px, 1.25vh, 11px);
+      line-height: 1.25;
+      text-shadow: var(--text-shadow-arcade);
+      text-transform: uppercase;
+    }
+
+    .hud-status {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      font-size: clamp(11px, 1.5vh, 13.5px);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .hud-stats {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.8vh, 8px);
+    }
+
+    /* Puntaje, Combo, and Tiempo containers always retain their consistent gold border */
+    .hud-stat-pill {
+      width: 100%;
+      background: var(--modal-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 7px;
+      padding: clamp(5px, 0.75vh, 8px) clamp(7px, 0.9vw, 10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 3px 0 var(--bg-void);
+    }
+
+    .hud-stat-label {
+      font-family: var(--font-arcade);
+      color: var(--gold-border);
+      font-size: clamp(6.5px, 0.85vh, 7.5px);
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hud-stat-value {
+      font-family: var(--font-arcade);
+      font-size: clamp(11px, 1.55vh, 14px);
+      line-height: 1.15;
+      color: var(--ink-cream);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .hud-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hud-btn {
+      width: 100%;
+      min-height: clamp(32px, 4.4vh, 40px);
+      padding: clamp(5px, 0.7vh, 8px) 8px;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      font-size: clamp(7.5px, 1vh, 9px);
+      line-height: 1.3;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 3px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, filter 140ms ease, box-shadow 120ms ease;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .hud-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-1px);
+    }
+
+    .hud-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--accent-shadow);
+    }
+
+    .hud-btn:focus-visible {
+      outline: 3px solid var(--gold-border);
+      outline-offset: 2px;
+    }
+
+    /* Right Workspace Column (Playfield) */
+    .stage-column {
+      flex: 1;
+      height: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: stretch;
+    }
+
+    /* Main Playfield */
+    .playfield {
+      width: 100%;
+      height: 100%;
+      min-height: 180px;
+      background-color: #111822;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid var(--gold-border);
+      border-radius: 12px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 50px rgba(0, 0, 0, 0.85);
+      touch-action: none;
+    }
+
+    /* Base static background layer so saturation/color shifts apply cleanly without affecting HUD/notes */
+    .playfield-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('backgrounds/background.png');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      z-index: 0;
+      pointer-events: none;
+      will-change: filter;
+    }
+
+    /* 15-second normal -> weird -> normal Midsommar tint layer */
+    .fever-dream-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 1;
+      mix-blend-mode: overlay;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 214, 102, 0.72) 0%,
+        rgba(255, 152, 56, 0.52) 55%,
+        rgba(196, 224, 110, 0.58) 100%
+      );
+      will-change: opacity;
+    }
+
+    /* Superposed Fog Overlay over background.png */
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    .fog-overlay {
+      z-index: 2;
+    }
+
+    /* Sky Rune with Fade-In/Fade-Out & Pixelated Dual Space-Distortion Rings */
+    .sky-rune {
+      --rune-glow: rgba(255, 226, 138, 0.75);
+      position: absolute;
+      width: clamp(104px, min(17.5vw, 22vh), 184px);
+      height: clamp(104px, min(17.5vw, 22vh), 184px);
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      will-change: opacity, transform;
+    }
+
+    .sky-rune.big-rune {
+      width: clamp(164px, min(28vw, 35vh), 296px);
+      height: clamp(164px, min(28vw, 35vh), 296px);
+      z-index: 3;
+    }
+
+    .sky-rune.variant-yellow {
+      --rune-glow: rgba(255, 226, 138, 0.75);
+    }
+
+    .sky-rune.variant-orange {
+      --rune-glow: rgba(255, 157, 46, 0.8);
+    }
+
+    .sky-rune.variant-red {
+      --rune-glow: rgba(255, 77, 77, 0.85);
+    }
+
+    .sky-rune-rings-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px var(--rune-glow));
+    }
+
+    .sky-rune-img {
+      position: relative;
+      z-index: 2;
+      width: 68%;
+      height: 68%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px var(--rune-glow));
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Glowing Saturated Button-Orange Shine Path Anchored Below Triangle Center */
+    .triangle-shine-path {
+      position: absolute;
+      width: clamp(26px, min(5vw, 6.4vh), 50px);
+      height: 136px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 2;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 136, 0, 0.0) 0%,
+        rgba(255, 145, 12, 0.62) 45%,
+        rgba(255, 166, 36, 1) 100%
+      );
+      box-shadow:
+        0 0 22px rgba(255, 145, 12, 0.92),
+        0 0 38px rgba(255, 120, 0, 0.62);
+      filter: saturate(1.35) brightness(1.12);
+      will-change: top, height, opacity;
+    }
+
+    .triangle-shine-path.hold-shine-path {
+      width: clamp(34px, min(6.6vw, 8.2vh), 64px);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 136, 0, 0.24) 0%,
+        rgba(255, 148, 15, 0.78) 52%,
+        rgba(255, 174, 46, 1) 100%
+      );
+      box-shadow:
+        0 0 28px rgba(255, 148, 15, 0.96),
+        0 0 48px rgba(255, 115, 0, 0.72),
+        inset 0 0 12px rgba(255, 204, 92, 0.75);
+      filter: saturate(1.42) brightness(1.16);
+    }
+
+    /* Circle "Pop" Out Effect Around Cleared Arrows */
+    .arrow-pop-ring {
+      position: absolute;
+      width: clamp(44px, min(9vw, 11.2vh), 84px);
+      height: clamp(44px, min(9vw, 11.2vh), 84px);
+      border-radius: 50%;
+      border: 3px solid var(--gold-border);
+      background: radial-gradient(circle, rgba(255, 226, 138, 0.24) 0%, rgba(255, 157, 46, 0.06) 65%, transparent 100%);
+      box-shadow: 0 0 14px rgba(255, 226, 138, 0.75);
+      transform: translate(-50%, -50%) scale(0.55);
+      opacity: 1;
+      pointer-events: none;
+      z-index: 4;
+      animation: arrow-circle-pop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes arrow-circle-pop {
+      0% {
+        transform: translate(-50%, -50%) scale(0.55);
+        opacity: 1;
+      }
+      70% {
+        transform: translate(-50%, -50%) scale(1.42);
+        opacity: 0.72;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1.72);
+        opacity: 0;
+      }
+    }
+
+    /* Judgment text popup in upper-left corner of background image */
+    .judgment {
+      position: absolute;
+      top: clamp(12px, 3.5%, 28px);
+      left: clamp(14px, 2.6%, 32px);
+      transform: none;
+      font-family: var(--font-arcade);
+      font-size: clamp(16px, 3vh, 28px);
+      line-height: 1.3;
+      color: var(--ink-cream);
+      text-shadow: 3px 3px 0 #000000, 0 0 12px rgba(255, 157, 46, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    .judgment.show {
+      opacity: 1;
+    }
+
+    /* HOLD Challenge Banner */
+    .hold-banner {
+      position: absolute;
+      top: 10%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--modal-bg);
+      border: 3px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      color: var(--ink-cream);
+      text-align: center;
+      z-index: 7;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-width: min(280px, 80%);
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.85);
+    }
+
+    .hold-banner.visible {
+      display: flex;
+    }
+
+    .hold-title {
+      font-family: var(--font-arcade);
+      font-size: clamp(14px, 2.5vh, 22px);
+      letter-spacing: 1px;
+      color: var(--accent-orange);
+      text-shadow: var(--text-shadow-arcade);
+    }
+
+    .hold-sub {
+      font-family: var(--font-readable);
+      font-size: clamp(12px, 1.8vh, 15px);
+      font-weight: 600;
+      color: var(--ink-cream);
+    }
+
+    .hold-bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--pill-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .hold-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-orange) 0%, var(--gold-border) 100%);
+      transition: width 0.05s linear;
+    }
+
+    /* Bottom Receptors Row: [Left] [Bottom] [Up] [Right] [Triangle] */
+    .receptors-row {
+      position: absolute;
+      bottom: 4%;
+      left: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      place-items: center;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .receptor {
+      width: clamp(64px, min(14.5vw, 19vh), 148px);
+      height: clamp(64px, min(14.5vw, 19vh), 148px);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #ffffff;
+      font-size: clamp(12px, 1.8vh, 16px);
+      position: relative;
+      cursor: pointer;
+      pointer-events: auto;
+      touch-action: none;
+      transition: transform 0.08s ease-out, filter 0.08s ease-out, box-shadow 0.08s ease-out;
+    }
+
+    /* Round Arcade Buttons: Yellow circumference, orange fill, white symbol */
+    .receptor.arrow-btn,
+    .receptor.triangle-btn {
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 58%, #8a2c04 100%);
+      border: clamp(3px, 0.45vw, 5px) solid var(--gold-border);
+      box-shadow:
+        0 clamp(4px, 0.7vh, 7px) 0 var(--accent-shadow),
+        inset 0 3px 0 rgba(255, 255, 255, 0.35),
+        0 0 14px rgba(255, 157, 46, 0.3);
+    }
+
+    .receptor.arrow-btn .btn-arrow-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-arcade);
+      font-size: clamp(24px, min(5.8vw, 7.6vh), 58px);
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 var(--accent-shadow);
+      pointer-events: none;
+    }
+
+    .receptor.arrow-btn.left .btn-arrow-symbol {
+      transform: rotate(-90deg);
+    }
+
+    .receptor.arrow-btn.right .btn-arrow-symbol {
+      transform: rotate(90deg);
+    }
+
+    .receptor.arrow-btn.pressed,
+    .receptor.arrow-btn:active {
+      transform: translateY(3px) scale(0.92);
+      background: linear-gradient(180deg, #ffd27a 0%, #ff9d2e 55%, #e66a12 100%);
+      box-shadow:
+        0 1px 0 var(--accent-shadow),
+        inset 0 3px 10px rgba(255, 255, 255, 0.55),
+        0 0 22px rgba(255, 226, 138, 0.85),
+        0 0 36px rgba(255, 157, 46, 0.65);
+      filter: brightness(1.18);
+    }
+
+    /* Triangle Button (Lane 0, placed on the right & permanently visible) */
+    .receptor.triangle-btn {
+      grid-column: 5;
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .receptor.triangle-btn.pressed,
+    .receptor.triangle-btn:active {
+      transform: translateY(3px) scale(0.92);
+      background: linear-gradient(180deg, #ffd27a 0%, #ff9d2e 55%, #e66a12 100%);
+      box-shadow:
+        0 1px 0 var(--accent-shadow),
+        inset 0 3px 10px rgba(255, 255, 255, 0.55),
+        0 0 22px rgba(255, 226, 138, 0.85),
+        0 0 36px rgba(255, 157, 46, 0.65);
+      filter: brightness(1.18);
+    }
+
+    .btn-triangle-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-arcade);
+      font-size: calc(clamp(28px, min(6.6vw, 8.6vh), 66px) * 2);
+      line-height: 1;
+      color: #ffffff;
+      text-shadow:
+        2px 2px 0 var(--accent-shadow),
+        0 0 10px rgba(255, 255, 255, 0.55);
+      transform: translateY(-24%);
+      pointer-events: none;
+    }
+
+    /* Falling Notes: Pixelated Light Yellow Symbols */
+    .note {
+      position: absolute;
+      width: clamp(38px, min(8vw, 10vh), 76px);
+      height: clamp(38px, min(8vw, 10vh), 76px);
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .note.triangle-note {
+      width: calc(clamp(46px, min(9.6vw, 12vh), 90px) * 1.6);
+      height: calc(clamp(46px, min(9.6vw, 12vh), 90px) * 1.6);
+    }
+
+    .note-arrow-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-arcade);
+      font-size: clamp(24px, min(5.4vw, 6.8vh), 52px);
+      line-height: 1;
+      color: var(--gold-border);
+      text-shadow:
+        2px 2px 0 #3d1200,
+        -2px -2px 0 #3d1200,
+        2px -2px 0 #3d1200,
+        -2px 2px 0 #3d1200,
+        0 0 10px rgba(255, 226, 138, 0.65);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .note-triangle-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-arcade);
+      font-size: calc(clamp(30px, min(6.6vw, 8.2vh), 62px) * 1.6);
+      line-height: 1;
+      color: var(--gold-border);
+      transform: translateY(-6%);
+      text-shadow:
+        2px 2px 0 #3d1200,
+        -2px -2px 0 #3d1200,
+        2px -2px 0 #3d1200,
+        -2px 2px 0 #3d1200,
+        0 0 14px rgba(255, 226, 138, 0.85);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* Start Screen Modal Window */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.5vw, 24px);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+      touch-action: auto;
+    }
+
+    .start-screen.hidden {
+      display: none !important;
+    }
+
+    .intro-card,
+    .result-card {
+      position: relative;
+      width: min(500px, 100%);
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      color: var(--ink-cream);
+      border: 3px solid var(--gold-border);
+      border-radius: 10px;
+      box-shadow:
+        0 0 28px var(--card-glow),
+        0 20px 45px rgba(0, 0, 0, 0.85);
+      padding: clamp(18px, 3.2vw, 28px) clamp(18px, 3.6vw, 26px) 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      text-align: left;
+      gap: clamp(12px, 2vh, 16px);
+      animation: appear 0.2s ease-out;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .intro-card::-webkit-scrollbar,
+    .result-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .intro-visual-img {
+      width: clamp(86px, 18vh, 132px);
+      height: clamp(86px, 18vh, 132px);
+      object-fit: contain;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      align-self: center;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+    }
+
+    /* Second-part falling arrow reaching the center white arrow of the button */
+    .intro-arrow-stage {
+      position: relative;
+      width: clamp(92px, 24vh, 156px);
+      height: clamp(118px, 34vh, 214px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      align-self: center;
+    }
+
+    .intro-arrow-receptor {
+      width: clamp(74px, 20vh, 134px);
+      height: clamp(74px, 20vh, 134px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 58%, #8a2c04 100%);
+      border: 4px solid var(--gold-border);
+      box-shadow:
+        0 5px 0 var(--accent-shadow),
+        inset 0 3px 0 rgba(255, 255, 255, 0.35),
+        0 0 14px rgba(255, 157, 46, 0.3);
+      animation: intro-receptor-hit 1.6s ease-in-out infinite;
+    }
+
+    .intro-arrow-receptor .btn-arrow-symbol {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-arcade);
+      font-size: clamp(28px, 7.5vh, 52px);
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 var(--accent-shadow);
+      transform: rotate(-90deg);
+    }
+
+    .intro-falling-arrow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: clamp(40px, 10vh, 68px);
+      height: clamp(40px, 10vh, 68px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-arcade);
+      font-size: clamp(26px, 6.5vh, 46px);
+      line-height: 1;
+      color: var(--gold-border);
+      text-shadow:
+        2px 2px 0 #3d1200,
+        -2px -2px 0 #3d1200,
+        2px -2px 0 #3d1200,
+        -2px 2px 0 #3d1200,
+        0 0 10px rgba(255, 226, 138, 0.65);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      transform: translate(-50%, calc(-100% - 8px));
+      animation: intro-arrow-drop 1.6s linear infinite;
+      z-index: 2;
+    }
+
+    .intro-falling-arrow .arrow-glyph {
+      display: inline-block;
+      transform: rotate(-90deg);
+    }
+
+    @keyframes intro-arrow-drop {
+      0% {
+        transform: translate(-50%, calc(-100% - 8px));
+        opacity: 1;
+      }
+      74% {
+        transform: translate(-50%, calc(clamp(118px, 34vh, 214px) - clamp(37px, 10vh, 67px) - clamp(20px, 5vh, 34px)));
+        opacity: 1;
+      }
+      78%, 100% {
+        transform: translate(-50%, calc(clamp(118px, 34vh, 214px) - clamp(37px, 10vh, 67px) - clamp(20px, 5vh, 34px)));
+        opacity: 0;
+      }
+    }
+
+    @keyframes intro-receptor-hit {
+      0%, 68%, 100% {
+        transform: scale(1);
+        filter: none;
+        background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 58%, #8a2c04 100%);
+      }
+      75% {
+        transform: scale(0.9);
+        background: linear-gradient(180deg, #ffd27a 0%, #ff9d2e 55%, #e66a12 100%);
+        filter: brightness(1.22) drop-shadow(0 0 16px rgba(255, 226, 138, 0.85));
+      }
+    }
+
+    /* Third-part falling triangle reaching the center white triangle of the button */
+    .intro-triangle-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      align-self: center;
+    }
+
+    .intro-triangle-stage {
+      position: relative;
+      width: clamp(110px, 26vh, 176px);
+      height: clamp(134px, 36vh, 230px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      align-self: center;
+    }
+
+    .intro-triangle-shine-path {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: clamp(28px, 6.2vh, 46px);
+      height: 0px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 1;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 136, 0, 0.24) 0%,
+        rgba(255, 148, 15, 0.78) 52%,
+        rgba(255, 174, 46, 1) 100%
+      );
+      box-shadow:
+        0 0 28px rgba(255, 148, 15, 0.96),
+        0 0 48px rgba(255, 115, 0, 0.72),
+        inset 0 0 12px rgba(255, 204, 92, 0.75);
+      filter: saturate(1.42) brightness(1.16);
+      animation: intro-triangle-shine-cycle 2.4s linear infinite;
+    }
+
+    @keyframes intro-triangle-shine-cycle {
+      0% {
+        top: 0px;
+        height: 0px;
+        opacity: 0.35;
+      }
+      50% {
+        top: 0px;
+        height: calc(clamp(134px, 36vh, 230px) - clamp(41px, 10.5vh, 72px) * 0.44);
+        opacity: 1;
+      }
+      51% {
+        top: 0px;
+        height: calc(clamp(134px, 36vh, 230px) - clamp(41px, 10.5vh, 72px) * 0.44);
+        opacity: 1;
+      }
+      92% {
+        top: calc(clamp(134px, 36vh, 230px) - clamp(41px, 10.5vh, 72px) * 0.44);
+        height: 0px;
+        opacity: 0.15;
+      }
+      93%, 100% {
+        top: calc(clamp(134px, 36vh, 230px) - clamp(41px, 10.5vh, 72px) * 0.44);
+        height: 0px;
+        opacity: 0;
+      }
+    }
+
+    .intro-triangle-button {
+      width: clamp(82px, 21vh, 144px);
+      height: clamp(82px, 21vh, 144px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 58%, #8a2c04 100%);
+      border: 4px solid var(--gold-border);
+      box-shadow:
+        0 5px 0 var(--accent-shadow),
+        inset 0 3px 0 rgba(255, 255, 255, 0.35),
+        0 0 14px rgba(255, 157, 46, 0.3);
+      animation: intro-triangle-hold 2.4s ease-in-out infinite;
+    }
+
+    .intro-triangle-button .btn-triangle-symbol {
+      font-size: calc(clamp(32px, 8.4vh, 58px) * 2);
+      transform: translateY(-24%);
+    }
+
+    .intro-falling-triangle {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: calc(clamp(46px, 11.5vh, 78px) * 1.6);
+      height: calc(clamp(46px, 11.5vh, 78px) * 1.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-arcade);
+      font-size: calc(clamp(30px, 7.2vh, 52px) * 1.6);
+      line-height: 1;
+      color: var(--gold-border);
+      text-shadow:
+        2px 2px 0 #3d1200,
+        -2px -2px 0 #3d1200,
+        2px -2px 0 #3d1200,
+        -2px 2px 0 #3d1200,
+        0 0 14px rgba(255, 226, 138, 0.85);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      transform: translate(-50%, calc(-100% - 8px));
+      animation: intro-triangle-drop 2.4s linear infinite;
+      z-index: 2;
+    }
+
+    .intro-falling-triangle .triangle-glyph {
+      display: inline-block;
+      transform: translateY(-6%);
+    }
+
+    @keyframes intro-triangle-drop {
+      0% {
+        transform: translate(-50%, calc(-100% - 8px));
+        opacity: 1;
+      }
+      50% {
+        transform: translate(-50%, calc(clamp(134px, 36vh, 230px) - clamp(41px, 10.5vh, 72px) - calc(clamp(23px, 5.75vh, 39px) * 1.6)));
+        opacity: 1;
+      }
+      51%, 100% {
+        transform: translate(-50%, calc(clamp(134px, 36vh, 230px) - clamp(41px, 10.5vh, 72px) - calc(clamp(23px, 5.75vh, 39px) * 1.6)));
+        opacity: 0;
+      }
+    }
+
+    @keyframes intro-triangle-hold {
+      0%, 49%, 100% {
+        transform: scale(1);
+        filter: none;
+        background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 58%, #8a2c04 100%);
+      }
+      52%, 92% {
+        transform: scale(0.92);
+        background: linear-gradient(180deg, #ffd27a 0%, #ff9d2e 55%, #e66a12 100%);
+        filter: brightness(1.22) drop-shadow(0 0 16px rgba(255, 226, 138, 0.85));
+      }
+    }
+
+    .intro-hold-caption {
+      font-family: var(--font-arcade);
+      font-size: clamp(8px, 1.3vh, 10px);
+      color: var(--gold-border);
+      text-shadow: var(--text-shadow-arcade);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .intro-visual-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-arcade);
+      font-size: clamp(12px, 2.6vw, 16px);
+      color: var(--accent-orange);
+      text-shadow: var(--text-shadow-arcade);
+    }
+
+    .intro-title,
+    .result-title {
+      font-family: var(--font-arcade);
+      color: var(--accent-orange);
+      font-size: clamp(14px, 2.4vh, 18px);
+      line-height: 1.45;
+      text-shadow: var(--text-shadow-arcade);
+      text-align: center;
+    }
+
+    .intro-title {
+      width: 100%;
+    }
+
+    .result-title.fail-title {
+      color: var(--fail-red);
+      text-shadow: 2px 2px 0 #3b0808;
+    }
+
+    .intro-text,
+    .result-message {
+      font-family: var(--font-readable);
+      color: var(--ink-cream);
+      font-size: clamp(14px, 2.1vh, 16px);
+      line-height: 1.6;
+      font-weight: 400;
+      text-align: left;
+      width: 100%;
+    }
+
+    .intro-controls,
+    .result-actions {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      width: 60px;
+      height: 44px;
+      padding: 0;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      font-size: 16px;
+      line-height: 1;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, filter 140ms ease, opacity 150ms ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    .nav-btn:disabled {
+      background: #242424;
+      border-color: #555555;
+      color: #777777;
+      text-shadow: none;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .start-cta-btn,
+    .continue-btn,
+    .restart-btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border: 2px solid var(--gold-border);
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ff9d2e 0%, #c9510c 55%, #8a2c04 100%);
+      color: var(--ink-cream);
+      font-family: var(--font-arcade);
+      font-size: clamp(10px, 1.6vh, 12px);
+      line-height: 1.3;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: var(--text-shadow-arcade);
+      box-shadow:
+        0 4px 0 var(--accent-shadow),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      vertical-align: middle;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 100ms ease, filter 140ms ease, box-shadow 120ms ease;
+    }
+
+    .start-cta-btn:hover,
+    .continue-btn:hover,
+    .restart-btn:hover {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+
+    .start-cta-btn:active,
+    .continue-btn:active,
+    .restart-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--accent-shadow);
+    }
+
+    .continue-btn,
+    .restart-btn {
+      width: 100%;
+    }
+
+    .step-indicator {
+      color: var(--gold-border);
+      font-family: var(--font-arcade);
+      font-size: 10px;
+      margin-top: 2px;
+      text-align: center;
+    }
+
+    /* Fail & Success End-of-Round Modal Window */
+    .status-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 28px);
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(3px);
+      overflow-y: auto;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      text-align: center;
+    }
+
+    .result-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fail-red);
+      text-shadow: 2px 2px 0 #3b0808;
+      font-size: clamp(16px, 2.6vh, 20px);
+      line-height: 1;
+    }
+
+    .result-icon.win {
+      color: var(--gold-border);
+      text-shadow: var(--text-shadow-arcade);
+    }
+
+    .result-stats {
+      width: 100%;
+      background: var(--pill-bg);
+      border: 2px solid var(--gold-border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-around;
+      gap: 10px;
+      font-family: var(--font-readable);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      text-align: center;
+      box-shadow: 0 3px 0 var(--bg-void);
+    }
+
+    .result-stats span strong {
+      display: block;
+      font-family: var(--font-arcade);
+      color: var(--ink-cream);
+      font-size: clamp(12px, 2.2vh, 16px);
+      margin-bottom: 4px;
+    }
+
+    /* Compact Mobile Landscape Tweaks */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .hud-banner {
+        width: clamp(152px, 21vw, 195px);
+        border-radius: 8px;
+        padding: 6px 8px;
+        gap: 4px;
+      }
+
+      .character-banner {
+        max-height: 24vh;
+        border-width: 2px;
+        border-radius: 6px;
+      }
+
+      .hud-stat-pill {
+        padding: 3px 6px;
+        border-radius: 6px;
+      }
+
+      .hud-btn {
+        min-height: 28px;
+        padding: 4px 6px;
+        font-size: 7px;
+        border-radius: 5px;
+      }
+
+      .playfield {
+        border-radius: 10px;
+      }
+
+      .sky-rune {
+        width: clamp(88px, 26vh, 132px);
+        height: clamp(88px, 26vh, 132px);
+      }
+
+      .sky-rune.big-rune {
+        width: clamp(144px, 42vh, 224px);
+        height: clamp(144px, 42vh, 224px);
+      }
+
+      .receptors-row {
+        bottom: 3%;
+      }
+
+      .receptor {
+        width: clamp(54px, 16vh, 86px);
+        height: clamp(54px, 16vh, 86px);
+      }
+
+      .receptor.arrow-btn,
+      .receptor.triangle-btn {
+        border-width: 3px;
+      }
+
+      .receptor.arrow-btn .btn-arrow-symbol {
+        font-size: clamp(20px, 6.2vh, 34px);
+      }
+
+      .btn-triangle-symbol {
+        font-size: calc(clamp(22px, 7vh, 38px) * 2);
+        transform: translateY(-24%);
+      }
+
+      .note {
+        width: clamp(34px, 9.2vh, 50px);
+        height: clamp(34px, 9.2vh, 50px);
+      }
+
+      .note-arrow-symbol {
+        font-size: clamp(22px, 6.4vh, 36px);
+      }
+
+      .note.triangle-note {
+        width: calc(clamp(40px, 11.2vh, 60px) * 1.6);
+        height: calc(clamp(40px, 11.2vh, 60px) * 1.6);
+      }
+
+      .note-triangle-symbol {
+        font-size: calc(clamp(25px, 7.6vh, 42px) * 1.6);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 4-Part Start Modal Window -->
+  <section id="start-screen" class="start-screen" aria-label="Start Game Window">
+    <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <img id="intro-visual-img" class="intro-visual-img" src="/icons/phoenix.png" alt="Dance character" />
+
+      <div id="intro-arrow-stage" class="intro-arrow-stage" style="display: none;" aria-hidden="true">
+        <div class="intro-falling-arrow">
+          <span class="arrow-glyph">↑</span>
+        </div>
+        <div class="intro-arrow-receptor">
+          <span class="btn-arrow-symbol">↑</span>
+        </div>
+      </div>
+
+      <div id="intro-triangle-wrapper" class="intro-triangle-wrapper" style="display: none;" aria-hidden="true">
+        <div id="intro-triangle-stage" class="intro-triangle-stage">
+          <div class="intro-triangle-shine-path"></div>
+          <div class="intro-falling-triangle">
+            <span class="triangle-glyph">▲</span>
+          </div>
+          <div class="intro-triangle-button">
+            <span class="btn-triangle-symbol">▲</span>
+          </div>
+        </div>
+        <span class="intro-hold-caption">Mantener presionado</span>
+      </div>
+
+      <div id="intro-visual-badge" class="intro-visual-badge" style="display: none;"></div>
+
+      <h1 id="intro-title" class="intro-title">¡Hola, amigo!</h1>
+      <p id="intro-text" class="intro-text"></p>
+
+      <div class="intro-controls">
+        <button id="prev-slide-btn" class="nav-btn" type="button" aria-label="Previous">←</button>
+        <button id="next-slide-btn" class="nav-btn" type="button" aria-label="Next">→</button>
+        <button id="start-game-btn" class="start-cta-btn" type="button" style="display: none;">¡Comenzar a bailar!</button>
+      </div>
+
+      <span id="step-indicator" class="step-indicator">1 / 4</span>
+    </div>
+  </section>
+
+  <!-- Vertical Information Banner with Character Sprite -->
+  <aside class="hud-banner" aria-label="Game Information Banner">
+    <div class="hud-top">
+      <div class="character-banner" id="characterBanner">
+        <img
+          id="idleSpriteImg"
+          src="sprites/idle.png"
+          alt="Character idle"
+          onerror="this.style.display='none'; document.getElementById('fallbackText').style.display='block';"
+        />
+        <canvas id="spriteCanvas" style="display: none;"></canvas>
+        <div id="fallbackText" style="display: none;">Dance</div>
+      </div>
+
+      <div class="hud-title-group">
+        <span class="hud-label">Voldy</span>
+        <span id="hud-phase-text" class="hud-status">¡A bailar!</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div id="score-pill" class="hud-stat-pill">
+        <span class="hud-stat-label">Puntaje</span>
+        <span id="score" class="hud-stat-value">0</span>
+      </div>
+      <div id="combo-pill" class="hud-stat-pill">
+        <span class="hud-stat-label">Combo</span>
+        <span id="combo" class="hud-stat-value">0</span>
+      </div>
+      <div id="timer-pill" class="hud-stat-pill">
+        <span class="hud-stat-label">Tiempo</span>
+        <span id="timer" class="hud-stat-value">135.0s</span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="restartBtn" class="hud-btn" type="button">Comenzar de nuevo</button>
+    </div>
+  </aside>
+
+  <!-- Right Stage Column -->
+  <div class="stage-column">
+    <!-- Main Screen with background.png + Superposed Fog Animation -->
+    <div class="playfield" id="playfield">
+      <div id="playfieldBg" class="playfield-bg" aria-hidden="true"></div>
+      <div id="feverDreamOverlay" class="fever-dream-overlay" aria-hidden="true"></div>
+      <img id="fogOverlay" class="bg-overlay fog-overlay" src="fog/00.png" alt="" aria-hidden="true" />
+      <div class="judgment" id="judgment">¡PERFECTO!</div>
+
+      <!-- HOLD Challenge UI -->
+      <div class="hold-banner" id="holdBanner">
+        <div class="hold-title">PRESIONA</div>
+        <div class="hold-sub" id="holdSubText">Presiona por 4.0s</div>
+        <div class="hold-bar-track">
+          <div class="hold-bar-fill" id="holdBarFill"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Receptors: [Left] [Bottom] [Up] [Right] [Triangle] -->
+      <div class="receptors-row">
+        <div class="receptor arrow-btn left" id="receptor-1" role="button" tabindex="0" aria-label="Left Button">
+          <span class="btn-arrow-symbol" aria-hidden="true">↑</span>
+        </div>
+
+        <div class="receptor arrow-btn down" id="receptor-2" role="button" tabindex="0" aria-label="Bottom Button">
+          <span class="btn-arrow-symbol" aria-hidden="true">↓</span>
+        </div>
+
+        <div class="receptor arrow-btn up" id="receptor-3" role="button" tabindex="0" aria-label="Up Button">
+          <span class="btn-arrow-symbol" aria-hidden="true">↑</span>
+        </div>
+
+        <div class="receptor arrow-btn right" id="receptor-4" role="button" tabindex="0" aria-label="Right Button">
+          <span class="btn-arrow-symbol" aria-hidden="true">↑</span>
+        </div>
+
+        <div class="receptor triangle-btn" id="receptor-0" role="button" tabindex="0" aria-label="Triangle Button">
+          <span class="btn-triangle-symbol" aria-hidden="true">▲</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fail / Success Modal Window -->
+  <div id="status-banner" class="status-banner" role="dialog" aria-modal="true" aria-labelledby="banner-title">
+    <div class="result-card">
+      <div class="result-header">
+        <span id="banner-icon" class="result-icon" aria-hidden="true">✕</span>
+        <h2 id="banner-title" class="result-title fail-title">Fallaste</h2>
+      </div>
+      <p id="banner-message" class="result-message">
+        PRESIONA LA BARRA ESPACIADORA CON EL TRIÁNGULO PARA REPELER EL MAL
+      </p>
+      <div class="result-stats">
+        <span><strong id="final-score">0</strong>Puntaje final</span>
+        <span><strong id="final-combo">0</strong>Combo</span>
+      </div>
+      <div class="result-actions">
+        <button id="continue-reading-btn" class="continue-btn" type="button" style="display: none;">Continuar leyendo</button>
+        <button id="result-action-btn" class="restart-btn" type="button">Bailar otra vez</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function decodeBase64Utf8(value) {
+      if (!value) return "";
+      try {
+        const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+        const binary = atob(normalized);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new TextDecoder("utf-8").decode(bytes).trim();
+      } catch {
+        return "";
+      }
+    }
+
+    const rawU = new URLSearchParams(window.location.search).get("u");
+    const decodedU = decodeBase64Utf8(rawU);
+    const greetingName = decodedU || "amigo";
+
+    function playerWins() {
+      window.parent.postMessage(
+        "GAME_WON",
+        "*"
+      );
+    }
+
+    // --- 4-Part Start Screen Slides ---
+    const START_SLIDES = [
+      {
+        img: "/icons/phoenix.png",
+        imgAlt: "Rhythm Dance Hero character",
+        showArrowStage: false,
+        showTriangleStage: false,
+        badge: "",
+        title: `¡Hola, ${greetingName}!`,
+        text: "Voldy no puede escucharnos, ni tampoco vernos ¡Pero somos una presencia que se resiste al mal!"
+      },
+      {
+        img: "",
+        imgAlt: "Directional arrow controls",
+        showArrowStage: true,
+        showTriangleStage: false,
+        badge: "",
+        title: "Baila con las flechas",
+        text: "En cuanto las flechas alcancen los botones inferiores, toca el botón correspondiente o usa A S W D / ← ↓ ↑ → para una coincidencia perfecta."
+      },
+      {
+        img: "",
+        imgAlt: "Triangle hold button",
+        showArrowStage: false,
+        showTriangleStage: true,
+        badge: "",
+        title: "¡Repele el mal!",
+        text: "¿Símbolos raros en el cielo? ¿Niebla? ¿Cambio en la música? En cuanto veas el triángulo, mantén presionado el botón o la <strong>barra espaciadora</strong> para protegerte de cualquier maleficio."
+      },
+      {
+        img: "/icons/phoenix.png",
+        imgAlt: "Dance stage",
+        showArrowStage: false,
+        showTriangleStage: false,
+        badge: "",
+        title: "¿Listo para bailar?",
+        text: "Si te proteges con el triángulo y bailas toda la canción ¡lograremos nuestra misión y estaremos más cerca de Pandemonium para ayudarlo a recuperar su luz!"
+      }
+    ];
+
+    // --- Browser Key Lock ---
+    const LOCKED_KEYS = new Set([
+      'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      ' ', 'PageUp', 'PageDown', 'Home', 'End'
+    ]);
+
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (LOCKED_KEYS.has(e.key)) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // --- Game Configuration (2:15 = 135s track; Fog fade-in 1:30-1:35; iota-red swarm 1:35-1:53; big iota-red at 1:55; Hold at 1:57) ---
+    const SONG_DURATION = 135; // 2:15 total track length
+    const PHASE_CHANGE_TIME = 90.0; // 1:30 phase change
+    const FEVER_CYCLE_SECONDS = 15.0; // ~15s normal -> weird -> normal wave
+    const SLOW_TRAVEL_TIME = 2.4;
+    const NORMAL_TRAVEL_TIME = 1.45;
+    const BOOST_TRAVEL_TIME = 1.02;
+    const TRIANGLE_TRAVEL_TIME = 1.85; // Brisk, readable fall speed for triangles
+    const TRIANGLE_RELEASE_ARROW_PROGRESS = 0.58; // Resume arrows sooner after yellow/orange triangle progresses
+    const TRIANGLE_YELLOW_SHINE_PX = 110; // Compact orange shine path for yellow iota
+    const TRIANGLE_ORANGE_SHINE_PX = 210; // Larger than yellow, much smaller than full-height red iota path
+    const YELLOW_HOLD_REQUIRED_SECONDS = 1.2;
+    const YELLOW_HOLD_WINDOW_SECONDS = 2.2;
+    const ORANGE_HOLD_REQUIRED_SECONDS = 1.8;
+    const ORANGE_HOLD_WINDOW_SECONDS = 2.8;
+    const BOOST_DURATION = 19.0;
+    const SLOW_SPAWN_INTERVAL = 1150;
+    const NORMAL_SPAWN_INTERVAL = 520;
+    const BOOST_SPAWN_INTERVAL = 380;
+
+    // Timeline milestones (in seconds)
+    const FOG_FADE_START_TIME = 90.0; // 1:30 fog starts fading in
+    const FOG_FULL_VISIBLE_TIME = 95.0; // 1:35 fog is completely visible
+    const RED_SWARM_START_TIME = 95.0; // 1:35 iota-red appears in short intervals (1 -> 2 -> 3 at a time)
+    const RED_SWARM_END_TIME = 113.0; // 1:53 end of rapid iota-red intervals
+    const BIG_RED_RUNE_TIME = 115.0; // 1:55 big iota-red in center of allowed sky area
+    const FOG_TRIGGER_TIME = 117.0; // 1:57 4-second hold challenge after big iota-red appears
+    const FOG_FADE_OUT_DURATION = 1.8; // Gradual fog fade-out once hold succeeds
+
+    const HOLD_REQUIRED_SECONDS = 4.0;
+    const HOLD_WINDOW_SECONDS = 7.5;
+    const DEFAULT_GAME_FPS = 10;
+
+    // Sky Rune Configuration (restricted to open sky zone on the left away from grass & tree)
+    const SKY_RUNE_ZONE = {
+      xMin: 0.08,
+      xMax: 0.45,
+      yMin: 0.12,
+      yMax: 0.48
+    };
+    const FIRST_YELLOW_RUNE_TIME = 8.0;
+    const SKY_RUNE_INTERVAL_MS = 10000;
+    const SKY_RUNE_LEAD_TIME_MS = 3800; // Slightly longer gap between prior arrow and falling triangle
+    const SKY_RUNE_FADE_IN_MS = 450;
+    const SKY_RUNE_FADE_OUT_MS = 550;
+    const PIXEL_RING_GRID_SIZE = 76;
+
+    const IOTA_ASSETS = {
+      yellow: 'icons/iota-yellow.png',
+      orange: 'icons/iota-orange.png',
+      red: 'icons/iota-red.png'
+    };
+
+    const RUNE_COLORS = {
+      yellow: '#ffe28a',
+      orange: '#ff9d2e',
+      red: '#ff4d4d'
+    };
+
+    // Fog Overlay Configuration (00.png .. 07.png at 12 FPS)
+    const OVERLAY_FRAME_COUNT = 8;
+    const OVERLAY_FPS = 12;
+    const OVERLAY_FRAME_DURATION_MS = 1000 / OVERLAY_FPS;
+
+    // Arrow columns order: Left(1), Bottom/Down(2), Up(3), Right(4)
+    const INTRO_ARROW_SEQUENCE = [1, 2, 3, 4];
+
+    const LANES = [
+      { id: 0, keys: [' ', 'Enter'], symbol: '▲', rotation: 0, isSpecial: true, dir: 'triangle' },
+      { id: 1, keys: ['ArrowLeft', 'a', 'A'], symbol: '↑', rotation: -90, isSpecial: false, dir: 'left' },
+      { id: 2, keys: ['ArrowDown', 's', 'S'], symbol: '↓', rotation: 0, isSpecial: false, dir: 'down' },
+      { id: 3, keys: ['ArrowUp', 'w', 'W'], symbol: '↑', rotation: 0, isSpecial: false, dir: 'up' },
+      { id: 4, keys: ['ArrowRight', 'd', 'D'], symbol: '↑', rotation: 90, isSpecial: false, dir: 'right' }
+    ];
+
+    // --- DOM Elements ---
+    const startScreenEl = document.getElementById('start-screen');
+    const introVisualImgEl = document.getElementById('intro-visual-img');
+    const introArrowStageEl = document.getElementById('intro-arrow-stage');
+    const introTriangleWrapperEl = document.getElementById('intro-triangle-wrapper');
+    const introVisualBadgeEl = document.getElementById('intro-visual-badge');
+    const introTitleEl = document.getElementById('intro-title');
+    const introTextEl = document.getElementById('intro-text');
+    const prevSlideBtn = document.getElementById('prev-slide-btn');
+    const nextSlideBtn = document.getElementById('next-slide-btn');
+    const startGameBtn = document.getElementById('start-game-btn');
+    const stepIndicatorEl = document.getElementById('step-indicator');
+
+    let currentSlideIndex = 0;
+
+    const hudPhaseTextEl = document.getElementById('hud-phase-text');
+    const playfield = document.getElementById('playfield');
+    const playfieldBgEl = document.getElementById('playfieldBg');
+    const feverDreamOverlayEl = document.getElementById('feverDreamOverlay');
+    const fogOverlayEl = document.getElementById('fogOverlay');
+    const characterBanner = document.getElementById('characterBanner');
+    const idleSpriteImg = document.getElementById('idleSpriteImg');
+    const spriteCanvas = document.getElementById('spriteCanvas');
+    const spriteCtx = spriteCanvas.getContext('2d');
+    const fallbackText = document.getElementById('fallbackText');
+
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const timerEl = document.getElementById('timer');
+    const judgmentEl = document.getElementById('judgment');
+    const holdBanner = document.getElementById('holdBanner');
+    const holdSubText = document.getElementById('holdSubText');
+    const holdBarFill = document.getElementById('holdBarFill');
+
+    const statusBannerEl = document.getElementById('status-banner');
+    const bannerIconEl = document.getElementById('banner-icon');
+    const bannerTitleEl = document.getElementById('banner-title');
+    const bannerMessageEl = document.getElementById('banner-message');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalComboEl = document.getElementById('final-combo');
+    const continueReadingBtn = document.getElementById('continue-reading-btn');
+    const resultActionBtn = document.getElementById('result-action-btn');
+
+    const restartBtn = document.getElementById('restartBtn');
+    const triangleReceptor = document.getElementById('receptor-0');
+
+    // --- 4-Part Start Window Renderer ---
+    function renderStartSlide(index) {
+      const total = START_SLIDES.length;
+      currentSlideIndex = Math.max(0, Math.min(index, total - 1));
+      const slide = START_SLIDES[currentSlideIndex];
+      const isLast = currentSlideIndex === total - 1;
+
+      if (slide.showArrowStage) {
+        introVisualImgEl.style.display = 'none';
+        introArrowStageEl.style.display = 'flex';
+        introTriangleWrapperEl.style.display = 'none';
+      } else if (slide.showTriangleStage) {
+        introVisualImgEl.style.display = 'none';
+        introArrowStageEl.style.display = 'none';
+        introTriangleWrapperEl.style.display = 'flex';
+      } else {
+        introArrowStageEl.style.display = 'none';
+        introTriangleWrapperEl.style.display = 'none';
+        if (slide.img) {
+          introVisualImgEl.style.display = 'block';
+          introVisualImgEl.src = slide.img;
+          introVisualImgEl.alt = slide.imgAlt || slide.title;
+        } else {
+          introVisualImgEl.style.display = 'none';
+        }
+      }
+
+      if (slide.badge) {
+        introVisualBadgeEl.style.display = 'flex';
+        introVisualBadgeEl.textContent = slide.badge;
+      } else {
+        introVisualBadgeEl.style.display = 'none';
+      }
+
+      introTitleEl.textContent = slide.title;
+      introTextEl.innerHTML = slide.text;
+
+      prevSlideBtn.disabled = currentSlideIndex === 0;
+      nextSlideBtn.style.display = isLast ? 'none' : 'inline-flex';
+      startGameBtn.style.display = isLast ? 'inline-flex' : 'none';
+      stepIndicatorEl.textContent = `${currentSlideIndex + 1} / ${total}`;
+    }
+
+    // --- Fog Frame Preloader & Animator ---
+    function preloadFolderFrames(folderName) {
+      const list = [];
+      for (let i = 0; i < OVERLAY_FRAME_COUNT; i++) {
+        const img = new Image();
+        img.src = `${folderName}/${String(i).padStart(2, '0')}.png`;
+        list.push(img);
+      }
+      return list;
+    }
+
+    const fogFrames = preloadFolderFrames('fog');
+
+    let fogActive = false;
+    let fogFadingOut = false;
+    let fogOpacity = 0;
+    let fogFrameIndex = 0;
+    let fogElapsedMs = 0;
+
+    function resetFogState() {
+      fogActive = false;
+      fogFadingOut = false;
+      fogOpacity = 0;
+      fogFrameIndex = 0;
+      fogElapsedMs = 0;
+      fogOverlayEl.src = fogFrames[0].src;
+      fogOverlayEl.style.opacity = '0';
+    }
+
+    function startFogFadeOut() {
+      if (fogOpacity <= 0 && !fogActive) {
+        resetFogState();
+        return;
+      }
+      fogFadingOut = true;
+      fogActive = true;
+    }
+
+    // --- 15-Second Normal -> Weird -> Normal Midsommar Effect with Rising Saturation ---
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function resetFeverDreamOverlay() {
+      playfieldBgEl.style.filter = 'none';
+      feverDreamOverlayEl.style.opacity = '0';
+    }
+
+    function updateFeverDreamOverlay(elapsedSec) {
+      const cyclePos = (elapsedSec % FEVER_CYCLE_SECONDS) / FEVER_CYCLE_SECONDS;
+      const weirdEnvelope = smoothstep(0.45, 0.65, cyclePos) * (1 - smoothstep(0.82, 0.98, cyclePos));
+
+      const songRamp = Math.max(0, Math.min(1, elapsedSec / PHASE_CHANGE_TIME));
+      const peakScale = 0.65 + songRamp * 0.45;
+      const strength = weirdEnvelope * peakScale;
+
+      const saturationPct = 100 + strength * 75;
+      const hueDeg = strength * 24;
+      const brightnessPct = 100 + strength * 7;
+      const overlayOpacity = strength * 0.48;
+
+      playfieldBgEl.style.filter =
+        `saturate(${saturationPct.toFixed(1)}%) hue-rotate(${hueDeg.toFixed(1)}deg) brightness(${brightnessPct.toFixed(1)}%)`;
+      feverDreamOverlayEl.style.opacity = overlayOpacity.toFixed(3);
+    }
+
+    function updateBackgroundOverlays(dtMs, elapsedSec) {
+      if (!isRunning) return;
+
+      updateFeverDreamOverlay(elapsedSec);
+
+      if (fogFadingOut) {
+        fogOpacity = Math.max(0, fogOpacity - (dtMs / 1000) / FOG_FADE_OUT_DURATION);
+        if (fogOpacity <= 0) {
+          fogOpacity = 0;
+          fogFadingOut = false;
+          fogActive = false;
+        }
+      } else if (!holdCompleted) {
+        if (elapsedSec >= FOG_FADE_START_TIME) {
+          fogActive = true;
+          const fadeSpan = Math.max(0.001, FOG_FULL_VISIBLE_TIME - FOG_FADE_START_TIME);
+          const targetOpacity = Math.max(0, Math.min(1, (elapsedSec - FOG_FADE_START_TIME) / fadeSpan));
+          fogOpacity = Math.max(fogOpacity, targetOpacity);
+        } else {
+          fogOpacity = 0;
+          fogActive = false;
+        }
+      }
+
+      fogOverlayEl.style.opacity = fogOpacity.toFixed(3);
+
+      if (fogActive || fogOpacity > 0) {
+        fogElapsedMs += dtMs;
+        if (fogElapsedMs >= OVERLAY_FRAME_DURATION_MS) {
+          fogElapsedMs %= OVERLAY_FRAME_DURATION_MS;
+          fogFrameIndex = (fogFrameIndex + 1) % OVERLAY_FRAME_COUNT;
+          fogOverlayEl.src = fogFrames[fogFrameIndex].src;
+        }
+      }
+    }
+
+    // --- Sprite Sheet Loader & Animator ---
+    const spriteSheets = {
+      up: { image: new Image(), frames: [], loaded: false },
+      down: { image: new Image(), frames: [], loaded: false },
+      left: { image: new Image(), frames: [], loaded: false },
+      right: { image: new Image(), frames: [], loaded: false }
+    };
+
+    let activeSpriteAnim = null;
+
+    function parseFramesFromJson(data, imgWidth, imgHeight) {
+      let rawList = [];
+      if (Array.isArray(data)) {
+        rawList = data;
+      } else if (Array.isArray(data.frames)) {
+        rawList = data.frames;
+      } else if (data.frames && typeof data.frames === 'object') {
+        rawList = Object.keys(data.frames).sort().map(key => data.frames[key]);
+      }
+
+      const parsed = rawList.slice(0, 4).map(item => {
+        const f = item.frame || item;
+        return {
+          x: f.x ?? 0,
+          y: f.y ?? 0,
+          w: f.w ?? f.width ?? Math.floor(imgWidth / 4),
+          h: f.h ?? f.height ?? imgHeight
+        };
+      });
+
+      if (parsed.length === 0 && imgWidth > 0) {
+        const fw = Math.floor(imgWidth / 4);
+        for (let i = 0; i < 4; i++) {
+          parsed.push({ x: i * fw, y: 0, w: fw, h: imgHeight });
+        }
+      }
+      return parsed;
+    }
+
+    async function loadSpriteCase(caseName) {
+      const sheet = spriteSheets[caseName];
+      if (!sheet) return;
+      try {
+        const imgPromise = new Promise((resolve, reject) => {
+          sheet.image.onload = resolve;
+          sheet.image.onerror = reject;
+          sheet.image.src = `sprites/${caseName}-sprite.png`;
+        });
+
+        const jsonPromise = fetch(`sprites/${caseName}-sprite.json`).then(res => {
+          if (!res.ok) throw new Error('JSON not found');
+          return res.json();
+        });
+
+        const [, jsonData] = await Promise.all([imgPromise, jsonPromise]);
+        sheet.frames = parseFramesFromJson(jsonData, sheet.image.naturalWidth, sheet.image.naturalHeight);
+        sheet.loaded = sheet.frames.length > 0;
+      } catch (err) {
+        console.warn(`Could not load sprites/${caseName}-sprite.png or sprites/${caseName}-sprite.json:`, err);
+      }
+    }
+
+    function showIdleCharacter() {
+      activeSpriteAnim = null;
+      spriteCanvas.style.display = 'none';
+      if (idleSpriteImg.complete && idleSpriteImg.naturalWidth > 0) {
+        idleSpriteImg.style.display = 'block';
+        fallbackText.style.display = 'none';
+      } else {
+        idleSpriteImg.style.display = 'none';
+        fallbackText.style.display = 'block';
+      }
+    }
+
+    function playSpriteAnimation(name) {
+      const sheet = spriteSheets[name];
+
+      if (!sheet || !sheet.loaded) {
+        triggerFallbackBump();
+        return;
+      }
+
+      activeSpriteAnim = {
+        name,
+        frameIndex: 0,
+        elapsed: 0
+      };
+
+      idleSpriteImg.style.display = 'none';
+      fallbackText.style.display = 'none';
+      spriteCanvas.style.display = 'block';
+      renderSpriteFrame(sheet, 0);
+    }
+
+    function renderSpriteFrame(sheet, index) {
+      const frame = sheet.frames[index];
+      if (!frame) return;
+      spriteCanvas.width = frame.w;
+      spriteCanvas.height = frame.h;
+      spriteCtx.clearRect(0, 0, frame.w, frame.h);
+      spriteCtx.drawImage(
+        sheet.image,
+        frame.x, frame.y, frame.w, frame.h,
+        0, 0, frame.w, frame.h
+      );
+    }
+
+    function updateSpriteAnimation(dtMs) {
+      if (!activeSpriteAnim) return;
+      const sheet = spriteSheets[activeSpriteAnim.name];
+      if (!sheet || !sheet.loaded) return;
+
+      const frameDurationMs = 1000 / DEFAULT_GAME_FPS;
+      activeSpriteAnim.elapsed += dtMs;
+
+      if (activeSpriteAnim.elapsed >= frameDurationMs) {
+        activeSpriteAnim.elapsed %= frameDurationMs;
+        activeSpriteAnim.frameIndex++;
+
+        if (activeSpriteAnim.frameIndex >= sheet.frames.length) {
+          showIdleCharacter();
+        } else {
+          renderSpriteFrame(sheet, activeSpriteAnim.frameIndex);
+        }
+      }
+    }
+
+    // --- State Variables ---
+    let isRunning = false;
+    let score = 0;
+    let combo = 0;
+    let bestCombo = 0;
+    let elapsedPlayTime = 0;
+    let timeRemaining = SONG_DURATION;
+    let lastTimestamp = 0;
+    let spawnAccumulator = 0;
+    let notes = [];
+    let danceToggle = false;
+    let judgmentTimeout = null;
+    let audioCtx = null;
+
+    // Sky Rune State (Yellow at ~8s, then ~every 10s yellow/orange; Red swarm 1:35-1:53; Big Red at 1:55; Hold at 1:57)
+    let skyRunes = [];
+    let firstYellowSpawned = false;
+    let skyRuneCycleAccumulatorMs = 0;
+    let redSwarmTimerMs = 0;
+    let bigRedRuneSpawned = false;
+    let nextSkyColor = 'orange';
+
+    // Soundtrack Audio Element (music/pandemonium.mp3)
+    const soundtrackAudio = new Audio('music/pandemonium.mp3');
+    soundtrackAudio.preload = 'auto';
+    soundtrackAudio.loop = false;
+
+    // Intro one-of-each slow phase state
+    let introIndex = 0;
+    let introCompleted = false;
+
+    // Single Fog + iota-red + 4s HOLD Triangle state
+    let fogStarted = false;
+    let holdSpawned = false;
+    let holdActive = false;
+    let holdCompleted = false;
+    let holdElapsed = 0;
+    let holdWindowElapsed = 0;
+    let isHoldingTriangleKey = false;
+    let activeTrianglePointerId = null;
+    let boostTimeRemaining = 0;
+
+    // Soft (yellow/orange iota) hold state (no #holdBanner, no fail state if missed/released)
+    let activeSoftHoldNote = null;
+    let softHoldElapsed = 0;
+    let softHoldWindowElapsed = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function startSoundtrack() {
+      try {
+        soundtrackAudio.currentTime = 0;
+        const playPromise = soundtrackAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((err) => {
+            console.warn('Could not start music/pandemonium.mp3:', err);
+          });
+        }
+      } catch (err) {
+        console.warn('Error playing soundtrack:', err);
+      }
+    }
+
+    function stopSoundtrack() {
+      try {
+        soundtrackAudio.pause();
+        soundtrackAudio.currentTime = 0;
+      } catch (err) {
+        console.warn('Error stopping soundtrack:', err);
+      }
+    }
+
+    function playTone(freq, duration = 0.12, type = 'triangle', volume = 0.15) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function getTravelTimeForNote(note) {
+      if (note && note.isSpecial) {
+        return TRIANGLE_TRAVEL_TIME;
+      }
+      if (boostTimeRemaining > 0) {
+        return BOOST_TRAVEL_TIME;
+      }
+      if (!introCompleted) {
+        return SLOW_TRAVEL_TIME;
+      }
+      return NORMAL_TRAVEL_TIME;
+    }
+
+    function getCurrentSpawnInterval() {
+      if (boostTimeRemaining > 0) {
+        return BOOST_SPAWN_INTERVAL;
+      }
+      if (!introCompleted) {
+        return SLOW_SPAWN_INTERVAL;
+      }
+      return NORMAL_SPAWN_INTERVAL;
+    }
+
+    function isRedRuneOrFogPeriodActive() {
+      if (holdCompleted) return false;
+      const inRedWindow = elapsedPlayTime >= RED_SWARM_START_TIME && elapsedPlayTime <= FOG_TRIGGER_TIME;
+      return fogStarted || holdActive || inRedWindow || hasActiveRedSkyRune();
+    }
+
+    function isSoftHoldActive() {
+      return Boolean(activeSoftHoldNote);
+    }
+
+    function shouldKeepArrowClearOfTriangle() {
+      if (isSoftHoldActive()) return true;
+      return notes.some((n) => {
+        if (n.hit || !n.isSpecial) return false;
+        const releaseThreshold = n.cueType === 'hold' ? TRIANGLE_RELEASE_ARROW_PROGRESS : 0.45;
+        return n.progress < releaseThreshold;
+      });
+    }
+
+    function cleanupNoteElements(note) {
+      if (note === activeSoftHoldNote) {
+        activeSoftHoldNote = null;
+        softHoldElapsed = 0;
+        softHoldWindowElapsed = 0;
+      }
+      if (note.shineEl) {
+        note.shineEl.remove();
+        note.shineEl = null;
+      }
+      if (note.el) {
+        note.el.remove();
+        note.el = null;
+      }
+    }
+
+    function spawnArrowPopEffect(note) {
+      const target = getTargetMetrics(note.lane);
+      const noteHeight = note.el ? (note.el.offsetHeight || 60) : 60;
+      const centerY = note.progress * target.y;
+      const clampedY = Math.max(24, Math.min(playfield.clientHeight - 24, Number.isFinite(centerY) ? centerY : noteHeight / 2));
+
+      const ringEl = document.createElement('div');
+      ringEl.className = 'arrow-pop-ring';
+      ringEl.style.left = `${target.x}px`;
+      ringEl.style.top = `${clampedY}px`;
+      playfield.appendChild(ringEl);
+
+      ringEl.addEventListener('animationend', () => {
+        ringEl.remove();
+      }, { once: true });
+    }
+
+    function clearArrowsWithPopEffect() {
+      const remainingNotes = [];
+      for (const note of notes) {
+        if (!note.isSpecial) {
+          if (!note.hit && !note.exited) {
+            spawnArrowPopEffect(note);
+          }
+          cleanupNoteElements(note);
+        } else {
+          remainingNotes.push(note);
+        }
+      }
+      notes = remainingNotes;
+    }
+
+    function clearAllNotes() {
+      activeSoftHoldNote = null;
+      softHoldElapsed = 0;
+      softHoldWindowElapsed = 0;
+      notes.forEach(n => cleanupNoteElements(n));
+      notes = [];
+    }
+
+    function getSoftHoldRequiredSeconds(note) {
+      if (note && note.runeColor === 'orange') return ORANGE_HOLD_REQUIRED_SECONDS;
+      return YELLOW_HOLD_REQUIRED_SECONDS;
+    }
+
+    function getSoftHoldWindowSeconds(note) {
+      if (note && note.runeColor === 'orange') return ORANGE_HOLD_WINDOW_SECONDS;
+      return YELLOW_HOLD_WINDOW_SECONDS;
+    }
+
+    function updateTriangleShinePosition(note, targetX, noteTopPx, noteHeightPx = 75) {
+      if (!note.shineEl) return;
+      const isHoldOrRed = note.cueType === 'hold' || (note.linkedRune && note.linkedRune.color === 'red');
+      const runeColor = note.runeColor || (note.linkedRune && note.linkedRune.color) || 'yellow';
+      const anchorY = noteTopPx + noteHeightPx * 0.56;
+      note.shineEl.style.left = `${targetX}px`;
+
+      if (isHoldOrRed) {
+        const lowerExtremeY = Math.max(12, anchorY);
+        if (holdActive && note.cueType === 'hold') {
+          const progressRatio = Math.max(0, Math.min(1, holdElapsed / HOLD_REQUIRED_SECONDS));
+          const remainingRatio = 1 - progressRatio;
+          const currentLength = lowerExtremeY * remainingRatio;
+
+          if (currentLength <= 0.5) {
+            note.shineEl.style.top = `${lowerExtremeY}px`;
+            note.shineEl.style.height = '0px';
+            note.shineEl.style.opacity = '0';
+          } else {
+            const upperExtremeY = lowerExtremeY - currentLength;
+            note.shineEl.style.top = `${upperExtremeY}px`;
+            note.shineEl.style.height = `${currentLength}px`;
+            note.shineEl.style.opacity = `${Math.max(0.15, remainingRatio).toFixed(3)}`;
+          }
+        } else {
+          note.shineEl.style.top = '0px';
+          note.shineEl.style.height = `${lowerExtremeY}px`;
+          note.shineEl.style.opacity = '1';
+        }
+        return;
+      }
+
+      const baseLength = runeColor === 'orange'
+        ? TRIANGLE_ORANGE_SHINE_PX
+        : TRIANGLE_YELLOW_SHINE_PX;
+
+      let currentLength = baseLength;
+      if (note.softHoldInProgress && activeSoftHoldNote === note) {
+        const requiredSec = getSoftHoldRequiredSeconds(note);
+        const progressRatio = Math.max(0, Math.min(1, softHoldElapsed / requiredSec));
+        const remainingRatio = 1 - progressRatio;
+        currentLength = baseLength * remainingRatio;
+        note.shineEl.style.opacity = `${Math.max(0.15, remainingRatio).toFixed(3)}`;
+      } else {
+        note.shineEl.style.opacity = '1';
+      }
+
+      if (currentLength <= 0.5) {
+        note.shineEl.style.top = `${anchorY}px`;
+        note.shineEl.style.height = '0px';
+      } else {
+        const shineTop = anchorY - currentLength;
+        note.shineEl.style.top = `${shineTop}px`;
+        note.shineEl.style.height = `${currentLength}px`;
+      }
+    }
+
+    // --- Pixelated Light Yellow Arrow Symbol with Rotation ---
+    function createArrowSymbolElement(lane) {
+      const span = document.createElement('span');
+      span.className = 'note-arrow-symbol';
+      span.textContent = lane.symbol;
+      span.style.transform = `rotate(${lane.rotation}deg)`;
+      return span;
+    }
+
+    // --- Pixelated Light Yellow Triangle Symbol ---
+    function createFallingTriangleElement(lane) {
+      const span = document.createElement('span');
+      span.className = 'note-triangle-symbol';
+      span.textContent = lane.symbol;
+      return span;
+    }
+
+    function createFallingNoteElement(lane) {
+      if (lane.isSpecial) {
+        return createFallingTriangleElement(lane);
+      }
+      return createArrowSymbolElement(lane);
+    }
+
+    function getTargetMetrics(laneIndex) {
+      const receptor = document.getElementById(`receptor-${laneIndex}`);
+      const fieldRect = playfield.getBoundingClientRect();
+      const recRect = receptor.getBoundingClientRect();
+      return {
+        x: recRect.left - fieldRect.left + recRect.width / 2,
+        y: recRect.top - fieldRect.top + recRect.height / 2,
+        hitWindow: Math.max(52, recRect.height * 0.85)
+      };
+    }
+
+    function markNoteExited(note) {
+      if (note.exited) return;
+      note.exited = true;
+      if (note.linkedRune && note.linkedRune.triangleSpawned) {
+        note.linkedRune.triangleExited = true;
+      }
+    }
+
+    function spawnNote(laneIndex, { cueType = null, linkedRune = null } = {}) {
+      const lane = LANES[laneIndex];
+      if (!lane.isSpecial && isRedRuneOrFogPeriodActive()) {
+        return null;
+      }
+
+      const { x } = getTargetMetrics(laneIndex);
+      const runeColor = linkedRune ? linkedRune.color : null;
+
+      let shineEl = null;
+      if (lane.isSpecial) {
+        shineEl = document.createElement('div');
+        const isHoldOrRed = cueType === 'hold' || runeColor === 'red';
+        shineEl.className = isHoldOrRed
+          ? 'triangle-shine-path hold-shine-path'
+          : 'triangle-shine-path';
+        playfield.appendChild(shineEl);
+      }
+
+      const noteEl = document.createElement('div');
+      noteEl.className = lane.isSpecial ? 'note triangle-note' : 'note';
+      noteEl.style.left = `${x}px`;
+      noteEl.style.top = `-150px`;
+      noteEl.appendChild(createFallingNoteElement(lane));
+      playfield.appendChild(noteEl);
+
+      const noteObj = {
+        lane: laneIndex,
+        progress: 0,
+        el: noteEl,
+        shineEl,
+        hit: false,
+        exited: false,
+        isSpecial: lane.isSpecial,
+        cueType: lane.isSpecial && !cueType ? 'soft-hold' : cueType,
+        runeColor,
+        linkedRune,
+        reachedTarget: false,
+        softHoldInProgress: false,
+        wasPressedDuringOverlap: false
+      };
+
+      const initialHeight = noteEl.offsetHeight || (lane.isSpecial ? 110 : 60);
+      updateTriangleShinePosition(noteObj, x, -150, initialHeight);
+      notes.push(noteObj);
+
+      if (lane.isSpecial && linkedRune) {
+        linkedRune.triangleSpawned = true;
+      }
+
+      playTone(lane.isSpecial ? 523.25 : 140, 0.08, 'sine', 0.08);
+      return noteObj;
+    }
+
+    // --- Pixelated Dual Distortion Ring Renderer ---
+    function drawPixelRing(ctx, gridSize, cx, cy, radius, thickness, colorHex, alpha) {
+      const rOuter = radius + thickness * 0.5;
+      const rInner = Math.max(0, radius - thickness * 0.5);
+      const rOuterSq = rOuter * rOuter;
+      const rInnerSq = rInner * rInner;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = colorHex;
+
+      for (let py = 0; py < gridSize; py++) {
+        const dy = py - cy;
+        const dySq = dy * dy;
+        for (let px = 0; px < gridSize; px++) {
+          const dx = px - cx;
+          const distSq = dx * dx + dySq;
+          if (distSq <= rOuterSq && distSq >= rInnerSq) {
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function renderSkyRunePixelRings(rune) {
+      const ctx = rune.ringCtx;
+      const size = PIXEL_RING_GRID_SIZE;
+      ctx.clearRect(0, 0, size, size);
+
+      const center = (size - 1) * 0.5;
+      const tSec = rune.ageMs / 1000;
+
+      const waveA = 0.5 + 0.5 * Math.sin(tSec * 3.1);
+      const waveB = 0.5 + 0.5 * Math.cos(tSec * 4.2 + 1.1);
+
+      const radiusA = 23.5 + waveA * 11.0;
+      const radiusB = 32.0 - waveB * 11.0;
+
+      const hex = RUNE_COLORS[rune.color] || '#ffe28a';
+      drawPixelRing(ctx, size, center, center, radiusA, 2.1, hex, 0.45 + waveA * 0.45);
+      drawPixelRing(ctx, size, center, center, radiusB, 1.9, hex, 0.35 + waveB * 0.45);
+    }
+
+    // --- Sky Rune Spawner, Positioner & Lifecycle ---
+    function getRandomSkyCoords(existingCoords = []) {
+      const minSepX = 0.11;
+      const minSepY = 0.11;
+      let best = {
+        xRatio: SKY_RUNE_ZONE.xMin + Math.random() * (SKY_RUNE_ZONE.xMax - SKY_RUNE_ZONE.xMin),
+        yRatio: SKY_RUNE_ZONE.yMin + Math.random() * (SKY_RUNE_ZONE.yMax - SKY_RUNE_ZONE.yMin)
+      };
+
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const candidate = {
+          xRatio: SKY_RUNE_ZONE.xMin + Math.random() * (SKY_RUNE_ZONE.xMax - SKY_RUNE_ZONE.xMin),
+          yRatio: SKY_RUNE_ZONE.yMin + Math.random() * (SKY_RUNE_ZONE.yMax - SKY_RUNE_ZONE.yMin)
+        };
+        const overlaps = existingCoords.some(
+          c => Math.abs(c.xRatio - candidate.xRatio) < minSepX && Math.abs(c.yRatio - candidate.yRatio) < minSepY
+        );
+        if (!overlaps) {
+          return candidate;
+        }
+        best = candidate;
+      }
+      return best;
+    }
+
+    function getCenterAllowedSkyCoords() {
+      return {
+        xRatio: (SKY_RUNE_ZONE.xMin + SKY_RUNE_ZONE.xMax) * 0.5,
+        yRatio: (SKY_RUNE_ZONE.yMin + SKY_RUNE_ZONE.yMax) * 0.5
+      };
+    }
+
+    function hasActiveRedSkyRune() {
+      return skyRunes.some(r => r.color === 'red');
+    }
+
+    function clearSkyRunes() {
+      skyRunes.forEach(r => r.el.remove());
+      skyRunes = [];
+    }
+
+    function clearSwarmRedRunes() {
+      const kept = [];
+      for (const rune of skyRunes) {
+        if (rune.color === 'red' && !rune.isBigCenter && !rune.persistUntilHoldDone) {
+          rune.el.remove();
+        } else {
+          kept.push(rune);
+        }
+      }
+      skyRunes = kept;
+    }
+
+    function repositionSkyRunes() {
+      const w = playfield.clientWidth;
+      const h = playfield.clientHeight;
+      for (const rune of skyRunes) {
+        rune.el.style.left = `${rune.xRatio * w}px`;
+        rune.el.style.top = `${rune.yRatio * h}px`;
+      }
+    }
+
+    function spawnSkyRune(color, {
+      scheduleTriangle = true,
+      leadTimeMs = SKY_RUNE_LEAD_TIME_MS,
+      coords = null,
+      isBigCenter = false,
+      persistUntilHoldDone = false,
+      lifetimeMs = null
+    } = {}) {
+      if (color !== 'red' && hasActiveRedSkyRune()) return null;
+
+      if (color === 'red') {
+        clearArrowsWithPopEffect();
+      }
+
+      const { xRatio, yRatio } = coords || getRandomSkyCoords(skyRunes);
+      const w = playfield.clientWidth;
+      const h = playfield.clientHeight;
+
+      const el = document.createElement('div');
+      el.className = isBigCenter ? `sky-rune variant-${color} big-rune` : `sky-rune variant-${color}`;
+      el.style.left = `${xRatio * w}px`;
+      el.style.top = `${yRatio * h}px`;
+
+      const ringCanvas = document.createElement('canvas');
+      ringCanvas.className = 'sky-rune-rings-canvas';
+      ringCanvas.width = PIXEL_RING_GRID_SIZE;
+      ringCanvas.height = PIXEL_RING_GRID_SIZE;
+      const ringCtx = ringCanvas.getContext('2d');
+
+      const img = document.createElement('img');
+      img.className = 'sky-rune-img';
+      img.src = IOTA_ASSETS[color];
+      img.alt = `iota-${color}`;
+
+      el.appendChild(ringCanvas);
+      el.appendChild(img);
+      playfield.appendChild(el);
+
+      const runeObj = {
+        color,
+        xRatio,
+        yRatio,
+        el,
+        ringCtx,
+        ageMs: 0,
+        isBigCenter,
+        persistUntilHoldDone,
+        lifetimeMs,
+        pendingTriangle: scheduleTriangle,
+        triangleDelayMs: Math.max(leadTimeMs, SKY_RUNE_LEAD_TIME_MS),
+        triangleSpawned: false,
+        triangleExited: false,
+        fadeOutElapsedMs: 0
+      };
+
+      renderSkyRunePixelRings(runeObj);
+      skyRunes.push(runeObj);
+      return runeObj;
+    }
+
+    function getRedSwarmCount(elapsedSec) {
+      const span = Math.max(0.001, RED_SWARM_END_TIME - RED_SWARM_START_TIME);
+      const progress = Math.max(0, Math.min(1, (elapsedSec - RED_SWARM_START_TIME) / span));
+      if (progress < 0.34) return 1;
+      if (progress < 0.72) return 2;
+      return 3;
+    }
+
+    function getRedSwarmIntervalMs(elapsedSec) {
+      const span = Math.max(0.001, RED_SWARM_END_TIME - RED_SWARM_START_TIME);
+      const progress = Math.max(0, Math.min(1, (elapsedSec - RED_SWARM_START_TIME) / span));
+      // Short intervals that tighten slightly as count ramps up (1150ms -> 680ms)
+      return Math.round(1150 - progress * 470);
+    }
+
+    function updateSkyRunes(dtMs, elapsedSec) {
+      if (!isRunning) return;
+
+      // Big central iota-red at 1:55 that stays until the 4s hold challenge is completed
+      if (elapsedSec >= BIG_RED_RUNE_TIME && !bigRedRuneSpawned && !holdCompleted) {
+        bigRedRuneSpawned = true;
+        clearSwarmRedRunes();
+        spawnSkyRune('red', {
+          scheduleTriangle: false,
+          coords: getCenterAllowedSkyCoords(),
+          isBigCenter: true,
+          persistUntilHoldDone: true
+        });
+      } else if (
+        elapsedSec >= RED_SWARM_START_TIME &&
+        elapsedSec < RED_SWARM_END_TIME &&
+        !bigRedRuneSpawned &&
+        !holdActive &&
+        !holdCompleted
+      ) {
+        // From 1:35 to 1:53: iota-red in short intervals scaling from 1 -> 2 -> 3 at a time
+        if (redSwarmTimerMs <= 0) {
+          const count = getRedSwarmCount(elapsedSec);
+          const intervalMs = getRedSwarmIntervalMs(elapsedSec);
+          const placedCoords = [];
+          for (let c = 0; c < count; c++) {
+            const pt = getRandomSkyCoords(placedCoords);
+            placedCoords.push(pt);
+            spawnSkyRune('red', {
+              scheduleTriangle: false,
+              coords: pt,
+              lifetimeMs: Math.max(650, intervalMs + 280)
+            });
+          }
+          redSwarmTimerMs = intervalMs;
+        } else {
+          redSwarmTimerMs -= dtMs;
+        }
+      } else if (
+        elapsedSec < RED_SWARM_START_TIME &&
+        !fogActive &&
+        !holdActive &&
+        !bigRedRuneSpawned
+      ) {
+        if (elapsedSec >= FIRST_YELLOW_RUNE_TIME && !firstYellowSpawned) {
+          firstYellowSpawned = true;
+          skyRuneCycleAccumulatorMs = 0;
+          nextSkyColor = 'orange';
+          spawnSkyRune('yellow', { scheduleTriangle: true, leadTimeMs: SKY_RUNE_LEAD_TIME_MS });
+        } else if (firstYellowSpawned && !hasActiveRedSkyRune()) {
+          skyRuneCycleAccumulatorMs += dtMs;
+          if (skyRuneCycleAccumulatorMs >= SKY_RUNE_INTERVAL_MS) {
+            skyRuneCycleAccumulatorMs %= SKY_RUNE_INTERVAL_MS;
+            const chosenColor = nextSkyColor;
+            nextSkyColor = chosenColor === 'yellow' ? 'orange' : 'yellow';
+            spawnSkyRune(chosenColor, { scheduleTriangle: true, leadTimeMs: SKY_RUNE_LEAD_TIME_MS });
+          }
+        }
+      }
+
+      for (let i = skyRunes.length - 1; i >= 0; i--) {
+        const rune = skyRunes[i];
+        rune.ageMs += dtMs;
+
+        if (rune.pendingTriangle && rune.ageMs >= rune.triangleDelayMs) {
+          rune.pendingTriangle = false;
+          if (!holdActive) {
+            spawnNote(0, {
+              cueType: rune.color === 'red' ? 'hold' : 'tap',
+              linkedRune: rune
+            });
+          } else {
+            rune.triangleExited = true;
+          }
+        }
+
+        const expiredByLifetime =
+          !rune.persistUntilHoldDone &&
+          rune.lifetimeMs !== null &&
+          rune.ageMs >= rune.lifetimeMs;
+
+        const shouldFadeOut =
+          expiredByLifetime ||
+          (!rune.persistUntilHoldDone &&
+            rune.lifetimeMs === null &&
+            ((!rune.pendingTriangle && !rune.triangleSpawned) || rune.triangleExited));
+
+        let opacity = 1;
+        if (rune.ageMs < SKY_RUNE_FADE_IN_MS) {
+          opacity = rune.ageMs / SKY_RUNE_FADE_IN_MS;
+        }
+
+        if (shouldFadeOut) {
+          rune.fadeOutElapsedMs += dtMs;
+          const fadeOutFactor = Math.max(0, 1 - rune.fadeOutElapsedMs / SKY_RUNE_FADE_OUT_MS);
+          opacity = Math.min(opacity, fadeOutFactor);
+
+          if (rune.fadeOutElapsedMs >= SKY_RUNE_FADE_OUT_MS) {
+            rune.el.remove();
+            skyRunes.splice(i, 1);
+            continue;
+          }
+        }
+
+        rune.el.style.opacity = opacity.toFixed(3);
+        renderSkyRunePixelRings(rune);
+      }
+    }
+
+    function triggerFallbackBump() {
+      if (holdActive || !isRunning) return;
+      danceToggle = !danceToggle;
+      characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+      void characterBanner.offsetWidth;
+      characterBanner.classList.add(danceToggle ? 'dance-bump' : 'dance-bump-alt');
+    }
+
+    function triggerCharacterPose(dir) {
+      if (holdActive || !isRunning) return;
+      if (spriteSheets[dir]) {
+        playSpriteAnimation(dir);
+      } else {
+        showIdleCharacter();
+        triggerFallbackBump();
+      }
+    }
+
+    function showJudgment(text, color = '#fff6d6') {
+      judgmentEl.textContent = text;
+      judgmentEl.style.color = color;
+      judgmentEl.classList.add('show');
+      clearTimeout(judgmentTimeout);
+      judgmentTimeout = setTimeout(() => {
+        judgmentEl.classList.remove('show');
+      }, 550);
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = score;
+      comboEl.textContent = combo;
+      timerEl.textContent = `${timeRemaining.toFixed(1)}s`;
+
+      const isBoosted = boostTimeRemaining > 0;
+
+      if (!isRunning) return;
+      if (holdActive) {
+        hudPhaseTextEl.textContent = 'PELIGRO DE TRANCE';
+      } else if (isBoosted) {
+        hudPhaseTextEl.textContent = '¡Más rápido!';
+      } else if (!introCompleted) {
+        hudPhaseTextEl.textContent = 'Aprendiendo los pasos';
+      } else {
+        hudPhaseTextEl.textContent = 'Bailando';
+      }
+    }
+
+    function showResultModal({ isWin, title, message, buttonText }) {
+      const displayScore = score;
+      const displayCombo = isWin ? bestCombo : combo;
+
+      isRunning = false;
+      holdActive = false;
+      activeSoftHoldNote = null;
+      softHoldElapsed = 0;
+      softHoldWindowElapsed = 0;
+      isHoldingTriangleKey = false;
+      activeTrianglePointerId = null;
+      stopSoundtrack();
+      resetFogState();
+      resetFeverDreamOverlay();
+      clearSkyRunes();
+      holdBanner.classList.remove('visible');
+      clearAllNotes();
+      showIdleCharacter();
+
+      if (isWin) {
+        characterBanner.classList.add('no-tilt');
+        characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+        bannerIconEl.textContent = '★';
+        bannerIconEl.classList.add('win');
+        bannerTitleEl.classList.remove('fail-title');
+        continueReadingBtn.style.display = 'inline-flex';
+      } else {
+        characterBanner.classList.remove('no-tilt', 'dance-bump', 'dance-bump-alt');
+        bannerIconEl.textContent = '✕';
+        bannerIconEl.classList.remove('win');
+        bannerTitleEl.classList.add('fail-title');
+        continueReadingBtn.style.display = 'none';
+      }
+
+      bannerTitleEl.textContent = title;
+      bannerMessageEl.innerHTML = message;
+      finalScoreEl.textContent = displayScore;
+      finalComboEl.textContent = displayCombo;
+      resultActionBtn.textContent = buttonText || 'Try Again';
+      statusBannerEl.classList.add('visible');
+    }
+
+    function failGame(reasonText) {
+      playTone(110, 0.35, 'sawtooth', 0.18);
+      hudPhaseTextEl.textContent = 'Intento fallido';
+      showResultModal({
+        isWin: false,
+        title: '¡Intento fallido!',
+        message: reasonText,
+        buttonText: 'Intentar de nuevo'
+      });
+    }
+
+    function triggerLanePress(laneIndex, { autoReleaseVisual = true } = {}) {
+      const laneObj = LANES[laneIndex];
+      if (!laneObj || !isRunning) return;
+
+      const receptorEl = document.getElementById(`receptor-${laneIndex}`);
+      receptorEl.classList.add('pressed');
+      if (autoReleaseVisual) {
+        setTimeout(() => receptorEl.classList.remove('pressed'), 110);
+      }
+
+      if (holdActive) {
+        if (laneIndex === 0) {
+          isHoldingTriangleKey = true;
+        }
+        return;
+      }
+
+      if (laneIndex === 0) {
+        isHoldingTriangleKey = true;
+        const target = getTargetMetrics(0);
+        for (const note of notes) {
+          if (!note.hit && note.isSpecial && note.cueType !== 'hold') {
+            const currentY = note.progress * target.y;
+            if (Math.abs(currentY - target.y) <= target.hitWindow) {
+              note.wasPressedDuringOverlap = true;
+              if (!note.softHoldInProgress && !activeSoftHoldNote) {
+                note.progress = 1;
+                note.softHoldInProgress = true;
+                activeSoftHoldNote = note;
+                softHoldElapsed = 0;
+                softHoldWindowElapsed = 0;
+              }
+            }
+          }
+        }
+        return;
+      }
+
+      const target = getTargetMetrics(laneIndex);
+
+      let closestNote = null;
+      let minDiff = Infinity;
+
+      for (const note of notes) {
+        if (!note.hit && note.lane === laneIndex && note.cueType !== 'hold' && note.cueType !== 'soft-hold') {
+          const currentY = note.progress * target.y;
+          const diff = Math.abs(currentY - target.y);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestNote = note;
+          }
+        }
+      }
+
+      if (closestNote && minDiff <= target.hitWindow) {
+        closestNote.hit = true;
+        markNoteExited(closestNote);
+        cleanupNoteElements(closestNote);
+
+        combo++;
+        if (combo > bestCombo) bestCombo = combo;
+        const isPerfect = minDiff <= target.hitWindow * 0.45;
+        const basePoints = closestNote.isSpecial ? 150 : (isPerfect ? 100 : 50);
+        score += basePoints + combo * 5;
+
+        updateHUD();
+        if (!closestNote.isSpecial) {
+          triggerCharacterPose(laneObj.dir);
+        }
+
+        if (isPerfect) {
+          showJudgment('¡PERFECTO!', '#4ade80');
+          playTone(440, 0.12, 'triangle', 0.16);
+        } else {
+          showJudgment('BIEN', '#7dd3fc');
+          playTone(330, 0.12, 'triangle', 0.14);
+        }
+      }
+    }
+
+    function releaseTrianglePress() {
+      triangleReceptor.classList.remove('pressed');
+      if (isHoldingTriangleKey) {
+        isHoldingTriangleKey = false;
+        if (isRunning && holdActive && !holdCompleted) {
+          failGame('¡Soltaste el botón antes de tiempo! Estás desprotegido ante la hipnosis, tendrás que comenzar tu baile desde cero.');
+          return;
+        }
+        if (activeSoftHoldNote) {
+          const softNote = activeSoftHoldNote;
+          const requiredSec = getSoftHoldRequiredSeconds(softNote);
+          if (softHoldElapsed < requiredSec && softNote.wasPressedDuringOverlap) {
+            markNoteExited(softNote);
+            cleanupNoteElements(softNote);
+            notes = notes.filter(n => n !== softNote);
+          }
+        }
+      }
+    }
+
+    function handleKeyDown(e) {
+      if (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+      const laneObj = LANES.find(l => l.keys.includes(e.key));
+      if (!laneObj) return;
+
+      triggerLanePress(laneObj.id, { autoReleaseVisual: laneObj.id !== 0 });
+    }
+
+    function handleKeyUp(e) {
+      const laneObj = LANES.find(l => l.keys.includes(e.key));
+      if (!laneObj) return;
+
+      if (laneObj.id === 0) {
+        releaseTrianglePress();
+      }
+    }
+
+    function bindReceptorTouchControls() {
+      for (let laneId = 1; laneId <= 4; laneId++) {
+        const el = document.getElementById(`receptor-${laneId}`);
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          initAudio();
+          triggerLanePress(laneId, { autoReleaseVisual: true });
+        }, { passive: false });
+      }
+
+      triangleReceptor.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        initAudio();
+        activeTrianglePointerId = e.pointerId;
+        try {
+          triangleReceptor.setPointerCapture(e.pointerId);
+        } catch (_) {}
+        triggerLanePress(0, { autoReleaseVisual: false });
+      }, { passive: false });
+
+      const endTriangleTouch = (e) => {
+        if (activeTrianglePointerId !== null && e.pointerId !== activeTrianglePointerId) return;
+        activeTrianglePointerId = null;
+        releaseTrianglePress();
+      };
+
+      triangleReceptor.addEventListener('pointerup', endTriangleTouch);
+      triangleReceptor.addEventListener('pointercancel', endTriangleTouch);
+    }
+
+    function repositionNotes() {
+      repositionSkyRunes();
+      for (const note of notes) {
+        if (note.hit) continue;
+        const target = getTargetMetrics(note.lane);
+        const noteHeight = note.el.offsetHeight || 75;
+        const noteTop = note.progress * target.y - noteHeight / 2;
+        note.el.style.left = `${target.x}px`;
+        note.el.style.top = `${noteTop}px`;
+        updateTriangleShinePosition(note, target.x, noteTop, noteHeight);
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!isRunning) return;
+
+      const dtMs = timestamp - lastTimestamp;
+      const dt = dtMs / 1000;
+      lastTimestamp = timestamp;
+
+      updateSpriteAnimation(dtMs);
+
+      const audioActive = !soundtrackAudio.paused && !soundtrackAudio.ended;
+      const totalTrackLength =
+        Number.isFinite(soundtrackAudio.duration) && soundtrackAudio.duration > 0
+          ? soundtrackAudio.duration
+          : SONG_DURATION;
+
+      if (audioActive && soundtrackAudio.currentTime > 0) {
+        elapsedPlayTime = soundtrackAudio.currentTime;
+      } else {
+        elapsedPlayTime += dt;
+      }
+
+      timeRemaining = Math.max(0, totalTrackLength - elapsedPlayTime);
+      updateBackgroundOverlays(dtMs, elapsedPlayTime);
+      updateSkyRunes(dtMs, elapsedPlayTime);
+
+      if (boostTimeRemaining > 0) {
+        boostTimeRemaining = Math.max(0, boostTimeRemaining - dt);
+      }
+
+      if (elapsedPlayTime >= FOG_TRIGGER_TIME && !holdSpawned && !holdCompleted) {
+        holdSpawned = true;
+        fogStarted = true;
+        clearArrowsWithPopEffect();
+        const existingCenterRed = skyRunes.find(r => r.color === 'red' && r.isBigCenter);
+        if (!existingCenterRed) {
+          clearSkyRunes();
+          spawnSkyRune('red', {
+            scheduleTriangle: false,
+            coords: getCenterAllowedSkyCoords(),
+            isBigCenter: true,
+            persistUntilHoldDone: true
+          });
+        } else {
+          existingCenterRed.persistUntilHoldDone = true;
+        }
+        notes.forEach(n => {
+          if (n.isSpecial) cleanupNoteElements(n);
+        });
+        notes = notes.filter(n => !n.isSpecial);
+        spawnNote(0, { cueType: 'hold', linkedRune: existingCenterRed || null });
+      }
+
+      if (holdActive) {
+        characterBanner.classList.add('no-tilt');
+        characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+        holdWindowElapsed += dt;
+
+        if (isHoldingTriangleKey) {
+          holdElapsed = Math.min(HOLD_REQUIRED_SECONDS, holdElapsed + dt);
+        }
+
+        const pct = Math.min(100, (holdElapsed / HOLD_REQUIRED_SECONDS) * 100);
+        holdBarFill.style.width = `${pct}%`;
+        const remainingHold = Math.max(0, HOLD_REQUIRED_SECONDS - holdElapsed).toFixed(1);
+        holdSubText.textContent = isHoldingTriangleKey
+          ? `Presionando... Faltan ${remainingHold}s`
+          : `Presiona por (${remainingHold}s)`;
+
+        if (holdElapsed >= HOLD_REQUIRED_SECONDS) {
+          holdActive = false;
+          holdCompleted = true;
+          fogStarted = false;
+          isHoldingTriangleKey = false;
+          activeTrianglePointerId = null;
+          startFogFadeOut();
+          clearSkyRunes();
+          holdBanner.classList.remove('visible');
+          characterBanner.classList.remove('no-tilt');
+          triangleReceptor.classList.remove('pressed');
+          clearAllNotes();
+
+          combo += 5;
+          if (combo > bestCombo) bestCombo = combo;
+          score += 500;
+          boostTimeRemaining = BOOST_DURATION;
+          spawnAccumulator = BOOST_SPAWN_INTERVAL;
+          updateHUD();
+          showJudgment('¡Mal fuera! ¡Más rápido!', '#4ade80');
+          playTone(659.25, 0.25, 'triangle', 0.22);
+        } else if (holdWindowElapsed >= HOLD_WINDOW_SECONDS) {
+          failGame('Fallaste en repeler el mal y has caído ante la hipnosis. Inténtalo de nuevo.');
+          return;
+        }
+      } else if (!holdSpawned || holdCompleted) {
+        spawnAccumulator += dtMs;
+        const activeInterval = getCurrentSpawnInterval();
+
+        if (!introCompleted) {
+          if (spawnAccumulator >= activeInterval && introIndex < INTRO_ARROW_SEQUENCE.length) {
+            spawnAccumulator = 0;
+            spawnNote(INTRO_ARROW_SEQUENCE[introIndex]);
+            introIndex++;
+            if (introIndex >= INTRO_ARROW_SEQUENCE.length) {
+              introCompleted = true;
+            }
+          }
+        } else {
+          if (isRedRuneOrFogPeriodActive() || shouldKeepArrowClearOfTriangle()) {
+            spawnAccumulator = Math.min(spawnAccumulator, activeInterval);
+          } else if (timeRemaining > 0.8 && spawnAccumulator >= activeInterval) {
+            spawnAccumulator = 0;
+            const randomArrowLane = Math.floor(Math.random() * 4) + 1;
+            spawnNote(randomArrowLane);
+          }
+        }
+      }
+
+      const fieldHeight = playfield.clientHeight;
+
+      for (let i = notes.length - 1; i >= 0; i--) {
+        const note = notes[i];
+        if (note.hit) {
+          markNoteExited(note);
+          cleanupNoteElements(note);
+          notes.splice(i, 1);
+          continue;
+        }
+
+        const isRedHoldLocked = holdActive && note.cueType === 'hold';
+        const isSoftHoldLocked = note.softHoldInProgress && activeSoftHoldNote === note;
+
+        if (!isRedHoldLocked && !isSoftHoldLocked) {
+          const travelTime = getTravelTimeForNote(note);
+          note.progress += dt / travelTime;
+        }
+
+        const target = getTargetMetrics(note.lane);
+        const noteHeight = note.el.offsetHeight || 75;
+        let currentY = note.progress * target.y;
+        let noteTop = currentY - noteHeight / 2;
+
+        if (note.isSpecial) {
+          if (note.cueType === 'hold') {
+            if (note.progress >= 1) {
+              note.progress = 1;
+              currentY = target.y;
+              noteTop = currentY - noteHeight / 2;
+              if (!note.reachedTarget && !holdCompleted) {
+                note.reachedTarget = true;
+                holdActive = true;
+                holdElapsed = 0;
+                holdWindowElapsed = 0;
+                characterBanner.classList.add('no-tilt');
+                characterBanner.classList.remove('dance-bump', 'dance-bump-alt');
+                holdBanner.classList.add('visible');
+                holdSubText.textContent = `Hold triangle for ${HOLD_REQUIRED_SECONDS.toFixed(1)}s`;
+                holdBarFill.style.width = '0%';
+              }
+            }
+            note.el.style.left = `${target.x}px`;
+            note.el.style.top = `${noteTop}px`;
+            updateTriangleShinePosition(note, target.x, noteTop, noteHeight);
+            continue;
+          }
+
+          const isOverlappingButton = Math.abs(currentY - target.y) <= target.hitWindow;
+          if (isOverlappingButton && isHoldingTriangleKey && !note.softHoldInProgress && !activeSoftHoldNote) {
+            note.progress = 1;
+            currentY = target.y;
+            noteTop = currentY - noteHeight / 2;
+            note.wasPressedDuringOverlap = true;
+            note.softHoldInProgress = true;
+            activeSoftHoldNote = note;
+            softHoldElapsed = 0;
+            softHoldWindowElapsed = 0;
+          }
+
+          if (note.softHoldInProgress && activeSoftHoldNote === note) {
+            softHoldWindowElapsed += dt;
+            const requiredSec = getSoftHoldRequiredSeconds(note);
+            const windowSec = getSoftHoldWindowSeconds(note);
+
+            if (isHoldingTriangleKey) {
+              softHoldElapsed = Math.min(requiredSec, softHoldElapsed + dt);
+            }
+
+            note.el.style.left = `${target.x}px`;
+            note.el.style.top = `${noteTop}px`;
+            updateTriangleShinePosition(note, target.x, noteTop, noteHeight);
+
+            if (softHoldElapsed >= requiredSec) {
+              combo += 2;
+              if (combo > bestCombo) bestCombo = combo;
+              score += 200;
+              updateHUD();
+              showJudgment('¡BIEN!', '#4ade80');
+              playTone(587.33, 0.14, 'triangle', 0.16);
+              markNoteExited(note);
+              cleanupNoteElements(note);
+              notes.splice(i, 1);
+              spawnAccumulator = NORMAL_SPAWN_INTERVAL;
+              continue;
+            }
+
+            if (softHoldWindowElapsed >= windowSec) {
+              markNoteExited(note);
+              cleanupNoteElements(note);
+              notes.splice(i, 1);
+              spawnAccumulator = NORMAL_SPAWN_INTERVAL;
+              continue;
+            }
+
+            continue;
+          }
+
+          note.el.style.left = `${target.x}px`;
+          note.el.style.top = `${noteTop}px`;
+          updateTriangleShinePosition(note, target.x, noteTop, noteHeight);
+
+          if (currentY > fieldHeight + 60) {
+            markNoteExited(note);
+            cleanupNoteElements(note);
+            notes.splice(i, 1);
+          }
+          continue;
+        }
+
+        note.el.style.left = `${target.x}px`;
+        note.el.style.top = `${noteTop}px`;
+        updateTriangleShinePosition(note, target.x, noteTop, noteHeight);
+
+        if (currentY > target.y + target.hitWindow + 15) {
+          markNoteExited(note);
+          cleanupNoteElements(note);
+          notes.splice(i, 1);
+          combo = 0;
+          updateHUD();
+          showJudgment('FALLASTE', '#ff4d4d');
+          playTone(110, 0.18, 'sawtooth', 0.12);
+        } else if (currentY > fieldHeight + 60) {
+          markNoteExited(note);
+          cleanupNoteElements(note);
+          notes.splice(i, 1);
+        }
+      }
+
+      updateHUD();
+
+      if (soundtrackAudio.ended || timeRemaining <= 0) {
+        endGame();
+        return;
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+      initAudio();
+
+      clearAllNotes();
+      clearSkyRunes();
+
+      score = 0;
+      combo = 0;
+      bestCombo = 0;
+      elapsedPlayTime = 0;
+      timeRemaining = SONG_DURATION;
+      spawnAccumulator = 0;
+      introIndex = 0;
+      introCompleted = false;
+      fogStarted = false;
+      holdSpawned = false;
+      holdActive = false;
+      holdCompleted = false;
+      holdElapsed = 0;
+      holdWindowElapsed = 0;
+      activeSoftHoldNote = null;
+      softHoldElapsed = 0;
+      softHoldWindowElapsed = 0;
+      isHoldingTriangleKey = false;
+      activeTrianglePointerId = null;
+      boostTimeRemaining = 0;
+
+      firstYellowSpawned = false;
+      skyRuneCycleAccumulatorMs = 0;
+      redSwarmTimerMs = 0;
+      bigRedRuneSpawned = false;
+      nextSkyColor = 'orange';
+
+      resetFogState();
+      resetFeverDreamOverlay();
+      holdBanner.classList.remove('visible');
+      statusBannerEl.classList.remove('visible');
+      continueReadingBtn.style.display = 'none';
+      startScreenEl.classList.add('hidden');
+      holdBarFill.style.width = '0%';
+      triangleReceptor.classList.remove('pressed');
+      characterBanner.classList.remove('no-tilt', 'dance-bump', 'dance-bump-alt');
+      showIdleCharacter();
+
+      isRunning = true;
+      updateHUD();
+
+      startSoundtrack();
+      spawnNote(INTRO_ARROW_SEQUENCE[introIndex]);
+      introIndex++;
+
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
+
+      lastTimestamp = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function endGame() {
+      timeRemaining = 0;
+      updateHUD();
+      playTone(659.25, 0.2, 'triangle', 0.2);
+      hudPhaseTextEl.textContent = '¡Danza completada!';
+      showResultModal({
+        isWin: true,
+        title: `¡Qué bien bailas, ${greetingName}!`,
+        message: 'Voldy se ha estado acercando a Pandemonium mientras bailaba ¡Es hora de traerlo de vuelta a la luz! ',
+        buttonText: 'Quiero bailar otra vez'
+      });
+    }
+
+    // --- Event Listeners ---
+    prevSlideBtn.addEventListener('click', () => {
+      renderStartSlide(currentSlideIndex - 1);
+    });
+    nextSlideBtn.addEventListener('click', () => {
+      renderStartSlide(currentSlideIndex + 1);
+    });
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('resize', repositionNotes);
+    bindReceptorTouchControls();
+
+    startGameBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    continueReadingBtn.addEventListener('click', playerWins);
+    resultActionBtn.addEventListener('click', startGame);
+
+    // Initialize 4-part start screen and all 4 directional sprites on load
+    renderStartSlide(0);
+    loadSpriteCase('up');
+    loadSpriteCase('down');
+    loadSpriteCase('left');
+    loadSpriteCase('right');
+    showIdleCharacter();
+  </script>
+</body>
+</html>
