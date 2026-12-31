@@ -1260,7 +1260,21 @@
       margin-bottom: 4px;
     }
 
-    /* Compact Mobile Landscape Tweaks */
+    /* Mobile Touch & Small Viewport Adjustments (keeps desktop unchanged) */
+    @media (hover: none) and (pointer: coarse), (max-width: 900px) {
+      .receptors-row {
+        bottom: 12%;
+        padding-inline: clamp(6px, 1.5vw, 14px);
+        gap: clamp(6px, 1.5vw, 14px);
+      }
+
+      .receptor {
+        width: clamp(62px, min(14.2vw, 18.5vh), 112px);
+        height: clamp(62px, min(14.2vw, 18.5vh), 112px);
+      }
+    }
+
+    /* Compact Mobile Landscape Tweaks (within grass section, clear of ~32% horizon line) */
     @media (max-height: 520px) and (orientation: landscape) {
       .hud-banner {
         width: clamp(152px, 21vw, 195px);
@@ -1302,12 +1316,14 @@
       }
 
       .receptors-row {
-        bottom: 3%;
+        bottom: 11.5%;
+        padding-inline: clamp(6px, 1.5vw, 14px);
+        gap: clamp(6px, 1.5vw, 14px);
       }
 
       .receptor {
-        width: clamp(54px, 16vh, 86px);
-        height: clamp(54px, 16vh, 86px);
+        width: clamp(58px, min(14.5vw, 18.5vh), 96px);
+        height: clamp(58px, min(14.5vw, 18.5vh), 96px);
       }
 
       .receptor.arrow-btn,
@@ -1316,11 +1332,11 @@
       }
 
       .receptor.arrow-btn .btn-arrow-symbol {
-        font-size: clamp(20px, 6.2vh, 34px);
+        font-size: clamp(21px, 6.6vh, 36px);
       }
 
       .btn-triangle-symbol {
-        font-size: calc(clamp(22px, 7vh, 38px) * 2);
+        font-size: calc(clamp(23px, 7.4vh, 40px) * 2);
         transform: translateY(-24%);
       }
 
