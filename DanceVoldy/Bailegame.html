@@ -99,7 +99,7 @@
       aspect-ratio: 1 / 0.96;
       max-height: clamp(110px, 28vh, 268px);
       background-color: #111822;
-      background-image: url('/backgrounds/background-character.jpg');
+      background-image: url('backgrounds/background-character.jpg');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -1349,7 +1349,7 @@
   <!-- 4-Part Start Modal Window -->
   <section id="start-screen" class="start-screen" aria-label="Start Game Window">
     <div class="intro-card" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-      <img id="intro-visual-img" class="intro-visual-img" src="/icons/phoenix.png" alt="Dance character" />
+      <img id="intro-visual-img" class="intro-visual-img" src="icons/phoenix.png" alt="Dance character" />
 
       <div id="intro-arrow-stage" class="intro-arrow-stage" style="display: none;" aria-hidden="true">
         <div class="intro-falling-arrow">
@@ -1399,7 +1399,7 @@
           onerror="this.style.display='none'; document.getElementById('fallbackText').style.display='block';"
         />
         <canvas id="spriteCanvas" style="display: none;"></canvas>
-        <div id="fallbackText" style="display: none;">Dance</div>
+        <div id="fallbackText" style="display: none;">Voldy</div>
       </div>
 
       <div class="hud-title-group">
@@ -1522,7 +1522,7 @@
     // --- 4-Part Start Screen Slides ---
     const START_SLIDES = [
       {
-        img: "/icons/phoenix.png",
+        img: "icons/phoenix.png",
         imgAlt: "Rhythm Dance Hero character",
         showArrowStage: false,
         showTriangleStage: false,
@@ -1549,7 +1549,7 @@
         text: "¿Símbolos raros en el cielo? ¿Niebla? ¿Cambio en la música? En cuanto veas el triángulo, mantén presionado el botón o la <strong>barra espaciadora</strong> para protegerte de cualquier maleficio."
       },
       {
-        img: "/icons/phoenix.png",
+        img: "icons/phoenix.png",
         imgAlt: "Dance stage",
         showArrowStage: false,
         showTriangleStage: false,
