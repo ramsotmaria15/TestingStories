@@ -948,8 +948,8 @@ Toxen
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 8px;
+    gap: 4px;
+    padding: 4px 6px;
     overflow: hidden;
     font-family: var(--font-arcade, &quot;Press Start 2P&quot;, monospace);
     color: var(--ink-cream, #fff6d6);
@@ -995,11 +995,11 @@ Toxen
 .passage .audio-lesson-flow .arcade-vc-btn.vc-skip,
 .audio-lesson-flow .arcade-vc-btn.vc-skip {
     width: auto;
-    min-width: 62px;
-    padding: 3px 8px 3px !important;
-    font-size: 9px !important;
+    min-width: 56px;
+    padding: 3px 7px !important;
+    font-size: 8.5px !important;
     line-height: 1 !important;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     text-align: center;
 }
 
@@ -1032,32 +1032,33 @@ Toxen
     pointer-events: none;
 }
 
-/* Compact timestamp readout */
+/* Compact timestamp readout right beside play button */
 .audio-lesson-flow .arcade-vc-time {
     flex: 0 0 auto;
     width: fit-content;
-    margin: 0;
+    margin: 0 2px 0 0;
     font-family: var(--font-arcade, &quot;Press Start 2P&quot;, monospace);
-    font-size: 8px;
+    font-size: 7.5px;
+    letter-spacing: -0.3px;
     white-space: nowrap;
     color: var(--ink-cream, #fff6d6);
     text-shadow: 1px 1px 0 #000;
 }
 
-/* Compact horizontal timeline slider */
+/* Horizontal timeline slider */
 #passages .audio-lesson-flow .arcade-vc-slider,
 .audio-lesson-flow .arcade-vc-slider {
     -webkit-appearance: none;
     appearance: none;
-    flex: 1 1 0;
-    width: 0;
-    min-width: 0;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 64px;
     height: 7px;
     background: #141417;
     border: 1px solid #868692;
     border-radius: 3px;
     cursor: pointer;
-    margin: 0;
+    margin: 0 2px 0 0;
     padding: 0;
 }
 
@@ -1098,6 +1099,7 @@ Toxen
     flex: 0 0 auto;
     display: flex;
     align-items: center;
+    margin-right: 2px;
     z-index: 20;
 }
 
@@ -1310,7 +1312,7 @@ Toxen
         width: 100%;
         max-width: 100%;
         padding: 4px 5px;
-        gap: 3px;
+        gap: 2px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-btn,
@@ -1325,10 +1327,11 @@ Toxen
     #passages .audio-lesson-flow .arcade-vc-btn.vc-skip,
     .passage .audio-lesson-flow .arcade-vc-btn.vc-skip,
     .audio-lesson-flow .arcade-vc-btn.vc-skip {
-        min-width: 44px;
-        padding: 2px 5px !important;
-        font-size: 7px !important;
-        letter-spacing: 0.2px;
+        width: auto;
+        min-width: 38px;
+        padding: 2px 4px !important;
+        font-size: 6.5px !important;
+        letter-spacing: 0;
     }
 
     .audio-lesson-flow .arcade-vc-icon {
@@ -1337,15 +1340,33 @@ Toxen
     }
 
     .audio-lesson-flow .arcade-vc-time {
-        font-size: 6px;
-        letter-spacing: -0.35px;
+        margin: 0 2px 0 1px;
+        font-size: 5.5px;
+        letter-spacing: -0.55px;
+    }
+
+    .audio-lesson-flow .arcade-vc-volume-wrap {
+        margin-right: 1px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-slider,
     .audio-lesson-flow .arcade-vc-slider {
-        flex: 1 1 0;
-        width: 0;
-        min-width: 0;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 52px;
+        margin: 0 2px 0 0;
+    }
+
+    #passages .audio-lesson-flow .arcade-vc-slider::-webkit-slider-thumb,
+    .audio-lesson-flow .arcade-vc-slider::-webkit-slider-thumb {
+        width: 12px;
+        height: 16px;
+    }
+
+    #passages .audio-lesson-flow .arcade-vc-slider::-moz-range-thumb,
+    .audio-lesson-flow .arcade-vc-slider::-moz-range-thumb {
+        width: 12px;
+        height: 16px;
     }
 
     .arcade-rec-widget {
@@ -1388,7 +1409,7 @@ Toxen
 @media (max-width: 400px) {
     .audio-lesson-flow .arcade-audio-controls {
         padding: 3px 4px;
-        gap: 2px;
+        gap: 1.5px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-btn,
@@ -1402,21 +1423,34 @@ Toxen
     #passages .audio-lesson-flow .arcade-vc-btn.vc-skip,
     .passage .audio-lesson-flow .arcade-vc-btn.vc-skip,
     .audio-lesson-flow .arcade-vc-btn.vc-skip {
-        min-width: 40px;
-        padding: 2px 4px !important;
-        font-size: 6.5px !important;
+        width: auto;
+        min-width: 34px;
+        padding: 2px 3px !important;
+        font-size: 6px !important;
+        letter-spacing: -0.2px;
+    }
+
+    .audio-lesson-flow .arcade-vc-icon {
+        width: 16px;
+        height: 16px;
     }
 
     .audio-lesson-flow .arcade-vc-time {
-        font-size: 5.5px;
-        letter-spacing: -0.4px;
+        margin: 0 2px 0 1px;
+        font-size: 5px;
+        letter-spacing: -0.65px;
+    }
+
+    .audio-lesson-flow .arcade-vc-volume-wrap {
+        margin-right: 1px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-slider,
     .audio-lesson-flow .arcade-vc-slider {
-        flex: 1 1 0;
-        width: 0;
-        min-width: 0;
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 46px;
+        margin: 0 2px 0 0;
     }
 
     #passages .arcade-rec-btn,
