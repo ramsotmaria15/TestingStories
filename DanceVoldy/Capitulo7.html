@@ -828,11 +828,13 @@ Toxen
         &lt;/audio&gt;
 
         &lt;div class=&quot;arcade-audio-controls&quot; role=&quot;group&quot; aria-label=&quot;Controles del audio 1&quot;&gt;
-            &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-play&quot; title=&quot;Reproducir / Pausar&quot;&gt;
-                &lt;img class=&quot;arcade-vc-icon vc-play-icon&quot; src=&quot;audio-icons/play.jpeg&quot; alt=&quot;Reproducir&quot; /&gt;
-            &lt;/button&gt;
+            &lt;div class=&quot;arcade-vc-left-group&quot;&gt;
+                &lt;button type=&quot;button&quot; class=&quot;arcade-vc-btn vc-play&quot; title=&quot;Reproducir / Pausar&quot;&gt;
+                    &lt;img class=&quot;arcade-vc-icon vc-play-icon&quot; src=&quot;audio-icons/play.jpeg&quot; alt=&quot;Reproducir&quot; /&gt;
+                &lt;/button&gt;
 
-            &lt;span class=&quot;arcade-vc-time vc-time&quot;&gt;00:00 / 00:00&lt;/span&gt;
+                &lt;span class=&quot;arcade-vc-time vc-time&quot;&gt;00:00 / 00:00&lt;/span&gt;
+            &lt;/div&gt;
 
             &lt;input
                 type=&quot;range&quot;
@@ -962,6 +964,15 @@ Toxen
         inset 0 2px 0 rgba(255, 255, 255, 0.25);
 }
 
+/* Keeps play/replay icon and timestamp tightly grouped on the left */
+.audio-lesson-flow .arcade-vc-left-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
 /* Small orange buttons inside the grey bar */
 #passages .audio-lesson-flow .arcade-vc-btn,
 .passage .audio-lesson-flow .arcade-vc-btn,
@@ -1032,11 +1043,11 @@ Toxen
     pointer-events: none;
 }
 
-/* Compact timestamp readout close to play button */
+/* Compact timestamp readout right next to play button */
 .audio-lesson-flow .arcade-vc-time {
     flex: 0 0 auto;
     width: auto;
-    margin-right: 2px;
+    margin: 0;
     font-family: var(--font-arcade, &quot;Press Start 2P&quot;, monospace);
     font-size: 8px;
     white-space: nowrap;
@@ -1044,14 +1055,14 @@ Toxen
     text-shadow: 1px 1px 0 #000;
 }
 
-/* Compact horizontal timeline slider with generous room */
+/* Expanded horizontal timeline slider */
 #passages .audio-lesson-flow .arcade-vc-slider,
 .audio-lesson-flow .arcade-vc-slider {
     -webkit-appearance: none;
     appearance: none;
     flex: 1 1 auto;
-    width: auto;
-    min-width: 56px;
+    width: 100%;
+    min-width: 0;
     height: 7px;
     background: #141417;
     border: 1px solid #868692;
@@ -1310,6 +1321,10 @@ Toxen
         width: 100%;
         max-width: 100%;
         padding: 4px 5px;
+        gap: 4px;
+    }
+
+    .audio-lesson-flow .arcade-vc-left-group {
         gap: 3px;
     }
 
@@ -1339,14 +1354,13 @@ Toxen
     .audio-lesson-flow .arcade-vc-time {
         font-size: 6px;
         letter-spacing: -0.35px;
-        margin-right: 1px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-slider,
     .audio-lesson-flow .arcade-vc-slider {
         flex: 1 1 auto;
-        width: auto;
-        min-width: 36px;
+        width: 100%;
+        min-width: 0;
     }
 
     .arcade-rec-widget {
@@ -1389,6 +1403,10 @@ Toxen
 @media (max-width: 400px) {
     .audio-lesson-flow .arcade-audio-controls {
         padding: 3px 4px;
+        gap: 3px;
+    }
+
+    .audio-lesson-flow .arcade-vc-left-group {
         gap: 2px;
     }
 
@@ -1411,14 +1429,13 @@ Toxen
     .audio-lesson-flow .arcade-vc-time {
         font-size: 5.5px;
         letter-spacing: -0.4px;
-        margin-right: 1px;
     }
 
     #passages .audio-lesson-flow .arcade-vc-slider,
     .audio-lesson-flow .arcade-vc-slider {
         flex: 1 1 auto;
-        width: auto;
-        min-width: 28px;
+        width: 100%;
+        min-width: 0;
     }
 
     #passages .arcade-rec-btn,
